@@ -9,7 +9,7 @@
 <meta property="og:title" content="Jaga Kasir · Kasir warung siap jualan dalam 10 menit">
 <meta property="og:description" content="Barang langsung lengkap dengan foto, stok otomatis, kasbon tertagih, dan laporan tutup toko ke WhatsApp pemilik.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://jagapatner.my.id/kasir/"><meta property="og:image" content="https://jagapatner.my.id/kasir/icon-512.png">
-<link rel="canonical" href="https://jagapatner.my.id/kasir/">
+<link rel="canonical" href="https://jagakasir.my.id/"><meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com/@zxing/library@0.21.3/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://images.openfoodfacts.org https://tile.openstreetmap.org; connect-src 'self' https://flwajaadllviewenerya.supabase.co https://world.openfoodfacts.org https://images.openfoodfacts.org https://fonts.googleapis.com https://fonts.gstatic.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="same-origin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -668,7 +668,7 @@ const Store={
 /* ============ data ============ */
 let S=null,SESS=null,ACC=null;
 const SB={url:'https://flwajaadllviewenerya.supabase.co',key:'sb_publishable_1zd0fWLLIKEIABemgeyj6g_3rZssbCq'};
-const APP_VER='jaga-kasir-v29';
+const APP_VER='jaga-kasir-v30';
 const isAcc=()=>typeof SESS==='string'&&SESS.startsWith('acc:');
 const KEY=()=>SESS==='demo'?'jk_state_demo':isAcc()?'jk_state_'+SESS.replace(':','_'):'jk_state';
 const randKey=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(b=>b.toString(16).padStart(2,'0')).join('')};
@@ -2343,8 +2343,19 @@ async function boot(){
   if(!S.demo&&!S.products.length&&!S.onb&&!WHO&&(isAcc()||SESS==='local')){S.onb=1;save();setTimeout(()=>{if(!$('#sheet-root').firstChild&&!$('#login-root').firstChild)wizard()},400)}
 }
 async function startSession(kind){SESS=kind;await Store.set('jk_session',kind);$('#login-root').innerHTML='';await boot();if(kind==='local'&&S&&!S.trialStart){S.trialStart=Date.now();save();render()}}
+const NEWHOME='https://jagakasir.my.id/',MOVED=location.hostname==='jagapatner.my.id';
+function moveGo(){location.href=NEWHOME+(location.search||'')}
+function moveBar(){if(!MOVED||document.getElementById('move-bar'))return;const d=document.createElement('div');d.id='move-bar';d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;max-width:560px;margin:0 auto;background:#0F1B2D;color:#F6F2EA;border:1px solid #C9A96A;border-radius:16px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,.3)';
+  const draw=()=>{if(SESS==='local'){d.innerHTML='<span><b>Jaga Kasir pindah ke jagakasir.my.id.</b> Data mode coba hanya ada di HP ini. Daftar akun dulu agar datanya ikut pindah.</span><span style="flex-basis:100%;height:0"></span><button class="btn pay" data-mv="reg">Daftar akun</button><button class="btn" data-mv="go">Buka alamat baru</button>'}
+    else if(Sync.dirty){d.innerHTML='<span><b>Jaga Kasir pindah ke jagakasir.my.id.</b> Menyimpan data Anda online dulu… Pastikan internet menyala.</span>'}
+    else{d.innerHTML='<span><b>Jaga Kasir pindah ke jagakasir.my.id.</b> Data Anda sudah aman online. Masuk lagi dengan akun yang sama di alamat baru.</span><button class="btn pay" data-mv="go" style="flex:1 1 100%;background:#C9A96A;color:#0F1B2D">Pindah ke jagakasir.my.id</button>'}};
+  d.onclick=e=>{const b=e.target.closest('[data-mv]');if(!b)return;if(b.dataset.mv==='go')moveGo();else{const t=document.querySelector('[data-act=trial-register]');if(t)t.click();else moveGo()}};
+  draw();document.body.appendChild(d);
+  if(isAcc()){const tick=async()=>{if(Sync.dirty){try{await Sync.push()}catch(e){}}draw();if(Sync.dirty)setTimeout(tick,8000)};tick()}}
 (async function(){
+  if(MOVED&&location.hash==='#pemilik'){location.replace(NEWHOME+'#pemilik');return}
   await Store.init();
+  if(MOVED){const s0=await Store.get('jk_session');if(!s0||s0==='demo'){location.replace(NEWHOME+(location.search||'')+(location.hash||''));return}}
   if(location.hash==='#pemilik'){
     try{const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m)}catch(e){}
     OWN.key=await Store.get('jk_owner_key'); if(OWN.key) await ownerOpen(); else showOwnerLogin(); return;
@@ -2358,6 +2369,7 @@ async function startSession(kind){SESS=kind;await Store.set('jk_session',kind);$
         .catch(e=>{if(e.expired)sessionEnded('Akun dinonaktifkan atau sesi berakhir. Hubungi JAGA jika perlu.');else{Sync.state=Sync.dirty?'offline':'ok';Sync.show()}})}}
   else if(SESS==='local'){await boot();if(S&&!S.trialStart){S.trialStart=Date.now();save()}}
   else{SESS=null;await Store.set('jk_session','');showLogin()}
+  if(MOVED&&SESS)setTimeout(moveBar,600);
   try{if(!FRAMED&&navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   if(!FRAMED&&'serviceWorker' in navigator&&location.protocol==='https:'){
     const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
