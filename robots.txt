@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /konten/
 
 Sitemap: https://jagapatner.my.id/sitemap.xml
-Disallow: /konten/
