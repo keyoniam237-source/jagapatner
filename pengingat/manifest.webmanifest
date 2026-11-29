@@ -5,8 +5,8 @@
   "start_url": "/pengingat/",
   "scope": "/pengingat/",
   "display": "standalone",
-  "background_color": "#142448",
-  "theme_color": "#142448",
+  "background_color": "#07081a",
+  "theme_color": "#07081a",
   "lang": "id",
   "icons": [
     { "src": "/pengingat/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
