@@ -50,7 +50,7 @@ let ME = "pengguna-lokal";
 S.slide = 0; S.prodId = null;
 const APP_URL = /claude|anthropic|usercontent|sandbox/i.test(location.hostname) ? "https://claude.ai/artifact/VyNRPTbnBxQvw5BAKSvwq8" : (location.href || "").split("#")[0];
 const MITRA_URL = APP_URL + "#mitra";
-const CONTACT = {wa:"0882005837975", email:"", office:""};
+const CONTACT = {wa:"0882008275023", email:"", office:""};
 function modeFromHash(){ let hsh = ""; try{ hsh = location.hash; }catch(e){} return hsh === "#mitra" ? "seller" : hsh === "#driver" ? "driver" : hsh === "#owner" ? "owner" : "buyer"; }
 S.role = modeFromHash();
 function saveMode(){ try{ if(!/^#toko-/.test(location.hash)) localStorage.setItem("jt_last_mode", S.role); }catch(_){} }
