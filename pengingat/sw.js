@@ -1,5 +1,5 @@
 // Jagaku — service worker: notifikasi push & bisa dibuka saat offline.
-const CACHE = 'jagaku-v2';
+const CACHE = 'jagaku-v3';
 const HOME = '/pengingat/';
 
 self.addEventListener('install', (e) => {
