@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3a53">
+<meta name="description" content="Partner Game — kuis rebutan dua pemain dari Jaga Partner. Buat room, bagikan kode join, dan adu cepat menjawab soal pengetahuan umum, alam, bangsa & negara, matematika, dan bahasa Inggris.">
+<title>Partner Game · Kuis Rebutan 2 Pemain</title>
+<link rel="icon" href="/jaga-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: arena kuis TV keluarga — riang, cepat, kompetitif, rapi seperti game rilisan
+   IDEA: ekspedisi laut Nusantara; tiap pulau satu level, host = layar arena, HP = joystick
+   PICTURE: laut berlapis dengan pulau & ombak bergerak di layar judul; papan soal besar berbentuk kartu pasir
+   COLOUR and TYPE: laut #0b3a53, pasir #fff7e3, matahari #ffd23f; opsi merah/biru/kuning/hijau berbentuk; Baloo 2 + Nunito
+   LAYOUT: satu layar per tahap — judul, lobi (kode+QR | peta+kategori), arena, kontroler HP */
+:root{color-scheme:dark;--sea:#0b3a53;--sea2:#0f4a69;--deep:#062638;--card:#fff7e3;--ink:#1d1a12;--mut:#6b6350;--line:#e8dbb9;--p1:#2f8fff;--p2:#ff7a2f;--sun:#ffd23f;--ok:#1fb86a;--bad:#e5484d;--oA:#e8434f;--oB:#2f7fe0;--oC:#e9a800;--oD:#1f9e63;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#145b80 0%,var(--sea) 45%,var(--deep) 100%) fixed;color:#f3efe4;font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.scr{display:none;min-height:100vh;min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) max(4vw,14px) calc(18px + var(--safe));max-width:1240px;margin:0 auto}
+.scr.on{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 24px;border-radius:16px;font:800 19px "Baloo 2";background:var(--sun);color:#1d1a12;box-shadow:0 6px 0 #c08f00,0 10px 24px rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c08f00}
+.btn.alt{background:#fff7e3;box-shadow:0 6px 0 #c7b58a,0 10px 24px rgba(0,0,0,.2)}
+.btn.blue{background:var(--p1);color:#fff;box-shadow:0 6px 0 #1a5fb4}
+.btn:disabled{filter:grayscale(.8);opacity:.55;cursor:not-allowed;transform:none}
+.ghost{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.35);font-weight:800}
+.ghost:hover{border-color:#fff}
+.card{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(16px,2.6vw,28px);box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.muted{color:var(--mut)}
+.bar-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar-top .sp{margin-left:auto}
+.icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-weight:900}
+.icon svg{width:22px;height:22px}
+.brand{display:flex;align-items:center;gap:10px;font:800 18px "Baloo 2"}
+.brand img{height:28px}
+/* title */
+#s-title{display:none;padding:0;max-width:none;position:relative;overflow:hidden}
+#s-title.on{display:grid;grid-template-rows:auto 1fr auto}
+.scene{position:absolute;inset:0;z-index:0}
+.scene svg{width:100%;height:100%}
+.tt-top{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:max(16px,env(safe-area-inset-top)) max(4vw,14px) 0}
+.hero{position:relative;z-index:1;display:grid;place-items:center;text-align:center;padding:24px 16px}
+.logo{font:800 clamp(48px,10vw,112px)/.9 "Baloo 2";color:var(--sun);text-shadow:0 6px 0 #b07c00,0 14px 30px rgba(0,0,0,.4);letter-spacing:.5px}
+.logo small{display:block;font-size:.34em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25);letter-spacing:1px;margin-top:8px}
+.tag{font-size:clamp(16px,2vw,19px);max-width:560px;margin:18px auto 26px;color:#d8e7ef}
+.menu{display:grid;gap:14px;width:min(420px,100%)}
+.menu .btn{width:100%}
+.tt-foot{position:relative;z-index:1;text-align:center;padding:12px 16px calc(14px + var(--safe));color:#a9c4d3;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.wave{animation:wv 7s ease-in-out infinite alternate}.wave.b{animation-duration:9s}.bob{animation:bob 4s ease-in-out infinite}
+@keyframes wv{to{transform:translateX(-60px)}}@keyframes bob{50%{transform:translateY(-8px)}}
+.pop{animation:pop .4s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.pulse{animation:pl 1.4s ease-in-out infinite}@keyframes pl{50%{opacity:.45}}}
+/* lobby */
+.lobby{display:grid;gap:16px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+@media(max-width:860px){.lobby{grid-template-columns:minmax(0,1fr)}}
+.code{font:800 clamp(52px,8vw,84px)/1 "Baloo 2";letter-spacing:8px;color:var(--ink);text-align:center;background:#fff;border:3px dashed var(--line);border-radius:18px;padding:12px 6px 6px;margin:8px 0}
+.qrw{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#qr{background:#fff;padding:8px;border-radius:12px;width:156px;height:156px;flex:none}
+#qr img,#qr canvas{width:140px!important;height:140px!important}
+.link{font-weight:800;word-break:break-all;font-size:15px}
+.seats{display:grid;gap:10px;margin-top:14px}
+.seat{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);min-height:64px}
+.seat.in{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.seat .av{width:44px;height:44px;flex:none}
+.seat b{font:800 19px "Baloo 2";display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat small{color:var(--mut);font-weight:700}
+.seat input{flex:1;font:700 17px Nunito;padding:10px 12px;border-radius:12px;border:2px solid var(--line);min-height:46px;background:#fff;color:var(--ink)}
+.net{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.06);color:var(--mut)}
+.net i{width:8px;height:8px;border-radius:50%;background:var(--ok)}.net.test i{background:var(--oC)}
+.map{background:linear-gradient(#0f4a69,#0b3a53);border-radius:18px;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.isl{cursor:pointer;transition:transform .15s}.isl.lock{cursor:not-allowed;opacity:.45}
+.selInfo{font-weight:800;margin:10px 2px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);font-weight:800;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.h3{font:800 21px "Baloo 2";margin:0 0 8px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* arena */
+.hud{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:12px}
+.hud h2{font-size:clamp(20px,2.6vw,28px);margin-right:auto}
+.pill{background:rgba(255,255,255,.1);border-radius:999px;padding:7px 14px;font-weight:900;white-space:nowrap}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:12px}
+.sc{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.2);border-radius:18px;padding:8px 12px;border:2px solid transparent;transition:border-color .2s,transform .2s}
+.sc.r{flex-direction:row-reverse;text-align:right}
+.sc .av{width:40px;height:40px;flex:none}
+.sc b{font:800 18px "Baloo 2";overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.sc small{font-weight:800;color:#a9c4d3;display:block;white-space:nowrap}
+.sc .pts{margin-left:auto;font:800 34px "Baloo 2";color:var(--sun)}.sc.r .pts{margin-left:0;margin-right:auto}
+.sc.win{border-color:var(--ok);transform:scale(1.03)}.sc.lock{border-color:var(--bad)}
+.ring{width:64px;height:64px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 24px "Baloo 2"}
+.qcard{position:relative;text-align:center;min-height:170px;display:grid;place-content:center}
+.cat{display:inline-block;justify-self:center;font-weight:900;font-size:13px;padding:4px 12px;border-radius:999px;background:var(--line);margin-bottom:10px}
+.q{font:800 clamp(24px,3.6vw,42px)/1.15 "Baloo 2";margin:0}
+.toast{position:absolute;left:50%;top:-16px;transform:translate(-50%,0) scale(.9);background:var(--sun);color:#1d1a12;font:800 17px "Baloo 2";padding:5px 18px;border-radius:999px;opacity:0;transition:.2s;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.ans{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 16px;border-radius:18px;background:var(--oc);color:#fff;font:800 clamp(18px,2.2vw,24px)/1.15 "Baloo 2";text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:opacity .25s,transform .25s}
+.ans svg{width:34px;height:34px;flex:none}
+.ans .k{margin-left:auto;font:900 13px Nunito;background:rgba(0,0,0,.22);padding:2px 8px;border-radius:8px;white-space:nowrap}
+.ans.dim{opacity:.25;transform:scale(.97)}.ans.gone{visibility:hidden}
+.ans.right{outline:5px solid #fff;outline-offset:-5px;transform:scale(1.02)}
+.o0{--oc:var(--oA)}.o1{--oc:var(--oB)}.o2{--oc:var(--oC)}.o3{--oc:var(--oD)}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.tools button{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 14px;font-weight:900;min-height:44px}
+.tools button:disabled{opacity:.35;cursor:not-allowed}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.pl{background:rgba(0,0,0,.18);border-radius:20px;padding:10px;border-top:6px solid var(--c)}
+.pl .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pl .ans{min-height:60px;font-size:17px;padding:8px 10px;gap:8px}.pl .ans svg{width:22px;height:22px}
+.pl .ans.pick{outline:4px solid #fff;outline-offset:-4px}
+.pl .ans.wrong{background:#555;opacity:.6}
+@media(max-width:700px){.pl .opts{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.ans{min-height:58px}.sc .pts{font-size:26px}.sc small{display:none}.ring{width:52px;height:52px}}
+/* controller */
+#s-ctl{max-width:560px;display:none;flex-direction:column}
+#s-ctl.on{display:flex}
+.me{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.22);border-radius:18px;padding:8px 12px;border-bottom:5px solid var(--c)}
+.me .av{width:40px;height:40px}
+.me b{font:800 19px "Baloo 2";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me .pts{margin-left:auto;font:800 28px "Baloo 2";color:var(--sun)}
+.cq{margin:12px 0;text-align:center;font:800 clamp(19px,5vw,24px)/1.2 "Baloo 2"}
+.tbar{height:10px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--sun);width:100%}
+.cgrid{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(110px,1fr);gap:12px;margin-top:12px}
+.cgrid .ans{flex-direction:column;justify-content:center;text-align:center;font-size:19px;gap:8px}
+.cgrid .ans svg{width:40px;height:40px}
+.msg{flex:1;display:grid;place-content:center;text-align:center;gap:10px;padding:20px}
+.msg h2{font-size:clamp(34px,9vw,52px)}
+.msg p{margin:0;color:#cfe0ea;font-size:18px}
+.badge{font:800 22px "Baloo 2";color:var(--sun)}
+.join{max-width:460px;margin:6vh auto 0}
+.join input{width:100%;font:800 34px "Baloo 2";letter-spacing:8px;text-transform:uppercase;text-align:center;padding:10px;border-radius:16px;border:3px solid var(--line);background:#fff;color:var(--ink);min-height:64px}
+.join input.nm{font:700 18px Nunito;letter-spacing:0;text-transform:none;min-height:52px}
+.join label{display:block;font-weight:900;margin:14px 0 6px}
+.err{color:var(--bad);font-weight:800;min-height:24px;margin:10px 0 0}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(3,16,25,.78);backdrop-filter:blur(4px);display:none;place-items:center;padding:16px;z-index:20}
+.ov.on{display:grid}
+.box{width:min(520px,100%);text-align:center;max-height:92vh;overflow:auto}
+.box h2{font-size:clamp(30px,5vw,46px);margin-bottom:6px}
+.box p{margin:8px 0 16px;color:var(--mut)}
+.box .row{justify-content:center}
+.stars{font:800 52px "Baloo 2";color:var(--sun);-webkit-text-stroke:1.5px #b07c00;letter-spacing:6px}
+.podium{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin:14px 0}
+.pod{border-radius:16px 16px 6px 6px;padding:10px 8px;color:#fff;background:var(--c)}
+.pod b{display:block;font:800 18px "Baloo 2";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod span{font:800 40px "Baloo 2"}
+.pod.top{padding-top:26px;box-shadow:0 0 0 4px var(--sun)}
+#intro .big{font:800 clamp(90px,22vw,200px)/1 "Baloo 2";color:var(--sun);text-shadow:0 8px 0 #b07c00}
+#intro h2{font-size:clamp(34px,6vw,64px)}
+#intro p{font-size:20px;color:#d8e7ef}
+.howto{text-align:left}.howto li{margin:6px 0;color:var(--ink)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sh0" viewBox="0 0 40 40"><path d="M20 5 37 34H3z" fill="#fff"/></symbol>
+  <symbol id="sh1" viewBox="0 0 40 40"><path d="M20 3 37 20 20 37 3 20z" fill="#fff"/></symbol>
+  <symbol id="sh2" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff"/></symbol>
+  <symbol id="sh3" viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="3" fill="#fff"/></symbol>
+  <symbol id="av1" viewBox="0 0 40 40"><circle cx="20" cy="22" r="16" fill="#2f8fff"/><path d="M6 17q14-14 28 0z" fill="#1a5fb4"/><circle cx="15" cy="23" r="2.4" fill="#fff"/><circle cx="25" cy="23" r="2.4" fill="#fff"/><path d="M14 29q6 5 12 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="av2" viewBox="0 0 40 40"><circle cx="20" cy="22" r="16" fill="#ff7a2f"/><path d="M5 16h30l-4-6H9z" fill="#c4501a"/><circle cx="15" cy="23" r="2.4" fill="#fff"/><circle cx="25" cy="23" r="2.4" fill="#fff"/><path d="M14 29q6 5 12 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="ic-snd" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="ic-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- JUDUL -->
+<section class="scr" id="s-title">
+  <div class="scene" aria-hidden="true"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+    <defs><radialGradient id="sun" cx=".5" cy=".5"><stop offset="0" stop-color="#ffe680"/><stop offset=".5" stop-color="#ffd23f" stop-opacity=".5"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="isl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37b26c"/><stop offset="1" stop-color="#1d7a47"/></linearGradient></defs>
+    <circle cx="960" cy="170" r="190" fill="url(#sun)"/><circle cx="960" cy="170" r="58" fill="#ffe27a"/>
+    <g class="bob"><ellipse cx="190" cy="610" rx="170" ry="34" fill="#f1d28a"/><path d="M70 606q50-150 130-140 90-8 130 140z" fill="url(#isl)"/><path d="M200 470v-60" stroke="#7a4b22" stroke-width="7"/><path d="M200 412q-40-6-62 16M200 412q40-10 64 10M200 412q-10-30-40-40M200 412q16-30 46-34" stroke="#2e9b5b" stroke-width="12" fill="none" stroke-linecap="round"/></g>
+    <g class="bob" style="animation-delay:-2s"><ellipse cx="1030" cy="640" rx="140" ry="28" fill="#f1d28a"/><path d="M930 636q40-120 110-112 70-6 100 112z" fill="url(#isl)"/></g>
+    <g class="bob" style="animation-delay:-1s"><ellipse cx="640" cy="700" rx="90" ry="18" fill="#f1d28a"/><path d="M580 697q24-70 60-66 40-4 56 66z" fill="#2e9b5b"/></g>
+    <g class="wave" opacity=".35"><path d="M-100 690q60-20 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0" stroke="#7fc3e3" stroke-width="5" fill="none"/></g>
+    <g class="wave b" opacity=".25"><path d="M-60 750q60-20 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0" stroke="#7fc3e3" stroke-width="5" fill="none"/></g>
+    <g class="wave" opacity=".2"><path d="M-120 560q60-16 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0" stroke="#7fc3e3" stroke-width="4" fill="none"/></g>
+  </svg></div>
+  <div class="tt-top"><div class="brand"><img src="/jaga-logo-putih.svg" alt="" onerror="this.remove()">Jaga Partner</div><span class="sp" style="margin-left:auto"></span>
+    <button class="icon sndBtn" aria-label="Suara"><svg><use href="#ic-snd"/></svg></button>
+    <button class="icon fullBtn" aria-label="Layar penuh"><svg><use href="#ic-full"/></svg></button></div>
+  <div class="hero">
+    <div>
+      <h1 class="logo pop">PARTNER GAME<small>Kuis Rebutan · 2 Pemain</small></h1>
+      <p class="tag">Siapa paling cepat dan benar, dia yang dapat poin. Taklukkan 10 pulau dari Pantai Pemula sampai Pulau Juara.</p>
+      <div class="menu" style="margin:0 auto">
+        <button class="btn" id="bHost">Buat room &amp; kode join</button>
+        <button class="btn alt" id="bJoin">Gabung dengan kode</button>
+        <button class="btn alt" id="bLocal">Main di satu perangkat</button>
+        <button class="ghost" id="bHow">Cara bermain</button>
+      </div>
+    </div>
+  </div>
+  <div class="tt-foot">Pengetahuan Umum · Alam · Bangsa &amp; Negara · Matematika · Bahasa Inggris</div>
+</section>
+
+<!-- LOBI (host / lokal) -->
+<section class="scr" id="s-lobby">
+  <div class="bar-top"><button class="ghost" data-go="title">← Menu</button><h2 id="lobbyTitle" style="font-size:clamp(24px,3vw,32px)">Lobi</h2><span class="sp"></span>
+    <button class="icon sndBtn" aria-label="Suara"><svg><use href="#ic-snd"/></svg></button><button class="icon fullBtn" aria-label="Layar penuh"><svg><use href="#ic-full"/></svg></button></div>
+  <div class="lobby">
+    <div class="card">
+      <div id="hostBox">
+        <div class="row" style="justify-content:space-between"><div class="h3" style="margin:0">Kode join</div><span class="net" id="netBadge"><i></i><span>Menyambung…</span></span></div>
+        <div class="code" id="codeTxt">·····</div>
+        <div class="qrw"><div id="qr"></div><div><p style="margin:0 0 6px;font-weight:800">Pemain buka di HP:</p><div class="link" id="linkTxt"></div><p class="muted" style="margin:8px 0 0;font-size:14px">Pindai QR atau ketik kodenya di menu “Gabung dengan kode”.</p><button class="ghost" id="bCopy" style="margin-top:8px;color:var(--ink);border-color:var(--line)">Salin link</button></div></div>
+      </div>
+      <div class="h3" style="margin-top:16px" id="seatTitle">Pemain</div>
+      <div class="seats" id="seats"></div>
+    </div>
+    <div class="card">
+      <div class="h3">Pilih pulau (level)</div>
+      <div class="map"><svg id="mapSvg" viewBox="0 0 1000 300" aria-label="Peta level"></svg></div>
+      <div class="selInfo" id="selInfo"></div>
+      <div class="h3">Kategori soal</div>
+      <div class="chips" id="chips"></div>
+      <div class="row" style="margin-top:18px"><button class="btn" id="bStart">Mulai</button><span class="muted" id="startHint" style="font-weight:800"></span><span class="sp" style="margin-left:auto"></span><button class="ghost" id="bReset" style="color:var(--ink);border-color:var(--line)">Ulang progres</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ARENA -->
+<section class="scr" id="s-play">
+  <div class="hud"><h2 id="lvTitle"></h2><span class="pill" id="qNo"></span><span class="pill" id="goalTxt"></span><span class="pill" id="heartTxt"></span>
+    <button class="icon sndBtn" aria-label="Suara"><svg><use href="#ic-snd"/></svg></button><button class="ghost" id="bPause">Jeda</button></div>
+  <div class="score">
+    <div class="sc" id="sc1" style="--c:var(--p1)"><svg class="av"><use href="#av1"/></svg><div><b id="nm1"></b><small id="ss1"></small></div><span class="pts" id="pt1">0</span></div>
+    <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" stroke="rgba(255,255,255,.15)" stroke-width="7" fill="none"/><circle id="ringC" cx="32" cy="32" r="28" stroke="#ffd23f" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="0"/></svg><b id="ringT">0</b></div>
+    <div class="sc r" id="sc2" style="--c:var(--p2)"><svg class="av"><use href="#av2"/></svg><div><b id="nm2"></b><small id="ss2"></small></div><span class="pts" id="pt2">0</span></div>
+  </div>
+  <div class="card qcard" id="qcard"><div class="toast" id="toast"></div><span class="cat" id="catTxt"></span><p class="q" id="qTxt"></p></div>
+  <div class="grid" id="grid"></div>
+  <div class="duo hide" id="duo">
+    <div class="pl" style="--c:var(--p1)"><div class="opts" id="o1"></div></div>
+    <div class="pl" style="--c:var(--p2)"><div class="opts" id="o2"></div></div>
+  </div>
+  <div class="tools"><button id="h50">50:50 · <span id="c50"></span></button><button id="hTime">+10 detik · <span id="cTime"></span></button></div>
+</section>
+
+<!-- GABUNG -->
+<section class="scr" id="s-join">
+  <div class="bar-top"><button class="ghost" data-go="title">← Menu</button></div>
+  <div class="card join pop">
+    <h2 style="font-size:34px;text-align:center">Gabung ke room</h2>
+    <label for="jCode">Kode join</label><input id="jCode" maxlength="5" autocomplete="off" inputmode="text" placeholder="ABCDE">
+    <label for="jName">Nama kamu</label><input id="jName" class="nm" maxlength="14" autocomplete="nickname" placeholder="mis. Rani">
+    <div style="margin-top:18px"><button class="btn" id="bDoJoin" style="width:100%">Masuk</button></div>
+    <p class="err" id="jErr" role="alert"></p>
+  </div>
+</section>
+
+<!-- KONTROLER HP -->
+<section class="scr" id="s-ctl">
+  <div class="me" id="me"><svg class="av"><use id="meAv" href="#av1"/></svg><b id="meName"></b><span class="pts" id="mePts">0</span></div>
+  <div id="ctlBody" style="flex:1;display:flex;flex-direction:column"></div>
+</section>
+
+<div class="ov" id="modal"><div class="card box pop" id="box"></div></div>
+<div class="ov" id="intro"><div style="text-align:center"><p id="inLv" style="font-weight:900;letter-spacing:1px;margin:0"></p><h2 id="inName"></h2><p id="inGoal"></p><div class="big" id="inNum"></div></div></div>
+<canvas id="fx"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const SB_URL="https://flwajaadllviewenerya.supabase.co",SB_KEY="sb_publishable_1zd0fWLLIKEIABemgeyj6g_3rZssbCq";
+const LV=["Pantai Pemula","Teluk Angka","Hutan Tropis","Lembah Sungai","Gunung Api","Selat Badai","Kota Pelabuhan","Gua Kristal","Puncak Awan","Pulau Juara"];
+const CATS={umum:"Pengetahuan Umum",alam:"Alam",bangsa:"Bangsa & Negara",mat:"Matematika",ing:"Bahasa Inggris"};
+const Q_PER=6,HEARTS=3,KEYS={1:["a","s","d","f"],2:["j","k","l",";"]};
+const BANK={
+umum:[
+[1,"Berapa jumlah hari dalam satu minggu?","7","5","6","8"],
+[1,"Hewan yang dijuluki \"raja hutan\" adalah…","Singa","Harimau","Gajah","Serigala"],
+[1,"Alat untuk mengukur suhu tubuh adalah…","Termometer","Barometer","Speedometer","Kompas"],
+[1,"Warna hasil campuran biru dan kuning adalah…","Hijau","Ungu","Oranye","Cokelat"],
+[1,"Benua terbesar di dunia adalah…","Asia","Afrika","Eropa","Australia"],
+[1,"Berapa jumlah bulan dalam satu tahun?","12","10","11","13"],
+[1,"Mata uang negara Jepang adalah…","Yen","Won","Yuan","Ringgit"],
+[2,"Negara yang dijuluki \"Negeri Sakura\" adalah…","Jepang","Tiongkok","Korea Selatan","Thailand"],
+[2,"Samudra terluas di dunia adalah…","Samudra Pasifik","Samudra Atlantik","Samudra Hindia","Samudra Arktik"],
+[2,"Menara Eiffel terletak di kota…","Paris","London","Roma","Berlin"],
+[2,"Berapa jumlah pemain satu tim sepak bola di lapangan?","11","9","10","12"],
+[2,"Alat musik angklung berasal dari daerah…","Jawa Barat","Bali","Sumatra Barat","Papua"],
+[2,"Kota yang dijuluki \"Kota Pelajar\" adalah…","Yogyakarta","Surabaya","Medan","Makassar"],
+[2,"Gunung tertinggi di dunia adalah…","Everest","Kilimanjaro","Fuji","Jayawijaya"],
+[2,"Bahasa resmi negara Brasil adalah…","Portugis","Spanyol","Inggris","Prancis"],
+[3,"Pelukis lukisan Mona Lisa adalah…","Leonardo da Vinci","Michelangelo","Pablo Picasso","Vincent van Gogh"],
+[3,"Negara terluas di dunia adalah…","Rusia","Kanada","Tiongkok","Amerika Serikat"],
+[3,"Olimpiade modern pertama (1896) diadakan di kota…","Athena","Paris","London","Roma"],
+[3,"Perserikatan Bangsa-Bangsa (PBB) didirikan pada tahun…","1945","1919","1939","1950"],
+[3,"Ibu kota negara Australia adalah…","Canberra","Sydney","Melbourne","Perth"],
+[3,"Penemu telepon yang terkenal adalah…","Alexander Graham Bell","Thomas Alva Edison","James Watt","Isaac Newton"],
+[3,"Mata uang negara Inggris adalah…","Pound sterling","Euro","Dolar","Franc"]],
+alam:[
+[1,"Planet tempat kita tinggal adalah…","Bumi","Mars","Venus","Jupiter"],
+[1,"Proses tumbuhan membuat makanan sendiri disebut…","Fotosintesis","Respirasi","Evaporasi","Kondensasi"],
+[1,"Hewan pemakan tumbuhan disebut…","Herbivora","Karnivora","Omnivora","Insektivora"],
+[1,"Air membeku menjadi es pada suhu…","0 °C","100 °C","10 °C","50 °C"],
+[1,"Alat untuk melihat benda yang sangat kecil adalah…","Mikroskop","Teleskop","Periskop","Stetoskop"],
+[1,"Sumber cahaya dan panas utama bagi Bumi adalah…","Matahari","Bulan","Bintang kutub","Gunung api"],
+[1,"Hewan yang bernapas dengan insang adalah…","Ikan","Sapi","Burung","Kucing"],
+[1,"Bagian tumbuhan yang menyerap air dari tanah adalah…","Akar","Daun","Bunga","Buah"],
+[2,"Planet terbesar di tata surya adalah…","Jupiter","Saturnus","Neptunus","Bumi"],
+[2,"Planet yang paling dekat dengan Matahari adalah…","Merkurius","Venus","Mars","Bumi"],
+[2,"Gas yang kita hirup untuk bernapas adalah…","Oksigen","Karbon dioksida","Helium","Hidrogen"],
+[2,"Organ tubuh yang memompa darah adalah…","Jantung","Paru-paru","Hati","Ginjal"],
+[2,"Perubahan wujud padat langsung menjadi gas disebut…","Menyublim","Mengembun","Membeku","Mencair"],
+[2,"Hewan yang mengalami metamorfosis sempurna adalah…","Kupu-kupu","Belalang","Kecoak","Jangkrik"],
+[2,"Lapisan Bumi yang paling luar disebut…","Kerak bumi","Mantel","Inti luar","Inti dalam"],
+[2,"Air mendidih pada tekanan normal di suhu…","100 °C","50 °C","80 °C","120 °C"],
+[3,"Rumus kimia air adalah…","H₂O","CO₂","O₂","NaCl"],
+[3,"Satuan internasional untuk gaya adalah…","Newton","Joule","Watt","Pascal"],
+[3,"Bagian sel yang menjadi \"pembangkit energi\" adalah…","Mitokondria","Ribosom","Vakuola","Dinding sel"],
+[3,"Kecepatan cahaya di ruang hampa kira-kira…","300.000 km/detik","30.000 km/detik","3.000 km/detik","3.000.000 km/detik"],
+[3,"Gas yang paling banyak di atmosfer Bumi adalah…","Nitrogen","Oksigen","Karbon dioksida","Argon"],
+[3,"Unsur kimia berlambang Fe adalah…","Besi","Emas","Perak","Timah"],
+[3,"Tulang terpanjang di tubuh manusia adalah…","Tulang paha","Tulang lengan atas","Tulang rusuk","Tulang selangka"],
+[3,"Nama ilmiah komodo adalah…","Varanus komodoensis","Panthera tigris","Pongo pygmaeus","Rhinoceros sondaicus"]],
+bangsa:[
+[1,"Dasar negara Indonesia adalah…","Pancasila","UUD 1945","Bhinneka Tunggal Ika","Sumpah Pemuda"],
+[1,"Lambang negara Indonesia adalah…","Garuda Pancasila","Harimau Sumatra","Elang Jawa","Komodo"],
+[1,"Lagu kebangsaan Indonesia adalah…","Indonesia Raya","Garuda Pancasila","Tanah Airku","Bagimu Negeri"],
+[1,"Indonesia merdeka pada tanggal…","17 Agustus 1945","17 Agustus 1950","1 Juni 1945","28 Oktober 1928"],
+[1,"Semboyan bangsa Indonesia adalah…","Bhinneka Tunggal Ika","Tut Wuri Handayani","Jalesveva Jayamahe","Gotong Royong"],
+[1,"Warna bendera Indonesia adalah…","Merah putih","Merah kuning","Putih biru","Merah hijau"],
+[1,"Presiden pertama Indonesia adalah…","Soekarno","Soeharto","Mohammad Hatta","B.J. Habibie"],
+[1,"Pancasila terdiri dari berapa sila?","5","4","6","7"],
+[2,"Pencipta lagu Indonesia Raya adalah…","W.R. Supratman","Ismail Marzuki","C. Simanjuntak","H. Mutahar"],
+[2,"Bunyi sila ketiga Pancasila adalah…","Persatuan Indonesia","Ketuhanan Yang Maha Esa","Kemanusiaan yang adil dan beradab","Keadilan sosial bagi seluruh rakyat Indonesia"],
+[2,"Wakil presiden pertama Indonesia adalah…","Mohammad Hatta","Adam Malik","Sri Sultan Hamengkubuwono IX","Sutan Sjahrir"],
+[2,"Sumpah Pemuda diikrarkan pada tahun…","1928","1908","1945","1918"],
+[2,"Hari Pendidikan Nasional diperingati setiap tanggal…","2 Mei","20 Mei","28 Oktober","10 November"],
+[2,"Hari Pahlawan diperingati setiap tanggal…","10 November","17 Agustus","21 April","1 Oktober"],
+[2,"Tari Kecak berasal dari daerah…","Bali","Aceh","Jawa Tengah","Sulawesi Selatan"],
+[2,"Rumah Gadang adalah rumah adat dari…","Sumatra Barat","Jawa Tengah","Kalimantan Timur","Nusa Tenggara Timur"],
+[3,"Kumpulan surat \"Habis Gelap Terbitlah Terang\" ditulis oleh…","R.A. Kartini","Dewi Sartika","Cut Nyak Dhien","Martha Christina Tiahahu"],
+[3,"Lembaga yang berwenang mengubah dan menetapkan UUD adalah…","MPR","DPR","DPD","Mahkamah Konstitusi"],
+[3,"Semboyan Bhinneka Tunggal Ika berasal dari kitab…","Sutasoma","Negarakertagama","Arjunawiwaha","Pararaton"],
+[3,"Hari Lahir Pancasila diperingati setiap tanggal…","1 Juni","1 Oktober","18 Agustus","22 Juni"],
+[3,"Pahlawan wanita dari Aceh yang melawan Belanda adalah…","Cut Nyak Dhien","R.A. Kartini","Dewi Sartika","Nyi Ageng Serang"],
+[3,"Peristiwa Rengasdengklok terjadi pada tanggal…","16 Agustus 1945","15 Agustus 1945","17 Agustus 1945","18 Agustus 1945"],
+[3,"ASEAN didirikan tahun 1967 di kota…","Bangkok","Jakarta","Kuala Lumpur","Manila"],
+[3,"UUD 1945 disahkan oleh PPKI pada tanggal…","18 Agustus 1945","17 Agustus 1945","1 Juni 1945","22 Juni 1945"]],
+ing:[
+[1,"Bahasa Inggris dari \"kucing\" adalah…","Cat","Dog","Cow","Rat"],
+[1,"Bahasa Inggris dari \"merah\" adalah…","Red","Blue","Green","Yellow"],
+[1,"\"Book\" artinya…","Buku","Pena","Meja","Tas"],
+[1,"\"Good morning\" diucapkan pada…","Pagi hari","Siang hari","Sore hari","Malam hari"],
+[1,"Angka 12 dalam bahasa Inggris adalah…","Twelve","Twenty","Eleven","Two"],
+[1,"\"Thank you\" artinya…","Terima kasih","Selamat tinggal","Maaf","Tolong"],
+[1,"Lawan kata \"big\" adalah…","Small","Tall","Long","Fat"],
+[1,"\"Apple\" artinya…","Apel","Jeruk","Pisang","Anggur"],
+[2,"She ___ to school every day.","goes","go","going","gone"],
+[2,"Bentuk simple past dari \"eat\" adalah…","ate","eated","eaten","eating"],
+[2,"I ___ a student.","am","is","are","be"],
+[2,"Bentuk jamak dari \"child\" adalah…","children","childs","childes","childrens"],
+[2,"\"Kitchen\" artinya…","Dapur","Kamar mandi","Ruang tamu","Kamar tidur"],
+[2,"Hari setelah Monday adalah…","Tuesday","Sunday","Wednesday","Thursday"],
+[2,"\"Beautiful\" artinya…","Indah / cantik","Jelek","Besar","Cepat"],
+[2,"There are ___ apples on the table.","some","a","an","much"],
+[3,"If I ___ rich, I would travel the world.","were","am","will be","been"],
+[3,"Sinonim dari \"happy\" adalah…","joyful","angry","tired","gloomy"],
+[3,"Bentuk past participle dari \"write\" adalah…","written","wrote","writed","writing"],
+[3,"I have lived here ___ 2015.","since","for","from","at"],
+[3,"The letter ___ by Tom yesterday.","was written","is written","wrote","has write"],
+[3,"Lawan kata \"ancient\" adalah…","modern","old","antique","historic"],
+[3,"He is very good ___ math.","at","in","on","with"],
+[3,"She has ___ finished her homework.","already","yet","ever","since"]]};
+
+
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>n.toLocaleString("id-ID");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shape=j=>`<svg><use href="#sh${j}"/></svg>`;
+
+let save=ls.get("misiNusantara",{un:1,best:{}});if(!save.un)save={un:1,best:{}};
+let chosen=ls.get("misiKat",Object.keys(CATS)).filter(k=>CATS[k]);if(!chosen.length)chosen=Object.keys(CATS);
+let selLv=Math.min(save.un,10),sound=ls.get("misiSuara",true);
+
+// ===== audio =====
+let ac=null;
+function tone(f,d=.12,t="sine",v=.14,at=0){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d+.02)}catch(e){}}
+const SFX={tap:()=>tone(520,.06,"triangle"),good:()=>{tone(660,.12);tone(880,.18,"sine",.14,.1)},bad:()=>tone(180,.3,"square",.07),tick:()=>tone(900,.04,"square",.04),
+  go:()=>tone(1046,.25,"triangle",.16),win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,.2,"triangle",.14,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.28,"sawtooth",.06,i*.18)),join:()=>{tone(440,.1);tone(660,.14,"sine",.14,.08)}};
+function syncSnd(){document.querySelectorAll(".sndBtn use").forEach(u=>u.setAttribute("href",sound?"#ic-snd":"#ic-mute"))}
+document.addEventListener("click",e=>{
+  if(e.target.closest(".sndBtn")){sound=!sound;ls.set("misiSuara",sound);syncSnd();SFX.tap()}
+  if(e.target.closest(".fullBtn")){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}
+  const g=e.target.closest("[data-go]");if(g)leaveAll();
+});
+
+// ===== layar =====
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));window.scrollTo(0,0)}
+function modal(h){$("box").innerHTML=h;$("modal").classList.add("on");const b=$("box").querySelector("button");if(b)b.focus()}
+function closeModal(){$("modal").classList.remove("on")}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1600)}
+
+// ===== efek konfeti =====
+const fx=$("fx"),fc=fx.getContext("2d");let parts=[],fxOn=false;
+function confetti(n=140){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;fx.width=innerWidth;fx.height=innerHeight;
+  const cs=["#ffd23f","#2f8fff","#ff7a2f","#1fb86a","#e8434f","#fff"];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+rnd(-120,120),y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:rnd(4,9),c:cs[i%6],a:Math.random()*6,l:rnd(70,130)});
+  if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(){fc.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.l-->0);
+  parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;fc.save();fc.translate(p.x,p.y);fc.rotate(p.a);fc.fillStyle=p.c;fc.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);fc.restore()});
+  if(parts.length)requestAnimationFrame(fxLoop);else{fxOn=false;fc.clearRect(0,0,fx.width,fx.height)}}
+
+// ===== jaringan: Supabase Realtime, cadangan BroadcastChannel (tab di browser yang sama) =====
+const NET={ch:null,bc:null,sb:null,mode:"",
+  async open(code,on){
+    this.close();
+    if(window.supabase&&window.WebSocket){
+      try{this.sb=this.sb||window.supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:30}}});
+        const ch=this.sb.channel("misi-nusantara-"+code,{config:{broadcast:{self:false,ack:false}}});
+        ch.on("broadcast",{event:"m"},({payload})=>on(payload));
+        await new Promise((res,rej)=>{const t=setTimeout(()=>rej("timeout"),6000);ch.subscribe(s=>{if(s==="SUBSCRIBED"){clearTimeout(t);res()}else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"){clearTimeout(t);rej(s)}})});
+        this.ch=ch;this.mode="online";return this.mode}catch(e){try{this.sb&&this.sb.removeAllChannels()}catch(_){}}
+    }
+    if("BroadcastChannel" in window){this.bc=new BroadcastChannel("misi-"+code);this.bc.onmessage=e=>on(e.data);this.mode="uji";return this.mode}
+    throw new Error("nonet");
+  },
+  send(m){try{if(this.ch)this.ch.send({type:"broadcast",event:"m",payload:m});if(this.bc)this.bc.postMessage(m)}catch(e){}},
+  close(){try{if(this.ch&&this.sb)this.sb.removeChannel(this.ch)}catch(e){}try{this.bc&&this.bc.close()}catch(e){}this.ch=null;this.bc=null}};
+
+// ===== soal =====
+const target=l=>Math.min(3+Math.floor((l-1)/3),5);
+const dur=l=>26-l;
+const tier=l=>l<=3?1:l<=5?(Math.random()<.6?2:1):l<=8?(Math.random()<.6?2:3):3;
+const used=new Set();
+function near(ans,k){const s=new Set();let g=0;while(s.size<3&&g++<300){const d=ans+rnd(-k,k);if(d!==ans&&d>=0)s.add(d)}let x=ans+1;while(s.size<3)if(x!==ans)s.add(x++);return[...s]}
+function genMath(d){let q,a,k=5;
+  if(d===1){const x=rnd(8,60),y=rnd(4,40);if(Math.random()<.5){q=`${x} + ${y} = …`;a=x+y}else{const b=Math.max(x,y),c=Math.min(x,y);q=`${b} − ${c} = …`;a=b-c}}
+  else if(d===2){const t=rnd(0,2),x=rnd(3,12),y=rnd(3,12);if(t===0){q=`${x} × ${y} = …`;a=x*y;k=8}else if(t===1){q=`${x*y} : ${x} = …`;a=y;k=4}else{const z=rnd(2,9);q=`${z} + ${x} × ${y} = …`;a=z+x*y;k=10}}
+  else{const t=rnd(0,2);if(t===0){const p=[10,20,25,50,75][rnd(0,4)],n=rnd(2,20)*20;q=`${p}% dari ${fmt(n)} = …`;a=p*n/100;k=Math.max(5,Math.round(a/4))}
+    else if(t===1){const n=rnd(11,20);q=`${n}² = …`;a=n*n;k=25}else{const x=rnd(12,40),y=rnd(5,20),z=rnd(2,6),w=rnd(5,30);q=`(${x} + ${y}) × ${z} − ${w} = …`;a=(x+y)*z-w;k=12}}
+  return{q,a:fmt(a),opts:shuf([a,...near(a,k)]).map(fmt)}}
+function pickQ(l,i){const cat=chosen[(i+l*2)%chosen.length],d=tier(l);
+  if(cat==="mat")return{cat,...genMath(d)};
+  let pool=BANK[cat].filter(r=>r[0]===d&&!used.has(r[1]));
+  if(!pool.length)pool=BANK[cat].filter(r=>!used.has(r[1]));
+  if(!pool.length){BANK[cat].forEach(r=>used.delete(r[1]));pool=BANK[cat]}
+  const r=pool[rnd(0,pool.length-1)];used.add(r[1]);return{cat,q:r[1],a:r[2],opts:shuf(r.slice(2))}}
+
+// ===== peta & kategori =====
+function drawMap(){const pts=LV.map((_,i)=>[60+i*98,150+Math.sin(i*1.1)*70]);
+  let h=`<path d="M${pts.map(p=>p.join(",")).join(" L")}" stroke="#ffd23f" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" fill="none" opacity=".8"/>`;
+  pts.forEach(([x,y],i)=>{const n=i+1,lock=n>save.un,b=save.best[n]||0,sel=n===selLv;
+    h+=`<g class="isl${lock?" lock":""}" data-l="${n}" tabindex="${lock?-1:0}" role="button" aria-label="Level ${n} ${LV[i]}${lock?" terkunci":""}"><title>${LV[i]}</title>
+    <ellipse cx="${x}" cy="${y+18}" rx="48" ry="14" fill="#0a3044" opacity=".6"/><ellipse cx="${x}" cy="${y+6}" rx="40" ry="20" fill="${lock?"#8a9aa3":"#f1d28a"}"/>
+    <path d="M${x-28} ${y+4}q8-34 28-30q22-4 28 30z" fill="${lock?"#5f7380":(i===9?"#e8a317":"#2e9b5b")}"/>
+    <circle cx="${x}" cy="${y-6}" r="${sel?20:17}" fill="${sel?"#ffd23f":"#fff7e3"}" stroke="${sel?"#fff":"#1d1a12"}" stroke-width="${sel?4:2}"/>
+    <text x="${x}" y="${y+1}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="19" fill="#1d1a12">${lock?"·":n}</text>
+    <text x="${x}" y="${y+46}" text-anchor="middle" font-size="18" fill="#ffd23f" letter-spacing="2">${lock?"":"★".repeat(b)+"☆".repeat(3-b)}</text></g>`});
+  $("mapSvg").innerHTML=h;
+  $("selInfo").textContent=`Level ${selLv} · ${LV[selLv-1]} — target ${target(selLv)} soal benar dari ${Q_PER}, ${dur(selLv)} detik per soal`}
+function pickLv(g){if(g&&!g.classList.contains("lock")){selLv=+g.dataset.l;SFX.tap();drawMap()}}
+$("mapSvg").addEventListener("click",e=>pickLv(e.target.closest(".isl")));
+$("mapSvg").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pickLv(e.target.closest(".isl"))}});
+function drawChips(){$("chips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${chosen.includes(k)}">${v}</button>`).join("")}
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;
+  if(chosen.includes(k)){if(chosen.length>1)chosen=chosen.filter(x=>x!==k)}else chosen.push(k);ls.set("misiKat",chosen);SFX.tap();drawChips()});
+$("bReset").onclick=()=>modal(`<h2>Ulang progres?</h2><p>Semua pulau terkunci lagi kecuali level 1.</p><div class="row"><button class="btn" data-a="doReset">Ya, ulang</button><button class="btn alt" data-a="close">Batal</button></div>`);
+
+// ===== status bersama =====
+let ROLE=null,ROOM=null,G=null,tick=null,hb=null;
+const P={1:{id:null,name:"",on:false,last:0},2:{id:null,name:"",on:false,last:0}};
+const nm=p=>P[p].name||(p===1?"Pemain 1":"Pemain 2");
+function resetPlayers(){[1,2].forEach(p=>Object.assign(P[p],{id:null,name:"",on:false,last:0}))}
+function leaveAll(){clearInterval(tick);clearInterval(hb);if(ROLE==="host")NET.send({t:"bye",room:ROOM});if(ROLE==="player")NET.send({t:"leave",room:ROOM,id:PID});NET.close();ROLE=null;G=null;closeModal();$("intro").classList.remove("on");show("title")}
+
+// ===== HOST: buat room =====
+const ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+async function startHost(){
+  ROLE="host";resetPlayers();ROOM=Array.from({length:5},()=>ALPHA[rnd(0,ALPHA.length-1)]).join("");
+  $("lobbyTitle").textContent="Lobi room";$("hostBox").classList.remove("hide");$("seatTitle").textContent="Pemain yang bergabung";
+  $("codeTxt").textContent=ROOM;const link=location.origin+location.pathname+"?kode="+ROOM;$("linkTxt").textContent=link.replace(/^https?:\/\//,"");
+  $("qr").innerHTML="";try{new QRCode($("qr"),{text:link,width:140,height:140,correctLevel:QRCode.CorrectLevel.M})}catch(e){$("qr").classList.add("hide")}
+  setNet("Menyambung…",true);show("lobby");drawSeats();drawMap();drawChips();
+  try{const m=await NET.open(ROOM,hostMsg);if(ROLE!=="host")return;setNet(m==="online"?"Online · siap dimainkan":"Mode uji · tab browser yang sama",m!=="online")}
+  catch(e){setNet("Tidak bisa terhubung",true)}
+  clearInterval(hb);hb=setInterval(()=>{const now=Date.now();let ch=false;[1,2].forEach(p=>{const on=!!P[p].id&&now-P[p].last<13000;if(on!==P[p].on){P[p].on=on;ch=true}});if(ch){drawSeats();if(G)hud()}},2000);
+}
+function setNet(t,warn){$("netBadge").classList.toggle("test",!!warn);$("netBadge").lastElementChild.textContent=t}
+$("bCopy").onclick=()=>{const l=location.origin+location.pathname+"?kode="+ROOM;try{navigator.clipboard.writeText(l).then(()=>toastLobby("Link disalin"),()=>toastLobby("Salin manual: "+l))}catch(e){}};
+function toastLobby(t){$("startHint").textContent=t;setTimeout(drawSeats,1800)}
+function drawSeats(){
+  if(ROLE==="local"){$("seats").innerHTML=[1,2].map(p=>`<div class="seat in" style="--c:var(--p${p})"><svg class="av"><use href="#av${p}"/></svg><input id="ln${p}" maxlength="14" value="${esc(P[p].name||(p===1?"Biru":"Oranye"))}" aria-label="Nama pemain ${p}"><small>${KEYS[p].map(k=>k.toUpperCase()).join(" ")}</small></div>`).join("");
+    $("bStart").disabled=false;$("startHint").textContent="";return}
+  $("seats").innerHTML=[1,2].map(p=>{const s=P[p];return s.id?`<div class="seat in pop" style="--c:var(--p${p})"><svg class="av"><use href="#av${p}"/></svg><div><b>${esc(s.name)}</b><small>${s.on?"Siap":"Terputus — menunggu kembali"}</small></div></div>`
+    :`<div class="seat"><svg class="av" style="opacity:.3"><use href="#av${p}"/></svg><div><b class="pulse" style="color:var(--mut)">Menunggu pemain ${p}…</b><small>Masukkan kode ${ROOM}</small></div></div>`}).join("");
+  const ready=P[1].id&&P[2].id;$("bStart").disabled=!ready;$("startHint").textContent=ready?"":"Butuh 2 pemain untuk mulai";
+}
+function seatOf(id){return P[1].id===id?1:P[2].id===id?2:0}
+function hostMsg(m){if(ROLE!=="host"||!m||m.room!==ROOM)return;
+  const s=seatOf(m.id);if(s)P[s].last=Date.now();
+  if(m.t==="join"){let seat=s;const name=String(m.name||"").trim().slice(0,14)||"Pemain";
+    if(!seat&&!G){seat=!P[1].id?1:!P[2].id?2:0}
+    if(!seat){NET.send({t:"seat",room:ROOM,id:m.id,seat:0,why:G?"Permainan sedang berjalan.":"Room sudah penuh (2 pemain)."});return}
+    Object.assign(P[seat],{id:m.id,name,on:true,last:Date.now()});SFX.join();drawSeats();
+    NET.send({t:"seat",room:ROOM,id:m.id,seat,name,pts:G?G.tot[seat]:0});syncPlayer(seat);if(G)hud();return}
+  if(!s)return;
+  if(m.t==="hello")syncPlayer(s);
+  else if(m.t==="ans"&&G&&G.phase==="ask"&&m.qid===G.qid)choose(s,m.j);
+  else if(m.t==="leave"){if(G){P[s].on=false;P[s].last=0;hud()}else{P[s].id=null;P[s].on=false}drawSeats()}
+}
+function qMsg(){return{t:"q",room:ROOM,qid:G.qid,l:G.l,n:G.i+1,cat:CATS[G.cur.cat],q:G.cur.q,opts:G.cur.opts,left:Math.max(0,G.t),gone:G.gone,locked:[G.picks[1]!==null,G.picks[2]!==null]}}
+function syncPlayer(s){if(!G){NET.send({t:"wait",room:ROOM,to:P[s].id,txt:"Menunggu host memulai permainan…"});return}
+  if(G.phase==="ask")NET.send({...qMsg(),to:P[s].id});else NET.send({t:"wait",room:ROOM,to:P[s].id,txt:"Bersiap untuk soal berikutnya…"})}
+function bcast(m){if(ROLE==="host")NET.send({...m,room:ROOM})}
+
+// ===== LOKAL =====
+function startLocal(){ROLE="local";resetPlayers();$("lobbyTitle").textContent="Main di satu perangkat";$("hostBox").classList.add("hide");$("seatTitle").textContent="Nama pemain & tombol";
+  P[1].name=ls.get("misiN1","Biru");P[2].name=ls.get("misiN2","Oranye");show("lobby");drawSeats();drawMap();drawChips()}
+
+$("bStart").onclick=()=>{if(ROLE==="local"){[1,2].forEach(p=>{P[p].name=($("ln"+p).value.trim()||(p===1?"Biru":"Oranye")).slice(0,14)});ls.set("misiN1",P[1].name);ls.set("misiN2",P[2].name)}
+  if(ROLE==="host"&&!(P[1].id&&P[2].id))return;SFX.go();G={tot:{1:0,2:0}};startLevel(selLv)};
+
+// ===== PERMAINAN (host & lokal) =====
+function startLevel(l){
+  Object.assign(G,{l,i:0,good:0,hearts:HEARTS,c50:2,cTime:1,sc:{1:0,2:0},picks:{1:null,2:null},phase:"intro",cur:null,qid:(G.qid||0),t:0,tMax:dur(l),gone:[]});
+  $("nm1").textContent=nm(1);$("nm2").textContent=nm(2);$("lvTitle").textContent=`Level ${l} · ${LV[l-1]}`;
+  $("grid").classList.toggle("hide",ROLE==="local");$("duo").classList.toggle("hide",ROLE!=="local");
+  show("play");hud();$("qTxt").textContent="";$("catTxt").textContent="";$("grid").innerHTML="";["o1","o2"].forEach(i=>$(i).innerHTML="");
+  bcast({t:"intro",l,name:LV[l-1],goal:target(l)});
+  const ov=$("intro");$("inLv").textContent="LEVEL "+l;$("inName").textContent=LV[l-1];$("inGoal").textContent=`Target tim: ${target(l)} soal benar dari ${Q_PER} · ${HEARTS} nyawa`;ov.classList.add("on");
+  let c=3;$("inNum").textContent="";setTimeout(function cd(){if(!G||G.phase!=="intro")return;if(c>0){$("inNum").textContent=c;$("inNum").classList.remove("pop");void $("inNum").offsetWidth;$("inNum").classList.add("pop");SFX.tick();c--;setTimeout(cd,800)}else{$("inNum").textContent="Mulai!";SFX.go();setTimeout(()=>{ov.classList.remove("on");nextQ()},600)}},900);
+}
+function hud(){if(!G)return;
+  $("qNo").textContent=`Soal ${Math.min(G.i+1,Q_PER)}/${Q_PER}`;$("goalTxt").textContent=`Benar ${G.good}/${target(G.l)}`;
+  $("heartTxt").textContent="❤".repeat(Math.max(0,G.hearts))+"♡".repeat(HEARTS-Math.max(0,G.hearts));
+  [1,2].forEach(p=>{$("pt"+p).textContent=G.sc[p];$("ss"+p).textContent=ROLE==="host"&&!P[p].on?"terputus":`Total ${G.tot[p]} poin`});
+  $("c50").textContent=G.c50;$("cTime").textContent=G.cTime;$("h50").disabled=!G.c50||G.phase!=="ask";$("hTime").disabled=!G.cTime||G.phase!=="ask";
+}
+function nextQ(){
+  G.cur=pickQ(G.l,G.i);G.qid++;G.picks={1:null,2:null};G.phase="ask";G.t=G.tMax=dur(G.l);G.gone=[];G.t0=performance.now();
+  $("catTxt").textContent=CATS[G.cur.cat];$("qTxt").textContent=G.cur.q;$("qcard").classList.remove("pop");void $("qcard").offsetWidth;$("qcard").classList.add("pop");
+  [1,2].forEach(p=>$("sc"+p).classList.remove("win","lock"));
+  if(ROLE==="local")[1,2].forEach(p=>$("o"+p).innerHTML=G.cur.opts.map((o,j)=>`<button class="ans o${j}" data-p="${p}" data-j="${j}">${shape(j)}<span>${esc(o)}</span><span class="k">${KEYS[p][j].toUpperCase()}</span></button>`).join(""));
+  else $("grid").innerHTML=G.cur.opts.map((o,j)=>`<div class="ans o${j}">${shape(j)}<span>${esc(o)}</span></div>`).join("");
+  bcast(qMsg());hud();runTimer();
+}
+function runTimer(){clearInterval(tick);let last=Math.ceil(G.t);
+  tick=setInterval(()=>{if(!G||G.phase!=="ask"){clearInterval(tick);return}G.t-=.1;const p=Math.max(0,G.t/G.tMax);
+    $("ringC").setAttribute("stroke-dashoffset",175.9*(1-p));$("ringC").setAttribute("stroke",G.t<5?"#e5484d":"#ffd23f");const s=Math.max(0,Math.ceil(G.t));$("ringT").textContent=s;
+    if(s!==last){last=s;if(s<=5&&s>0)SFX.tick()}
+    if(G.t<=0){clearInterval(tick);reveal(0)}},100)}
+function choose(p,j){
+  if(!G||G.phase!=="ask"||G.picks[p]!==null||G.gone.includes(j))return;
+  G.picks[p]=j;const ok=G.cur.opts.indexOf(G.cur.a),ms=performance.now()-G.t0;
+  if(ROLE==="local"){const kids=[...$("o"+p).children];kids.forEach(x=>x.disabled=true);kids[j].classList.add("pick")}
+  if(j===ok){G.ms=ms;reveal(p);return}
+  SFX.bad();$("sc"+p).classList.add("lock");$("ss"+p).textContent="salah · terkunci";
+  if(ROLE==="local")$("o"+p).children[j].classList.add("wrong");
+  bcast({t:"lock",seat:p,qid:G.qid});
+  const o=p===1?2:1;if(G.picks[o]!==null){clearInterval(tick);setTimeout(()=>reveal(0),400)}
+}
+function reveal(w){
+  if(G.phase!=="ask")return;G.phase="reveal";clearInterval(tick);
+  const ok=G.cur.opts.indexOf(G.cur.a);
+  const mark=box=>[...box.children].forEach((x,j)=>{x.disabled=true;x.classList.toggle("dim",j!==ok);x.classList.toggle("right",j===ok)});
+  if(ROLE==="local")[1,2].forEach(p=>mark($("o"+p)));else mark($("grid"));
+  if(w){G.sc[w]++;G.tot[w]++;G.good++;$("sc"+w).classList.add("win");$("ss"+w).textContent=`tercepat · ${(G.ms/1000).toFixed(1).replace(".",",")} dtk`;toast(`${nm(w)} tercepat! +1 poin`);SFX.good()}
+  else{G.hearts--;toast("Tidak ada yang benar · nyawa −1");SFX.bad()}
+  bcast({t:"rev",qid:G.qid,ok,w,sc:G.sc,tot:G.tot,a:G.cur.a});
+  G.i++;hud();const dead=G.hearts<=0,done=G.i>=Q_PER;
+  const go=()=>{if(!G||G.phase!=="reveal")return;if($("modal").classList.contains("on"))return setTimeout(go,400);if(dead||done)endLevel();else nextQ()};setTimeout(go,2200)}
+function endLevel(){
+  clearInterval(tick);G.phase="end";const l=G.l,win=G.hearts>0&&G.good>=target(l);
+  const lw=G.sc[1]===G.sc[2]?0:G.sc[1]>G.sc[2]?1:2,cw=G.tot[1]===G.tot[2]?0:G.tot[1]>G.tot[2]?1:2;
+  const pod=`<div class="podium">${[1,2].map(p=>`<div class="pod${lw===p?" top":""}" style="--c:var(--p${p})"><b>${esc(nm(p))}</b><span>${G.sc[p]}</span><div style="font-weight:800;font-size:13px">total ${G.tot[p]}</div></div>`).join("")}</div>`;
+  const who=lw?`<b>${esc(nm(lw))}</b> menang di level ini`:"Skor level ini seri";
+  let r=0,final=false;
+  if(win){r=G.good>=Q_PER?3:G.good>=target(l)+1?2:1;save.best[l]=Math.max(save.best[l]||0,r);if(l<10)save.un=Math.max(save.un,l+1);ls.set("misiNusantara",save);final=l===10;SFX.win();confetti(final?260:140)}else SFX.lose();
+  bcast({t:"lvl",l,win,final,sc:G.sc,tot:G.tot,lw,cw,names:[nm(1),nm(2)]});
+  if(final)modal(`<h2>Misi tuntas!</h2><div class="stars">${"★".repeat(r)}</div>${pod}<p>${cw?`Juara umum: <b>${esc(nm(cw))}</b> dengan ${G.tot[cw]} poin.`:"Total poin seri — dua-duanya juara!"} Seluruh 10 pulau sudah ditaklukkan.</p><div class="row"><button class="btn" data-a="again">Main lagi dari level 1</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`);
+  else if(win)modal(`<h2>Pulau ${l} ditaklukkan!</h2><div class="stars">${"★".repeat(r)}${"☆".repeat(3-r)}</div>${pod}<p>${who}. Tim menjawab benar ${G.good} dari ${Q_PER} soal. Pulau ${l+1} · ${LV[l]} kini terbuka.</p><div class="row"><button class="btn" data-a="next">Lanjut level ${l+1}</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`);
+  else modal(`<h2>Misi belum berhasil</h2>${pod}<p>${G.hearts<=0?"Nyawa tim habis.":`Tim menjawab benar ${G.good}, target ${target(l)}.`} ${who}. Baca soal dengan teliti — jawaban salah mengunci giliranmu.</p><div class="row"><button class="btn" data-a="retry">Coba lagi</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`);
+}
+$("h50").onclick=()=>{if(!G||G.phase!=="ask"||!G.c50)return;G.c50--;const ok=G.cur.opts.indexOf(G.cur.a);
+  G.gone=shuf([0,1,2,3].filter(j=>j!==ok&&G.picks[1]!==j&&G.picks[2]!==j)).slice(0,2);
+  const hideIn=box=>G.gone.forEach(j=>box.children[j]&&box.children[j].classList.add("gone"));
+  if(ROLE==="local")[1,2].forEach(p=>hideIn($("o"+p)));else hideIn($("grid"));bcast({t:"gone",qid:G.qid,gone:G.gone});SFX.tap();hud()};
+$("hTime").onclick=()=>{if(!G||G.phase!=="ask"||!G.cTime)return;G.cTime--;G.t+=10;G.tMax=Math.max(G.tMax,G.t);bcast({t:"time",qid:G.qid,left:G.t});toast("+10 detik");SFX.tap();hud()};
+$("bPause").onclick=()=>{if(!G)return;const was=G.phase;if(was==="ask")clearInterval(tick);bcast({t:"pause"});
+  modal(`<h2>Jeda</h2><p>Permainan dihentikan sementara.</p><div class="row"><button class="btn" data-a="resume" data-was="${was}">Lanjutkan</button><button class="btn alt" data-a="lobby">Keluar ke lobi</button></div>`)};
+$("modal").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;closeModal();SFX.tap();
+  if(a==="next")startLevel(G.l+1);else if(a==="retry")startLevel(G.l);else if(a==="again"){G={tot:{1:0,2:0}};startLevel(1)}
+  else if(a==="lobby"){clearInterval(tick);G=null;bcast({t:"wait",txt:"Host kembali ke lobi. Menunggu permainan berikutnya…"});selLv=Math.min(save.un,10);show("lobby");drawSeats();drawMap()}
+  else if(a==="resume"){bcast({t:"resume"});if(G&&b.dataset.was==="ask"){bcast(qMsg());runTimer()}}
+  else if(a==="doReset"){save={un:1,best:{}};ls.set("misiNusantara",save);selLv=1;drawMap()}});
+document.addEventListener("click",e=>{const b=e.target.closest(".pl .ans");if(b&&ROLE==="local")choose(+b.dataset.p,+b.dataset.j)});
+document.addEventListener("keydown",e=>{if(ROLE!=="local"||!G||G.phase!=="ask"||$("modal").classList.contains("on")||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();
+  [1,2].forEach(p=>{const j=KEYS[p].indexOf(k);if(j>=0)choose(p,j)})});
+
+// ===== PEMAIN (HP) =====
+const PID=(()=>{let v=null;try{v=sessionStorage.getItem("misiPid")}catch(e){}if(!v){v=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem("misiPid",v)}catch(e){}}return v})();
+const C={seat:0,pts:0,qid:0,deadline:0,dur:0,sent:false,timer:null};
+async function doJoin(){
+  const code=$("jCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,""),name=$("jName").value.trim().slice(0,14);
+  if(code.length!==5){$("jErr").textContent="Kode join terdiri dari 5 huruf/angka.";return}
+  if(!name){$("jErr").textContent="Isi nama kamu dulu.";$("jName").focus();return}
+  ls.set("misiNama",name);$("jErr").textContent="Menghubungkan…";$("bDoJoin").disabled=true;ROLE="player";ROOM=code;C.seat=0;
+  try{await NET.open(code,playerMsg)}catch(e){$("jErr").textContent="Tidak bisa terhubung ke server. Periksa internet.";$("bDoJoin").disabled=false;ROLE=null;return}
+  let tries=0;const ask=()=>{if(ROLE!=="player"||C.seat)return;if(tries++>=4){$("jErr").textContent="Room tidak ditemukan. Periksa kode atau minta host membuat room.";$("bDoJoin").disabled=false;NET.close();ROLE=null;return}
+    NET.send({t:"join",room:code,id:PID,name});setTimeout(ask,1500)};ask();
+}
+$("bDoJoin").onclick=doJoin;
+["jCode","jName"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")doJoin()}));
+function ctl(h){$("ctlBody").innerHTML=h}
+function ctlMsg(title,sub,extra=""){clearInterval(C.timer);ctl(`<div class="msg pop">${extra}<h2>${title}</h2><p>${sub}</p></div>`)}
+function playerMsg(m){if(ROLE!=="player"||!m||m.room!==ROOM)return;if(m.to&&m.to!==PID)return;
+  if(m.t==="seat"){if(m.id!==PID)return;$("bDoJoin").disabled=false;
+    if(!m.seat){$("jErr").textContent=m.why||"Tidak bisa bergabung.";NET.close();ROLE=null;return}
+    if(!C.seat){C.seat=m.seat;C.pts=m.pts||0;$("me").style.setProperty("--c",`var(--p${C.seat})`);$("meAv").setAttribute("href","#av"+C.seat);$("meName").textContent=m.name;$("mePts").textContent=C.pts;
+      show("ctl");SFX.join();ctlMsg("Kamu masuk!","Menunggu host memulai permainan…",`<div class="badge">Pemain ${C.seat} · ${C.seat===1?"Biru":"Oranye"}</div>`);
+      clearInterval(hb);hb=setInterval(()=>NET.send({t:"hb",room:ROOM,id:PID}),4000)}
+    return}
+  if(!C.seat)return;
+  if(m.t==="wait")ctlMsg("Siap-siap",esc(m.txt||"Menunggu host…"));
+  else if(m.t==="intro")ctlMsg(esc(m.name),`Level ${m.l} · target tim ${m.goal} soal benar. Bersiap!`,`<div class="badge pulse">LEVEL ${m.l}</div>`);
+  else if(m.t==="q")showQ(m);
+  else if(m.t==="lock"&&m.seat===C.seat&&m.qid===C.qid){clearInterval(C.timer);ctlMsg("Salah!","Kamu terkunci di soal ini. Tunggu lawan…");SFX.bad()}
+  else if(m.t==="gone"&&m.qid===C.qid)m.gone.forEach(j=>{const b=document.querySelector(`#ctlBody .ans[data-j="${j}"]`);if(b)b.classList.add("gone")});
+  else if(m.t==="time"&&m.qid===C.qid){C.deadline=performance.now()+m.left*1000;C.dur=Math.max(C.dur,m.left)}
+  else if(m.t==="rev"&&m.qid===C.qid){C.pts=m.tot[C.seat];$("mePts").textContent=C.pts;
+    if(m.w===C.seat){ctlMsg("Tercepat! +1","Jawabanmu benar dan paling cepat.",`<div class="badge">★ ${m.sc[C.seat]} poin di level ini</div>`);SFX.good();confetti(60)}
+    else if(m.w)ctlMsg("Kalah cepat","Jawaban benar: "+esc(m.a));else ctlMsg("Waktu habis","Jawaban benar: "+esc(m.a))}
+  else if(m.t==="lvl"){C.pts=m.tot[C.seat];$("mePts").textContent=C.pts;const me=m.sc[C.seat],op=m.sc[C.seat===1?2:1];
+    const head=m.final?(m.cw===C.seat?"Kamu juara umum!":m.cw?"Lawan juara umum":"Seri!"):(m.lw===C.seat?"Kamu menang level ini!":m.lw?"Lawan menang level ini":"Level ini seri");
+    ctlMsg(head,`Skor level: kamu ${me} – ${op} lawan · Total ${C.pts} poin. ${m.win?"Pulau ditaklukkan!":"Misi tim belum berhasil."}`);if(m.lw===C.seat||m.cw===C.seat){SFX.win();confetti()}}
+  else if(m.t==="pause"){clearInterval(C.timer);ctlMsg("Jeda","Host menghentikan permainan sebentar.")}
+  else if(m.t==="bye"){ctlMsg("Room ditutup","Host keluar dari permainan.","");clearInterval(hb);NET.close();ROLE=null}
+}
+function showQ(m){
+  C.qid=m.qid;C.sent=false;C.dur=m.left;C.deadline=performance.now()+m.left*1000;
+  if(m.locked&&m.locked[C.seat-1]){ctlMsg("Terkunci","Tunggu soal berikutnya.");return}
+  ctl(`<div class="cq pop"><div style="font-size:13px;font-weight:900;color:#a9c4d3">SOAL ${m.n} · ${esc(m.cat)}</div>${esc(m.q)}</div><div class="tbar"><i id="cBar"></i></div>
+   <div class="cgrid">${m.opts.map((o,j)=>`<button class="ans o${j}${(m.gone||[]).includes(j)?" gone":""}" data-j="${j}">${shape(j)}<span>${esc(o)}</span></button>`).join("")}</div>`);
+  clearInterval(C.timer);C.timer=setInterval(()=>{const left=(C.deadline-performance.now())/1000,b=$("cBar");if(b)b.style.width=Math.max(0,left/C.dur*100)+"%";if(left<=0)clearInterval(C.timer)},100);
+}
+$("ctlBody").addEventListener("click",e=>{const b=e.target.closest(".ans");if(!b||C.sent||ROLE!=="player")return;C.sent=true;const j=+b.dataset.j;
+  NET.send({t:"ans",room:ROOM,id:PID,qid:C.qid,j});if(navigator.vibrate)try{navigator.vibrate(30)}catch(err){}SFX.tap();
+  document.querySelectorAll("#ctlBody .ans").forEach((x,i)=>{x.disabled=true;if(i!==j)x.classList.add("dim")});
+  setTimeout(()=>{if(C.sent&&document.querySelector("#ctlBody .ans"))ctlMsg("Terkirim!","Menunggu hasil…",`<div class="ans o${j}" style="width:120px;margin:0 auto;justify-content:center">${shape(j)}</div>`)},250)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ROLE==="player"&&C.seat)NET.send({t:"hello",room:ROOM,id:PID})});
+
+// ===== menu =====
+$("bHost").onclick=()=>{SFX.tap();startHost()};
+$("bLocal").onclick=()=>{SFX.tap();startLocal()};
+$("bJoin").onclick=()=>{SFX.tap();$("jName").value=ls.get("misiNama","");$("jErr").textContent="";show("join");setTimeout(()=>($("jCode").value?$("jName"):$("jCode")).focus(),50)};
+$("bHow").onclick=()=>modal(`<h2>Cara bermain</h2><ol class="howto">
+<li><b>Buat room</b> di laptop/TV — layar ini jadi arena dan menampilkan <b>kode join</b> + QR.</li>
+<li>Dua pemain membuka situs ini di HP, pilih <b>Gabung dengan kode</b>, isi kode dan nama.</li>
+<li>Soal muncul di layar arena. <b>Siapa paling cepat menjawab dan benar</b> mendapat 1 poin.</li>
+<li>Jawaban salah membuatmu <b>terkunci</b> di soal itu — lawan masih bisa merebut poinnya.</li>
+<li>Tim harus mencapai <b>target soal benar</b> per level untuk membuka pulau berikutnya. Kalau tidak ada yang benar, nyawa tim berkurang.</li>
+<li>Tanpa HP? Pilih <b>Main di satu perangkat</b>: Pemain 1 tombol A S D F, Pemain 2 tombol J K L ;.</li></ol>
+<div class="row"><button class="btn" data-a="close">Mengerti</button></div>`);
+const qs=new URLSearchParams(location.search).get("kode");
+syncSnd();
+if(qs){$("jCode").value=qs.toUpperCase().slice(0,5);$("jName").value=ls.get("misiNama","");show("join");setTimeout(()=>$("jName").focus(),50)}else show("title");
+addEventListener("beforeunload",()=>{if(ROLE==="host")NET.send({t:"bye",room:ROOM});if(ROLE==="player")NET.send({t:"leave",room:ROOM,id:PID})});
+}
+</script>
+</body>
+</html>
