@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3a53">
-<meta name="description" content="Patner Game — kuis rebutan 2 sampai 10 pemain. Buat room, bagikan kode join, dan adu cepat menjawab soal pengetahuan umum, alam, bangsa & negara, matematika, dan bahasa Inggris.">
+<meta name="description" content="Patner Game — kuis rebutan 2 sampai 10 pemain. Buat room, bagikan kode join, dan adu cepat menjawab soal pengetahuan umum, alam, bangsa & negara, matematika, bahasa Inggris, dan teka-teki.">
 <title>Patner Game · Kuis Rebutan 2–10 Pemain</title>
 <link rel="icon" href="/jaga-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -208,7 +208,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
       </div>
     </div>
   </div>
-  <div class="tt-foot">Pengetahuan Umum · Alam · Bangsa &amp; Negara · Matematika · Bahasa Inggris</div>
+  <div class="tt-foot">Pengetahuan Umum · Alam · Bangsa &amp; Negara · Matematika · Bahasa Inggris · Teka-teki</div>
 </section>
 
 <!-- LOBI (host / lokal) -->
@@ -281,7 +281,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 {
 const SB_URL="https://flwajaadllviewenerya.supabase.co",SB_KEY="sb_publishable_1zd0fWLLIKEIABemgeyj6g_3rZssbCq";
 const LV=["Pantai Pemula","Teluk Angka","Hutan Tropis","Lembah Sungai","Gunung Api","Selat Badai","Kota Pelabuhan","Gua Kristal","Puncak Awan","Pulau Juara"];
-const CATS={umum:"Pengetahuan Umum",alam:"Alam",bangsa:"Bangsa & Negara",mat:"Matematika",ing:"Bahasa Inggris"};
+const CATS={umum:"Pengetahuan Umum",alam:"Alam",bangsa:"Bangsa & Negara",mat:"Matematika",ing:"Bahasa Inggris",teka:"Teka-teki"};
 const Q_PER=6,HEARTS=3,KEYS={1:["a","s","d","f"],2:["j","k","l",";"]};
 const BANK={
 umum:[
@@ -357,6 +357,41 @@ bangsa:[
 [3,"Peristiwa Rengasdengklok terjadi pada tanggal…","16 Agustus 1945","15 Agustus 1945","17 Agustus 1945","18 Agustus 1945"],
 [3,"ASEAN didirikan tahun 1967 di kota…","Bangkok","Jakarta","Kuala Lumpur","Manila"],
 [3,"UUD 1945 disahkan oleh PPKI pada tanggal…","18 Agustus 1945","17 Agustus 1945","1 Juni 1945","22 Juni 1945"]],
+teka:[
+[1,"Hewan apa yang punya belalai panjang dan telinga lebar?","Gajah","Badak","Kuda nil","Jerapah"],
+[1,"Hewan apa yang lehernya paling panjang di dunia?","Jerapah","Unta","Angsa","Kuda"],
+[1,"Hewan apa yang membawa rumahnya ke mana-mana dan jalannya lambat?","Siput","Kepiting","Ulat","Cacing"],
+[1,"Hewan apa yang membuat madu?","Lebah","Kupu-kupu","Semut","Tawon kertas"],
+[1,"Hewan apa yang kakinya delapan dan pandai membuat jaring?","Laba-laba","Kalajengking","Kepiting","Lipan"],
+[1,"Air apa yang keluar saat kita menangis?","Air mata","Air liur","Keringat","Embun"],
+[1,"Air apa yang turun dari langit?","Air hujan","Air terjun","Air laut","Air sumur"],
+[1,"Air apa yang rasanya asin dan ada di samudra?","Air laut","Air sungai","Air hujan","Air danau"],
+[1,"Apa yang punya kaki tapi tidak bisa berjalan?","Meja","Sepatu","Kaus kaki","Tangga"],
+[1,"Apa yang punya gigi tapi tidak bisa menggigit?","Sisir","Kursi","Garpu","Sendok"],
+[2,"Hewan apa yang bisa mengubah warna kulitnya sesuai tempat?","Bunglon","Cicak","Tokek","Iguana"],
+[2,"Hewan apa yang tidur menggantung terbalik di siang hari?","Kelelawar","Burung hantu","Monyet","Kukang"],
+[2,"Hewan apa yang menyimpan anaknya di kantong perut?","Kanguru","Kelinci","Rusa","Monyet"],
+[2,"Hewan apa yang jalannya mundur dan membuat lubang di pasir?","Undur-undur","Kepiting","Kumbang","Jangkrik"],
+[2,"Air apa yang jatuh dari tebing yang tinggi?","Air terjun","Air mancur","Air pasang","Air hujan"],
+[2,"Air apa yang muncul di daun pada pagi hari?","Embun","Air hujan","Getah","Keringat"],
+[2,"Daerah apa yang dijuluki Pulau Dewata?","Bali","Lombok","Bangka","Madura"],
+[2,"Kota apa yang dijuluki Kota Kembang?","Bandung","Bogor","Malang","Medan"],
+[2,"Kota apa yang dijuluki Kota Pahlawan?","Surabaya","Semarang","Jakarta","Yogyakarta"],
+[2,"Kota apa yang dijuluki Kota Hujan?","Bogor","Bandung","Padang","Manado"],
+[2,"Kota apa yang dijuluki Kota Gudeg?","Yogyakarta","Solo","Magelang","Klaten"],
+[2,"Apa yang punya mata tapi tidak bisa melihat?","Jarum","Kancing","Boneka","Kaca"],
+[2,"Apa yang punya leher tapi tidak punya kepala?","Botol","Payung","Sepatu","Gitar"],
+[3,"Daerah apa yang dijuluki Serambi Mekah?","Aceh","Padang","Banten","Riau"],
+[3,"Pulau apa yang dijuluki Pulau Seribu Masjid?","Lombok","Madura","Sumbawa","Bali"],
+[3,"Kota apa yang dijuluki Kota Seribu Sungai?","Banjarmasin","Palembang","Pontianak","Samarinda"],
+[3,"Kota apa yang dilewati garis khatulistiwa dan dijuluki Kota Khatulistiwa?","Pontianak","Palu","Manado","Balikpapan"],
+[3,"Kota apa yang terkenal dengan Jam Gadang?","Bukittinggi","Padang","Medan","Pekanbaru"],
+[3,"Kota apa yang dijuluki Kota Batik?","Pekalongan","Solo","Cirebon","Yogyakarta"],
+[3,"Hewan langka apa yang bercula satu dan hidup di Ujung Kulon?","Badak Jawa","Banteng","Tapir","Anoa"],
+[3,"Apa yang makin dikurangi justru makin besar?","Lubang","Utang","Bayangan","Nasi"],
+[3,"Apa yang bisa naik tapi tidak pernah bisa turun?","Umur","Harga","Tangga","Balon"],
+[3,"Apa yang justru basah ketika dipakai mengeringkan?","Handuk","Sabun","Payung","Sikat"],
+[3,"Air apa yang keluar dari tubuh saat kita kepanasan?","Keringat","Air mata","Air liur","Embun"]],
 ing:[
 [1,"Bahasa Inggris dari \"kucing\" adalah…","Cat","Dog","Cow","Rat"],
 [1,"Bahasa Inggris dari \"merah\" adalah…","Red","Blue","Green","Yellow"],
@@ -393,7 +428,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
 const shape=j=>`<svg><use href="#sh${j}"/></svg>`;
 
 let save=ls.get("misiNusantara",{un:1,best:{}});if(!save.un)save={un:1,best:{}};
-let chosen=ls.get("misiKat",Object.keys(CATS)).filter(k=>CATS[k]);if(!chosen.length)chosen=Object.keys(CATS);
+let chosen=ls.get("misiKat2",Object.keys(CATS)).filter(k=>CATS[k]);if(!chosen.length)chosen=Object.keys(CATS);
 let selLv=Math.min(save.un,10),sound=ls.get("misiSuara",true);
 
 // ===== audio =====
@@ -477,7 +512,7 @@ $("mapSvg").addEventListener("click",e=>pickLv(e.target.closest(".isl")));
 $("mapSvg").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pickLv(e.target.closest(".isl"))}});
 function drawChips(){$("chips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${chosen.includes(k)}">${v}</button>`).join("")}
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;
-  if(chosen.includes(k)){if(chosen.length>1)chosen=chosen.filter(x=>x!==k)}else chosen.push(k);ls.set("misiKat",chosen);SFX.tap();drawChips()});
+  if(chosen.includes(k)){if(chosen.length>1)chosen=chosen.filter(x=>x!==k)}else chosen.push(k);ls.set("misiKat2",chosen);SFX.tap();drawChips()});
 $("bReset").onclick=()=>modal(`<h2>Ulang progres?</h2><p>Semua pulau terkunci lagi kecuali level 1.</p><div class="row"><button class="btn" data-a="doReset">Ya, ulang</button><button class="btn alt" data-a="close">Batal</button></div>`);
 
 // ===== status bersama =====
