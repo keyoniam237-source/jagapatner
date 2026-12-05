@@ -231,6 +231,9 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
       <div class="selInfo" id="selInfo"></div>
       <div class="h3">Kategori soal</div>
       <div class="chips" id="chips"></div>
+      <div class="h3" style="margin-top:14px">Pembaca soal</div>
+      <div class="chips" id="ttsChips"></div>
+      <p class="muted" id="ttsNote" style="margin:6px 0 0;font-size:14px"></p>
       <div class="row" style="margin-top:18px"><button class="btn" id="bStart">Mulai</button><span class="muted" id="startHint" style="font-weight:800"></span><span class="sp" style="margin-left:auto"></span><button class="ghost" id="bReset" style="color:var(--ink);border-color:var(--line)">Ulang progres</button></div>
     </div>
   </div>
@@ -250,7 +253,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
     <div class="pl" style="--c:var(--p1)"><div class="opts" id="o1"></div></div>
     <div class="pl" style="--c:var(--p2)"><div class="opts" id="o2"></div></div>
   </div>
-  <div class="tools"><button id="h50">50:50 · <span id="c50"></span></button><button id="hTime">+10 detik · <span id="cTime"></span></button></div>
+  <div class="tools"><button id="hRead">🔊 Baca ulang</button><button id="h50">50:50 · <span id="c50"></span></button><button id="hTime">+10 detik · <span id="cTime"></span></button></div>
 </section>
 
 <!-- GABUNG -->
@@ -462,6 +465,29 @@ let ac=null;
 function tone(f,d=.12,t="sine",v=.14,at=0){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d+.02)}catch(e){}}
 const SFX={tap:()=>tone(520,.06,"triangle"),good:()=>{tone(660,.12);tone(880,.18,"sine",.14,.1)},bad:()=>tone(180,.3,"square",.07),tick:()=>tone(900,.04,"square",.04),
   go:()=>tone(1046,.25,"triangle",.16),win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,.2,"triangle",.14,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.28,"sawtooth",.06,i*.18)),join:()=>{tone(440,.1);tone(660,.14,"sine",.14,.08)}};
+// ===== pembaca soal (Web Speech) =====
+const TTS_OK="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
+let tts=ls.get("misiTTS","auto");
+const isEn=cur=>cur.cat==="ing"&&/_{2,}/.test(cur.q);
+function voiceFor(lang){try{const vs=speechSynthesis.getVoices(),k=lang.toLowerCase();return vs.find(v=>v.lang.replace("_","-").toLowerCase()===k)||vs.find(v=>v.lang.toLowerCase().startsWith(k.slice(0,2)))||null}catch(e){return null}}
+function sayText(cur,en){
+  const id=t=>String(t).replace(/_{2,}/g," titik-titik ").replace(/…/g,"").replace(/\+/g," tambah ").replace(/×/g," kali ").replace(/−/g," kurang ").replace(/ : /g," dibagi ").replace(/²/g," kuadrat").replace(/%/g," persen").replace(/=/g," sama dengan berapa").replace(/₂/g,"2").replace(/°C/g," derajat Celsius").replace(/km\/detik/g,"kilometer per detik").replace(/"/g,"");
+  const eng=t=>String(t).replace(/_{2,}/g," blank ").replace(/…/g,"").replace(/"/g,"");
+  const f=en?eng:id,opts=cur.opts.map(f);
+  return en?`${f(cur.q)}. ${opts.slice(0,-1).join(", ")}, or ${opts[opts.length-1]}?`:`${f(cur.q)}. Pilihannya: ${opts.slice(0,-1).join(", ")}, atau ${opts[opts.length-1]}.`}
+function speak(cur,enFlag){if(!TTS_OK||tts==="off"||!cur)return;try{speechSynthesis.cancel();
+  const en=tts==="en"?true:tts==="id"?false:(enFlag??isEn(cur));const u=new SpeechSynthesisUtterance(sayText(cur,en));
+  u.lang=en?"en-US":"id-ID";const v=voiceFor(u.lang);if(v)u.voice=v;u.rate=en?.95:1.02;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
+function hush(){try{TTS_OK&&speechSynthesis.cancel()}catch(e){}}
+if(TTS_OK)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>drawTts&&drawTts()}catch(e){}
+const TTS_OPT=[["auto","Otomatis"],["id","Bahasa Indonesia"],["en","Bahasa Inggris"],["off","Mati"]];
+function drawTts(){const box=$("ttsChips");if(!box)return;
+  if(!TTS_OK){box.innerHTML="";$("ttsNote").textContent="Browser ini belum mendukung pembaca suara.";return}
+  box.innerHTML=TTS_OPT.map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${tts===k}">${v}</button>`).join("");
+  const miss=[tts!=="en"&&tts!=="off"&&!voiceFor("id-ID")?"Indonesia":"",tts!=="id"&&tts!=="off"&&!voiceFor("en-US")?"Inggris":""].filter(Boolean);
+  $("ttsNote").textContent=(tts==="auto"?"Soal kalimat bahasa Inggris dibacakan dengan suara Inggris, soal lain dengan suara Indonesia. ":tts==="off"?"Soal tidak dibacakan. ":tts==="en"?"Semua soal dibacakan dengan suara bahasa Inggris. ":"Semua soal dibacakan dengan suara bahasa Indonesia. ")+(miss.length?`Suara ${miss.join(" & ")} belum terpasang di perangkat ini, jadi memakai suara bawaan.`:"")}
+document.addEventListener("click",e=>{const b=e.target.closest("#ttsChips .chip");if(!b)return;tts=b.dataset.t;ls.set("misiTTS",tts);drawTts();
+  if(tts!=="off")speak({cat:tts==="en"?"ing":"umum",q:tts==="en"?"Welcome to Patner Game":"Selamat datang di Patner Game",opts:tts==="en"?["ready","set","go"]:["siap","bersiap","mulai"]},tts==="en")});
 function syncSnd(){document.querySelectorAll(".sndBtn use").forEach(u=>u.setAttribute("href",sound?"#ic-snd":"#ic-mute"))}
 document.addEventListener("click",e=>{
   if(e.target.closest(".sndBtn")){sound=!sound;ls.set("misiSuara",sound);syncSnd();SFX.tap()}
@@ -551,7 +577,7 @@ const P={};for(let i=1;i<=MAXP;i++)P[i]={id:null,name:"",on:false,last:0};
 const nm=p=>P[p].name||"Pemain "+p;
 const active=()=>ROLE==="local"?[1,2]:Object.keys(P).map(Number).filter(p=>P[p].id);
 function resetPlayers(){for(const p in P)Object.assign(P[p],{id:null,name:"",on:false,last:0})}
-function leaveAll(){clearInterval(tick);clearInterval(hb);if(ROLE==="host")NET.send({t:"bye",room:ROOM});if(ROLE==="player")NET.send({t:"leave",room:ROOM,id:PID});NET.close();ROLE=null;G=null;closeModal();$("intro").classList.remove("on");show("title")}
+function leaveAll(){clearInterval(tick);hush();clearInterval(hb);if(ROLE==="host")NET.send({t:"bye",room:ROOM});if(ROLE==="player")NET.send({t:"leave",room:ROOM,id:PID});NET.close();ROLE=null;G=null;closeModal();$("intro").classList.remove("on");show("title")}
 
 // ===== HOST: buat room =====
 const ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -560,7 +586,7 @@ async function startHost(){
   $("lobbyTitle").textContent="Lobi room";$("hostBox").classList.remove("hide");
   $("codeTxt").textContent=ROOM;const link=location.origin+location.pathname+"?kode="+ROOM;$("linkTxt").textContent=link.replace(/^https?:\/\//,"");
   $("qr").innerHTML="";try{new QRCode($("qr"),{text:link,width:140,height:140,correctLevel:QRCode.CorrectLevel.M})}catch(e){$("qr").classList.add("hide")}
-  setNet("Menyambung…",true);show("lobby");drawSeats();drawMap();drawChips();
+  setNet("Menyambung…",true);show("lobby");drawSeats();drawMap();drawChips();drawTts();
   try{const m=await NET.open(ROOM,hostMsg);if(ROLE!=="host")return;setNet(m==="online"?"Online · siap dimainkan":"Mode uji · tab browser yang sama",m!=="online")}
   catch(e){setNet("Tidak bisa terhubung",true)}
   clearInterval(hb);hb=setInterval(()=>{const now=Date.now();let ch=false;active().forEach(p=>{const on=now-P[p].last<13000;if(on!==P[p].on){P[p].on=on;ch=true}});if(ch){drawSeats();if(G)hud()}},2000);
@@ -591,14 +617,14 @@ function hostMsg(m){if(ROLE!=="host"||!m||m.room!==ROOM)return;
   else if(m.t==="ans"&&G&&G.phase==="ask"&&m.qid===G.qid)choose(s,m.j);
   else if(m.t==="leave"){if(G){P[s].on=false;P[s].last=0;hud()}else{P[s].id=null;P[s].on=false}drawSeats()}
 }
-function qMsg(s){return{t:"q",room:ROOM,qid:G.qid,l:G.l,n:G.i+1,cat:CATS[G.cur.cat],q:G.cur.q,opts:G.cur.opts,left:Math.max(0,G.t),gone:G.gone,locked:s in G.picks}}
+function qMsg(s){return{t:"q",room:ROOM,qid:G.qid,l:G.l,n:G.i+1,cat:CATS[G.cur.cat],q:G.cur.q,opts:G.cur.opts,en:isEn(G.cur),left:Math.max(0,G.t),gone:G.gone,locked:s in G.picks}}
 function syncPlayer(s){if(!G){NET.send({t:"wait",room:ROOM,to:P[s].id,txt:"Menunggu host memulai permainan…"});return}
   if(G.phase==="ask")NET.send({...qMsg(s),to:P[s].id});else NET.send({t:"wait",room:ROOM,to:P[s].id,txt:"Bersiap untuk soal berikutnya…"})}
 function bcast(m){if(ROLE==="host")NET.send({...m,room:ROOM})}
 
 // ===== LOKAL =====
 function startLocal(){ROLE="local";resetPlayers();$("lobbyTitle").textContent="Main di satu perangkat (2 pemain)";$("hostBox").classList.add("hide");
-  P[1].name=ls.get("misiN1","Biru");P[2].name=ls.get("misiN2","Oranye");show("lobby");drawSeats();drawMap();drawChips()}
+  P[1].name=ls.get("misiN1","Biru");P[2].name=ls.get("misiN2","Oranye");show("lobby");drawSeats();drawMap();drawChips();drawTts()}
 
 $("bStart").onclick=()=>{if(ROLE==="local"){[1,2].forEach(p=>{P[p].name=($("ln"+p).value.trim()||(p===1?"Biru":"Oranye")).slice(0,14)});ls.set("misiN1",P[1].name);ls.set("misiN2",P[2].name)}
   if(active().length<2)return;SFX.go();G={tot:{},sc:{}};startLevel(selLv)};
@@ -629,7 +655,7 @@ function nextQ(){
   $("catTxt").textContent=CATS[G.cur.cat];$("qTxt").textContent=G.cur.q;$("qcard").classList.remove("pop");void $("qcard").offsetWidth;$("qcard").classList.add("pop");
   if(ROLE==="local")[1,2].forEach(p=>$("o"+p).innerHTML=G.cur.opts.map((o,j)=>`<button class="ans o${j}" data-p="${p}" data-j="${j}">${shape(j)}<span>${esc(o)}</span><span class="k">${KEYS[p][j].toUpperCase()}</span></button>`).join(""));
   else $("grid").innerHTML=G.cur.opts.map((o,j)=>`<div class="ans o${j}">${shape(j)}<span>${esc(o)}</span></div>`).join("");
-  if(ROLE==="host")active().forEach(syncPlayer);hud();runTimer();
+  if(ROLE==="host")active().forEach(syncPlayer);hud();runTimer();setTimeout(()=>{if(G&&G.phase==="ask")speak(G.cur)},250);
 }
 function runTimer(){clearInterval(tick);let last=Math.ceil(G.t);
   tick=setInterval(()=>{if(!G||G.phase!=="ask"){clearInterval(tick);return}G.t-=.1;const p=Math.max(0,G.t/G.tMax);
@@ -647,7 +673,7 @@ function choose(p,j){
   if(!left.length){clearInterval(tick);setTimeout(()=>reveal(0),400)}
 }
 function reveal(w){
-  if(G.phase!=="ask")return;G.phase="reveal";clearInterval(tick);
+  if(G.phase!=="ask")return;G.phase="reveal";clearInterval(tick);hush();
   const ok=G.cur.opts.indexOf(G.cur.a);
   const mark=box=>[...box.children].forEach((x,j)=>{x.disabled=true;x.classList.toggle("dim",j!==ok);x.classList.toggle("right",j===ok)});
   if(ROLE==="local")[1,2].forEach(p=>mark($("o"+p)));else mark($("grid"));
@@ -672,13 +698,14 @@ function endLevel(){
   else if(win)modal(`<h2>Pulau ${l} ditaklukkan!</h2><div class="stars">${"★".repeat(r)}${"☆".repeat(3-r)}</div>${pod}<p>${who}. Tim menjawab benar ${G.good} dari ${Q_PER} soal. Pulau ${l+1} · ${LV[l]} kini terbuka.</p><div class="row"><button class="btn" data-a="next">Lanjut level ${l+1}</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`);
   else modal(`<h2>Misi belum berhasil</h2>${pod}<p>${G.hearts<=0?"Nyawa tim habis.":`Tim menjawab benar ${G.good}, target ${target(l)}.`} ${who}. Baca soal dengan teliti — jawaban salah mengunci giliranmu.</p><div class="row"><button class="btn" data-a="retry">Coba lagi</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`);
 }
+$("hRead").onclick=()=>{if(G&&G.cur&&G.phase==="ask")speak(G.cur)};
 $("h50").onclick=()=>{if(!G||G.phase!=="ask"||!G.c50)return;G.c50--;const ok=G.cur.opts.indexOf(G.cur.a),picked=Object.values(G.picks);
   let cand=[0,1,2,3].filter(j=>j!==ok&&!picked.includes(j));if(cand.length<2)cand=[0,1,2,3].filter(j=>j!==ok);
   G.gone=shuf(cand).slice(0,2);
   const hideIn=box=>G.gone.forEach(j=>box.children[j]&&box.children[j].classList.add("gone"));
   if(ROLE==="local")[1,2].forEach(p=>hideIn($("o"+p)));else hideIn($("grid"));bcast({t:"gone",qid:G.qid,gone:G.gone});SFX.tap();hud()};
 $("hTime").onclick=()=>{if(!G||G.phase!=="ask"||!G.cTime)return;G.cTime--;G.t+=10;G.tMax=Math.max(G.tMax,G.t);bcast({t:"time",qid:G.qid,left:G.t});toast("+10 detik");SFX.tap();hud()};
-$("bPause").onclick=()=>{if(!G)return;const was=G.phase;if(was==="ask")clearInterval(tick);bcast({t:"pause"});
+$("bPause").onclick=()=>{if(!G)return;hush();const was=G.phase;if(was==="ask")clearInterval(tick);bcast({t:"pause"});
   modal(`<h2>Jeda</h2><p>Permainan dihentikan sementara.</p><div class="row"><button class="btn" data-a="resume" data-was="${was}">Lanjutkan</button><button class="btn alt" data-a="lobby">Keluar ke lobi</button></div>`)};
 $("modal").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;closeModal();SFX.tap();
   if(a==="next")startLevel(G.l+1);else if(a==="retry")startLevel(G.l);else if(a==="again"){G={tot:{},sc:{}};startLevel(1)}
@@ -729,13 +756,13 @@ function playerMsg(m){if(ROLE!=="player"||!m||m.room!==ROOM)return;if(m.to&&m.to
   else if(m.t==="bye"){ctlMsg(m.to?"Keluar dari room":"Room ditutup",m.to?"Host mengeluarkanmu dari room.":"Host keluar dari permainan.","");clearInterval(hb);NET.close();ROLE=null}
 }
 function showQ(m){
-  C.qid=m.qid;C.sent=false;C.dur=m.left;C.deadline=performance.now()+m.left*1000;
+  C.q=m;C.qid=m.qid;C.sent=false;C.dur=m.left;C.deadline=performance.now()+m.left*1000;
   if(m.locked){ctlMsg("Terkunci","Tunggu soal berikutnya.");return}
-  ctl(`<div class="cq pop"><div style="font-size:13px;font-weight:900;color:#a9c4d3">SOAL ${m.n} · ${esc(m.cat)}</div>${esc(m.q)}</div><div class="tbar"><i id="cBar"></i></div>
+  ctl(`<div class="cq pop"><div style="font-size:13px;font-weight:900;color:#a9c4d3">SOAL ${m.n} · ${esc(m.cat)} ${TTS_OK?`<button id="cRead" aria-label="Bacakan soal" style="margin-left:6px;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.12)">🔊</button>`:""}</div>${esc(m.q)}</div><div class="tbar"><i id="cBar"></i></div>
    <div class="cgrid">${m.opts.map((o,j)=>`<button class="ans o${j}${(m.gone||[]).includes(j)?" gone":""}" data-j="${j}">${shape(j)}<span>${esc(o)}</span></button>`).join("")}</div>`);
   clearInterval(C.timer);C.timer=setInterval(()=>{const left=(C.deadline-performance.now())/1000,b=$("cBar");if(b)b.style.width=Math.max(0,left/C.dur*100)+"%";if(left<=0)clearInterval(C.timer)},100);
 }
-$("ctlBody").addEventListener("click",e=>{const b=e.target.closest(".ans");if(!b||C.sent||ROLE!=="player")return;C.sent=true;const j=+b.dataset.j;
+$("ctlBody").addEventListener("click",e=>{if(e.target.closest("#cRead")){const t=tts;if(tts==="off")tts="auto";speak({cat:"",q:C.q.q,opts:C.q.opts},tts==="en"?true:tts==="id"?false:C.q.en);tts=t;return}const b=e.target.closest(".ans");if(!b||C.sent||ROLE!=="player")return;C.sent=true;const j=+b.dataset.j;
   NET.send({t:"ans",room:ROOM,id:PID,qid:C.qid,j});if(navigator.vibrate)try{navigator.vibrate(30)}catch(err){}SFX.tap();
   document.querySelectorAll("#ctlBody .ans").forEach((x,i)=>{x.disabled=true;if(i!==j)x.classList.add("dim")});
   setTimeout(()=>{if(C.sent&&document.querySelector("#ctlBody .ans"))ctlMsg("Terkirim!","Menunggu hasil…",`<div class="ans o${j}" style="width:120px;margin:0 auto;justify-content:center">${shape(j)}</div>`)},250)});
@@ -751,6 +778,7 @@ $("bHow").onclick=()=>modal(`<h2>Cara bermain</h2><ol class="howto">
 <li>Soal muncul di layar arena. <b>Siapa paling cepat menjawab dan benar</b> mendapat 1 poin.</li>
 <li>Jawaban salah membuatmu <b>terkunci</b> di soal itu — lawan masih bisa merebut poinnya.</li>
 <li>Tim harus mencapai <b>target soal benar</b> per level untuk membuka pulau berikutnya. Kalau tidak ada yang benar, nyawa tim berkurang.</li>
+<li>Setiap soal <b>dibacakan otomatis</b> — atur bahasanya (Indonesia/Inggris) di lobi, atau tekan 🔊 untuk mendengar ulang.</li>
 <li>Tanpa HP? Pilih <b>Main di satu perangkat</b> (khusus 2 pemain): Pemain 1 tombol A S D F, Pemain 2 tombol J K L ;.</li></ol>
 <div class="row"><button class="btn" data-a="close">Mengerti</button></div>`);
 const qs=new URLSearchParams(location.search).get("kode");
