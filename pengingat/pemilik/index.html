@@ -217,7 +217,8 @@ const shortRp = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toLocaleString('id-ID
 const monthName = m => new Date(m + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'short' });
 const cfg = () => (ov && ov.config) || {};
 const waLink = (w, text) => `https://wa.me/${waNum(w)}?text=${encodeURIComponent(text)}`;
-const who = x => x.name || waShow(x.wa);
+const idShow = x => x.wa ? waShow(x.wa) : (x.username ? '@' + x.username : '—');
+const who = x => x.name || idShow(x);
 const MSG = {
   approved: p => `Halo ${p.name || 'Kak'}, pembayaran Jagaku ${p.plan_label} (kode ${p.code}) sudah kami terima. Akun Anda sekarang sudah Pro. Terima kasih! — JAGA`,
   rejected: (p, why) => `Halo ${p.name || 'Kak'}, pembayaran Jagaku dengan kode ${p.code} belum bisa kami konfirmasi${why ? ': ' + why.toLowerCase() : ''}. Silakan balas pesan ini dengan bukti transfer ya. — JAGA`,
@@ -301,7 +302,7 @@ function homeView() {
   </div>
   <div class="card"><h2>Masa aktif hampir habis <span class="sub" style="font-weight:500">· 7 hari ke depan & baru habis</span></h2>
     ${exp.map(a => { const n = daysLeft(a.plan_until); return `<div class="list-row"><div style="flex:1">${esc(who(a))} <span class="sub">· ${planName(a.plan)}</span><div class="sub">${!stillOn(a.plan_until) ? `<span class="err">${n < 0 ? 'Habis ' + (-n) + ' hari lalu' : 'Sudah habis hari ini'}</span>` : n <= 1 ? '<span class="wait">Habis hari ini/besok</span>' : `Habis ${n} hari lagi`} · ${d0(a.plan_until)}</div></div>
-      <a class="wa" href="${waLink(a.wa, MSG.expiring(a))}" target="_blank" rel="noopener">${ic('wa')}Ingatkan</a><button class="btn ghost" data-manage="${esc(a.id)}">Detail</button></div>`; }).join('') || '<div class="empty">Tidak ada yang habis dalam 7 hari. 👍</div>'}
+      ${a.wa ? `<a class="wa" href="${waLink(a.wa, MSG.expiring(a))}" target="_blank" rel="noopener">${ic('wa')}Ingatkan</a>` : `<span class="sub">${esc(idShow(a))}</span>`}<button class="btn ghost" data-manage="${esc(a.id)}">Detail</button></div>`; }).join('') || '<div class="empty">Tidak ada yang habis dalam 7 hari. 👍</div>'}
   </div>`;
 }
 
@@ -312,7 +313,7 @@ function apprView() {
     <p class="sub">Cek mutasi QRIS/rekening. Kalau uangnya sudah masuk, tekan <b>Setujui</b>: akun pelanggan langsung jadi Pro. Kalau belum ada, tanyakan lewat WA atau tolak dengan alasan.</p>
     ${list.map(p => { const a = accs.find(x => x.id === p.account_id) || {}; return `<div class="paycard">
       <div><div class="row" style="gap:8px"><span class="code">${esc(p.code)}</span>${statusBadge(p.status)}<span class="wait">menunggu ${esc(since(p.created_at).replace(' lalu', ''))}</span></div>
-        <div style="margin-top:4px"><b>${esc(p.name || 'Tanpa nama')}</b> · <a class="wa" href="${waLink(p.wa, MSG.check(p))}" target="_blank" rel="noopener">${ic('wa')}${esc(waShow(p.wa))}</a></div>
+        <div style="margin-top:4px"><b>${esc(p.name || 'Tanpa nama')}</b> · ${p.wa ? `<a class="wa" href="${waLink(p.wa, MSG.check(p))}" target="_blank" rel="noopener">${ic('wa')}${esc(waShow(p.wa))}</a>` : `<span class="sub">${esc(idShow(p))}</span>`}</div>
         <div class="sub">${esc(p.plan_label)} · diminta ${dt(p.created_at)}${a.id ? ` · ${planName(a.plan)}${a.paid ? ', sudah pernah bayar ' + rp(a.paid) : ', belum pernah bayar'}` : ''}</div></div>
       <div class="amt">${rp(p.amount)}</div>
       <div class="acts"><button class="btn cyan" data-approve="${esc(p.id)}">${ic('check')}Setujui — aktifkan Pro</button><button class="btn red" data-reject="${esc(p.id)}">${ic('x')}Tolak</button>${p.account_id ? `<button class="btn ghost" data-manage="${esc(p.account_id)}">Lihat pelanggan</button>` : ''}</div>
@@ -325,7 +326,7 @@ function filteredPays() {
   return pays.filter(p => payFilter === 'all' || p.status === payFilter).filter(p => {
     const t = new Date(p.paid_at || p.created_at);
     return period === 'all' || (period === 'month' && t >= som) || (period === 'prev' && t >= spm && t < som) || (period === '3m' && t >= s3);
-  }).filter(p => !s || (p.code || '').toLowerCase().includes(s) || (p.name || '').toLowerCase().includes(s) || (p.wa || '').includes(s.replace(/^0/, '62')));
+  }).filter(p => !s || (p.code || '').toLowerCase().includes(s) || (p.name || '').toLowerCase().includes(s) || (p.wa || '').includes(s.replace(/^0/, '62')) || (p.username || '').includes(s.replace(/^@/, '')));
 }
 function payView() {
   const list = filteredPays(), paid = list.filter(p => p.status === 'paid'), sum = paid.reduce((t, p) => t + (p.amount || 0), 0);
@@ -336,7 +337,7 @@ function payView() {
     <div class="sum">${list.length} transaksi · lunas <b>${rp(sum)}</b> (${paid.length})</div>
     <div class="scroll" style="margin-top:8px"><table class="stack-t"><thead><tr><th>Kode</th><th>Pelanggan</th><th>Paket</th><th style="text-align:right">Jumlah</th><th>Waktu</th><th>Status</th></tr></thead><tbody>
     ${list.map(p => `<tr class="click" data-manage="${esc(p.account_id || '')}"><td data-l="Kode"><span class="code">${esc(p.code)}</span></td>
-      <td data-l="Pelanggan">${esc(p.name || '—')}<div class="sub">${esc(waShow(p.wa))}</div></td>
+      <td data-l="Pelanggan">${esc(p.name || '—')}<div class="sub">${esc(idShow(p))}</div></td>
       <td data-l="Paket">${esc(p.plan_label)}</td><td class="num" data-l="Jumlah">${rp(p.amount)}</td>
       <td data-l="Waktu">${dt(p.created_at)}${p.paid_at ? `<div class="sub">lunas ${dt(p.paid_at)}${p.method ? ' · ' + esc(p.method) : ''}${p.source === 'pemilik' ? ' · dicatat pemilik' : ''}</div>` : ''}${p.status === 'cancelled' && p.note ? `<div class="sub">Alasan: ${esc(p.note)}</div>` : ''}</td>
       <td data-l="Status">${statusBadge(p.status)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Tidak ada transaksi untuk pilihan ini.</td></tr>'}
@@ -346,7 +347,7 @@ function payView() {
 const ACC_F = [['all', 'Semua'], ['paying', 'Berbayar'], ['lifetime', 'Seumur hidup'], ['pro', 'Pro'], ['trial', 'Uji coba'], ['expiring', 'Hampir habis'], ['free', 'Gratis/habis'], ['idle', 'Tidak aktif 30 hari'], ['new', 'Baru 7 hari'], ['disabled', 'Nonaktif']];
 function filteredAccs() {
   const s = q.toLowerCase().trim(), now = Date.now();
-  let list = accs.filter(a => !s || (a.wa || '').includes(s.replace(/^0/, '62')) || (a.name || '').toLowerCase().includes(s));
+  let list = accs.filter(a => !s || (a.wa || '').includes(s.replace(/^0/, '62')) || (a.username || '').includes(s.replace(/^@/, '')) || (a.name || '').toLowerCase().includes(s));
   list = list.filter(a => {
     const act = isActive(a);
     switch (accFilter) {
@@ -374,7 +375,7 @@ function accView() {
     <div class="chips" style="margin-top:10px">${ACC_F.map(([k, l]) => `<button class="chip ${accFilter === k ? 'on' : ''}" data-af="${k}">${l}</button>`).join('')}</div>
     <div class="sum">${list.length} pelanggan ditampilkan · ketuk baris untuk detail</div>
     <div class="scroll" style="margin-top:8px"><table class="stack-t"><thead><tr><th>Pelanggan</th><th>Paket</th><th>Perangkat</th><th>Terakhir aktif</th><th style="text-align:right">Total bayar</th><th>Daftar</th></tr></thead><tbody>
-    ${list.map(a => `<tr class="click" data-manage="${esc(a.id)}"><td data-l="Pelanggan"><b>${esc(a.name || '—')}</b>${a.pending ? ' <span class="badge b-pending">tagihan menunggu</span>' : ''}<div class="sub">${esc(waShow(a.wa))}</div></td>
+    ${list.map(a => `<tr class="click" data-manage="${esc(a.id)}"><td data-l="Pelanggan"><b>${esc(a.name || '—')}</b>${a.pending ? ' <span class="badge b-pending">tagihan menunggu</span>' : ''}<div class="sub">${esc(idShow(a))}</div></td>
       <td data-l="Paket">${planBadge(a)}${a.plan_until && a.plan !== 'lifetime' && a.plan !== 'free' ? `<div class="sub">${stillOn(a.plan_until) ? 's/d ' : 'habis '}${d0(a.plan_until)}</div>` : ''}</td>
       <td data-l="Perangkat"><div class="kinds">${(a.kinds || []).map(k => `<span class="kind">${esc(k)}</span>`).join('') || '<span class="sub">—</span>'}</div></td>
       <td data-l="Terakhir aktif">${esc(since(a.last_seen || a.last_login))}</td>
@@ -424,12 +425,12 @@ $('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
 function approvePay(id) {
   const p = pays.find(x => x.id === id); if (!p) return;
   openSheet(`<div class="stack"><h2 style="margin:0">Setujui pembayaran</h2><div><span class="code">${esc(p.code)}</span> · ${esc(p.plan_label)} · <b>${rp(p.amount)}</b></div>
-    <div class="sub">${esc(p.name || '')} ${esc(waShow(p.wa))}. Pastikan uangnya sudah masuk ke QRIS/rekening sebelum menyetujui.</div>
+    <div class="sub">${esc(p.name || '')} ${esc(idShow(p))}. Pastikan uangnya sudah masuk ke QRIS/rekening sebelum menyetujui.</div>
     <label class="stack"><span class="sub">Dibayar lewat</span><select id="cm"><option>QRIS</option><option>Transfer</option><option>Tunai</option><option>Lainnya</option></select></label>
     <div class="row"><button class="btn ghost" id="cx">Batal</button><button class="btn cyan" id="cy" style="flex:1">${ic('check')}Ya, sudah masuk — aktifkan Pro</button></div><div id="cmsg" class="sub"></div></div>`);
   $('#cx').onclick = closeSheet;
   $('#cy').onclick = async () => {
-    const done = () => { msg = `${esc(p.code)} disetujui — akun ${esc(who(p))} sudah Pro ✓ <a class="wa" href="${waLink(p.wa, MSG.approved(p))}" target="_blank" rel="noopener">${ic('wa')}Kabari pelanggan lewat WA</a>`; tab = 'appr'; closeSheet(); };
+    const done = () => { msg = `${esc(p.code)} disetujui — akun ${esc(who(p))} sudah Pro ✓ ${p.wa ? `<a class="wa" href="${waLink(p.wa, MSG.approved(p))}" target="_blank" rel="noopener">${ic('wa')}Kabari pelanggan lewat WA</a>` : ''}`; tab = 'appr'; closeSheet(); };
     if (DEMO) { p.status = 'paid'; p.paid_at = new Date().toISOString(); p.method = $('#cm').value; ov.pending--; ov.revenue_month += p.amount; ov.revenue_total += p.amount; done(); render(); return; }
     $('#cy').disabled = true;
     try { const r = await rpc('pr_owner_pay_confirm', { p_key: key, p_id: id, p_method: $('#cm').value }); if (!r.ok) throw new Error(r.error); done(); await load(); }
@@ -448,7 +449,7 @@ function rejectPay(id) {
   $('#rx').onclick = closeSheet;
   $('#ry').onclick = async () => {
     const why = $('#rt').value.trim() || reason;
-    const done = () => { msg = `${esc(p.code)} ditolak (${esc(why)}). <a class="wa" href="${waLink(p.wa, MSG.rejected(p, why))}" target="_blank" rel="noopener">${ic('wa')}Kabari pelanggan lewat WA</a>`; closeSheet(); };
+    const done = () => { msg = `${esc(p.code)} ditolak (${esc(why)}). ${p.wa ? `<a class="wa" href="${waLink(p.wa, MSG.rejected(p, why))}" target="_blank" rel="noopener">${ic('wa')}Kabari pelanggan lewat WA</a>` : ''}`; closeSheet(); };
     if (DEMO) { p.status = 'cancelled'; p.note = why; ov.pending--; done(); render(); return; }
     $('#ry').disabled = true;
     try { const r = await rpc('pr_owner_pay_reject', { p_key: key, p_id: id, p_reason: why }); if (!r.ok) throw new Error(r.error); done(); await load(); }
@@ -473,8 +474,8 @@ async function manage(id) {
   }
   const a = d.account, c = cfg(), u = d.usage || {};
   openSheet(`<div class="stack">
-    <div class="toolbar"><div><h2 style="margin:0">${esc(a.name || 'Tanpa nama')}</h2><div class="sub">${esc(waShow(a.wa))} · ${planBadge(a)}${a.plan_until && a.plan !== 'lifetime' && a.plan !== 'free' ? ` · ${stillOn(a.plan_until) ? 'aktif s/d' : 'habis'} ${d0(a.plan_until)}` : ''}</div></div>
-      <a class="wa" href="${waLink(a.wa, MSG.hello(a))}" target="_blank" rel="noopener">${ic('wa')}Chat WA</a></div>
+    <div class="toolbar"><div><h2 style="margin:0">${esc(a.name || 'Tanpa nama')}</h2><div class="sub">${esc(idShow(a))} · ${planBadge(a)}${a.plan_until && a.plan !== 'lifetime' && a.plan !== 'free' ? ` · ${stillOn(a.plan_until) ? 'aktif s/d' : 'habis'} ${d0(a.plan_until)}` : ''}</div></div>
+      ${a.wa ? `<a class="wa" href="${waLink(a.wa, MSG.hello(a))}" target="_blank" rel="noopener">${ic('wa')}Chat WA</a>` : ''}</div>
     <div class="facts">
       <div><span class="sub">Daftar</span><b>${d0(a.created_at)}</b></div><div><span class="sub">Terakhir masuk</span><b>${esc(since(a.last_login))}</b></div>
       <div><span class="sub">Total bayar</span><b>${rp((d.payments || []).filter(p => p.status === 'paid').reduce((s, p) => s + p.amount, 0))}</b></div><div><span class="sub">Kata sandi</span><b>${a.has_password ? 'Sudah dibuat' : 'Belum ada'}</b></div>
@@ -539,9 +540,9 @@ $('#app').addEventListener('click', async e => {
   else if (d.act === 'reload') { msg = ''; load(); }
   else if (d.act === 'logout') logout();
   else if (d.act === 'csvPay') csv('jagaku-transaksi.csv', [['Kode', 'Nama', 'WhatsApp', 'Paket', 'Jumlah', 'Status', 'Dibuat', 'Lunas', 'Metode', 'Catatan']]
-      .concat(filteredPays().map(p => [p.code, p.name, waShow(p.wa), p.plan_label, p.amount, p.status === 'paid' ? 'Lunas' : p.status === 'pending' ? 'Menunggu' : 'Ditolak/batal', iso(p.created_at), iso(p.paid_at), p.method, p.note])));
+      .concat(filteredPays().map(p => [p.code, p.name, idShow(p), p.plan_label, p.amount, p.status === 'paid' ? 'Lunas' : p.status === 'pending' ? 'Menunggu' : 'Ditolak/batal', iso(p.created_at), iso(p.paid_at), p.method, p.note])));
   else if (d.act === 'csvAcc') csv('jagaku-pelanggan.csv', [['Nama', 'WhatsApp', 'Paket', 'Aktif s/d', 'Status', 'Perangkat', 'Terakhir aktif', 'Total bayar', 'Daftar']]
-      .concat(filteredAccs().map(a => [a.name, waShow(a.wa), planName(a.plan), a.plan === 'lifetime' ? 'Selamanya' : iso(a.plan_until), a.status === 'disabled' ? 'Nonaktif' : 'Aktif', (a.kinds || []).join(' + '), iso(a.last_seen || a.last_login), a.paid, iso(a.created_at)])));
+      .concat(filteredAccs().map(a => [a.name, idShow(a), planName(a.plan), a.plan === 'lifetime' ? 'Selamanya' : iso(a.plan_until), a.status === 'disabled' ? 'Nonaktif' : 'Aktif', (a.kinds || []).join(' + '), iso(a.last_seen || a.last_login), a.paid, iso(a.created_at)])));
   else if (d.act === 'saveCfg') {
     const c = { price_year: $('#cYear').value.replace(/\D/g, ''), price_life: $('#cLife').value.replace(/\D/g, ''), pay_info: $('#cPay').value.trim(), owner_wa: $('#cWa').value.trim() };
     if (DEMO) { Object.assign(ov.config, c); msg = 'Pratinjau: pengaturan tersimpan sementara ✓'; render(); return; }
