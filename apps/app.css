@@ -1904,3 +1904,8 @@ html.navopen,html.navopen body{overflow:hidden}
 .wantc.gone{border-color:#e4e9f2;background:#f7f9fc}
 .wantc .e3d{width:32px;height:32px;flex:none}.wantc b{display:block;font-size:14px}.wantc small{display:block;font-size:12.5px;color:#475673}
 .wantc small b{display:inline;font-size:inherit}
+
+/* foto bukti driver */
+.pf-box{margin:6px 0 10px;border:2px dashed #c9d6f2;border-radius:16px;min-height:150px;display:grid;place-items:center;overflow:hidden;background:#f5f8ff}.pf-box img{width:100%;max-height:260px;object-fit:cover;display:block}.pf-empty{display:flex;flex-direction:column;align-items:center;gap:6px;color:#6b7a99;font-weight:600;font-size:14px}.pf-empty svg{width:34px;height:34px}
+.pf-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pf-btns .btn{justify-content:center;cursor:pointer;gap:6px}.pf-cam{font-weight:800}
+.pf-box img[hidden],.pf-empty[hidden]{display:none}

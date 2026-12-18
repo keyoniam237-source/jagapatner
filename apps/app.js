@@ -1138,15 +1138,21 @@ async function proofReq(){
 }
 async function proofConfirm(text, okLabel, fn, must){
   const req = must || await proofReq();
+  let pfFile = null;
   document.getElementById("modal").innerHTML = '<div class="modal-bg" data-act="modal-bg"><div class="modal"><p style="margin-top:0;font-weight:600">'+esc(text)+'</p>'+
-    '<label class="f">Foto bukti '+(req ? '(wajib)' : '(disarankan)')+'</label><input type="file" accept="image/*" capture="environment" class="in" id="proofPhoto"><div class="hint">Foto paket/serah terima melindungi Anda bila ada sengketa.</div>'+
+    '<label class="f">Foto bukti '+(req ? '(wajib)' : '(disarankan)')+'</label>'+
+    '<div class="pf-box" id="pfBox"><img id="pfPrev" alt="Foto bukti" hidden><div class="pf-empty" id="pfEmpty">'+I("camera")+'<span>Belum ada foto</span></div></div>'+
+    '<div class="pf-btns"><label class="btn press pf-cam">'+I("camera")+'<span class="pf-t">Buka kamera</span><input type="file" accept="image/*" capture="environment" id="proofCam" hidden></label><label class="btn ghost press pf-gal">Pilih dari galeri<input type="file" accept="image/*" id="proofGal" hidden></label></div>'+
+    '<div class="hint">Foto paket/serah terima melindungi Anda bila ada sengketa.</div>'+
     '<div class="actions"><button class="btn danger" id="cOk">'+esc(okLabel)+'</button><button class="btn ghost" data-act="close-modal">Batal</button></div></div></div>';
   document.getElementById("cOk").onclick = async () => {
-    const f = document.getElementById("proofPhoto").files[0];
+    const f = pfFile;
     if(req && !f) return toast("Foto bukti wajib diunggah.");
     let photo = ""; if(f){ try{ photo = await compressImage(f, 800); }catch(_){ return toast("Foto tidak bisa dibaca, coba foto lain."); } }
     closeModal(); await fn(photo);
   };
+  const pick = e => { const f = e.target.files && e.target.files[0]; if(!f) return; pfFile = f; const im = document.getElementById("pfPrev"); try{ im.src = URL.createObjectURL(f); im.hidden = false; document.getElementById("pfEmpty").hidden = true; }catch(_){} const t = document.querySelector(".pf-t"); if(t) t.textContent = "Foto ulang"; };
+  document.getElementById("proofCam").onchange = pick; document.getElementById("proofGal").onchange = pick;
 }
 function proofBtn(o){
   if(!SB || !(o.hasPickPhoto || o.hasDonePhoto)) return "";
@@ -2675,7 +2681,7 @@ document.addEventListener("click", async e => {
   if(a === "drv-arrive"){
     proofConfirm("Pesanan sudah sampai di alamat pembeli? Foto pesanan saat diserahkan.", "Ya, sudah sampai", ph => drvDo(() => DRV.act(id, "arrive", {photo:ph}), "Pembeli sudah diberi tahu pesanan sampai."), true); return; }
   if(a === "drv-pickup"){
-    if(!ride && rj && rj.pickCode){ confirmModal("Mulai antar pesanan ke pembeli? Pembeli akan diberi tahu paket dalam perjalanan.", "Ya, antar sekarang", () => drvDo(() => DRV.act(id, "pickup"), "Selamat mengantar!")); return; }
+    if(!ride && rj && rj.pickCode){ proofConfirm("Pesanan sudah diserahkan toko? Foto pesanan yang kamu bawa sebagai bukti, lalu mulai antar.", "Ya, antar sekarang", ph => drvDo(() => DRV.act(id, "pickup", ph ? {photo:ph} : null), "Selamat mengantar!")); return; }
     if(!ride && SB){ proofConfirm("Pesanan sudah diambil dari toko dan siap diantar?", "Ya, antar sekarang", ph => drvDo(() => DRV.act(id, "pickup", ph ? {photo:ph} : null), "Selamat mengantar!")); return; }
     confirmModal(ride ? "Penumpang sudah naik dan siap berangkat?" : "Pesanan sudah diambil dari toko dan siap diantar?", ride ? "Ya, berangkat" : "Ya, antar sekarang", () => drvDo(() => DRV.act(id, "pickup"), ride ? "Selamat jalan, hati-hati di jalan!" : "Selamat mengantar!")); return; }
   if(a === "drv-release"){ confirmModal(ride ? "Batal mengambil order Jago ini? Order langsung dipindah ke driver terdekat berikutnya." : "Batal mengambil pesanan ini? Pesanan langsung dipindah ke driver terdekat berikutnya.", "Batal ambil", () => drvDo(() => DRV.act(id, "release"), "Pesanan dilepas")); return; }
