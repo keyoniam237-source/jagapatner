@@ -201,12 +201,12 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .lk:disabled{opacity:.3}
 .dbox{display:grid;place-items:center;min-height:190px;width:100%;overflow:visible;padding-top:30px}
 .d3{--s:108px;--h:calc(var(--s)/2);width:var(--s);height:var(--s);perspective:800px;position:relative;margin:0 auto 20px}
-.dsh{position:absolute;left:4%;right:4%;bottom:-20px;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,.18) 55%,transparent);filter:blur(2px)}
-.d3 .tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(20deg)}
+.dsh{position:absolute;left:6%;right:6%;top:10%;bottom:-2%;border-radius:22%;background:rgba(40,25,0,.38);filter:blur(7px);transform:translate(6px,8px)}
+.d3 .tilt{position:absolute;inset:0;transform-style:preserve-3d}
 .d3 .cube{position:absolute;inset:0;transform-style:preserve-3d}
 .d3 .f{position:absolute;inset:0;border-radius:22%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:17%;backface-visibility:hidden;
   background:radial-gradient(120% 120% at 30% 20%,#fffefa 0%,#f7f1e3 45%,#e9dfc6 100%);box-shadow:inset 0 0 0 1px rgba(160,140,100,.25),inset 0 -10px 18px rgba(120,95,50,.14),inset 0 8px 14px rgba(255,255,255,.9)}
-.d3 .core{position:absolute;inset:3%;background:#e3d7b9;backface-visibility:visible}
+.d3 .core{position:absolute;inset:4%;border-radius:16%;background:#e3d7b9;backface-visibility:visible}
 .d3 .f i{width:62%;height:62%;border-radius:50%;place-self:center;background:radial-gradient(circle at 50% 40%,#0d0b08 0 48%,#3b342a 80%,#6b604f);box-shadow:inset 0 3px 4px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.95),0 -1px 0 rgba(0,0,0,.12)}
 .d3 .f1 i{width:74%;height:74%;background:radial-gradient(circle at 50% 40%,#9b0a1d 0 46%,#d7263d 80%,#f06a78);box-shadow:inset 0 3px 5px rgba(80,0,10,.7),0 1px 0 rgba(255,255,255,.95)}
 .d3 .f1,.d3 .c1{transform:translateZ(var(--h))}.d3 .f6,.d3 .c6{transform:rotateY(180deg) translateZ(var(--h))}
@@ -216,7 +216,10 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .d3 .core.c3{transform:rotateY(90deg) translateZ(calc(var(--h) - 4px))}.d3 .core.c4{transform:rotateY(-90deg) translateZ(calc(var(--h) - 4px))}
 .d3 .core.c2{transform:rotateX(90deg) translateZ(calc(var(--h) - 4px))}.d3 .core.c5{transform:rotateX(-90deg) translateZ(calc(var(--h) - 4px))}
 @media(prefers-reduced-motion:no-preference){.d3.spin .cube{animation:tumble .8s linear infinite}@keyframes tumble{to{transform:rotateX(360deg) rotateY(720deg) rotateZ(180deg)}}
-.d3.spin .tilt{animation:hop .4s ease-in-out infinite alternate}@keyframes hop{to{translate:0 -26px}}.d3.spin .dsh{animation:shs .4s ease-in-out infinite alternate}@keyframes shs{to{transform:scale(.7);opacity:.6}}}
+.d3.spin .tilt{animation:hop .4s ease-in-out infinite alternate}@keyframes hop{to{scale:1.3}}.d3.spin .dsh{animation:shs .4s ease-in-out infinite alternate}@keyframes shs{to{transform:translate(30px,40px) scale(.8);opacity:.5}}}
+.shk{display:grid;justify-items:center;gap:4px;margin:10px 0 4px}.shk b{font:800 20px "Baloo 2";color:var(--sun)}
+.shkic{font-size:64px;display:block}
+@media(prefers-reduced-motion:no-preference){.shkic{animation:shk 1.1s ease-in-out infinite}@keyframes shk{0%,40%,100%{transform:rotate(0)}10%{transform:rotate(-18deg)}20%{transform:rotate(16deg)}30%{transform:rotate(-12deg)}}}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 .hide{display:none!important}
 </style>
@@ -811,7 +814,7 @@ function startLocal(){ROLE="local";resetPlayers();$("lobbyTitle").textContent="M
   P[1].name=ls.get("misiN1","Biru");P[2].name=ls.get("misiN2","Oranye");show("lobby");lobbyFor();drawSeats();drawMap();drawChips();drawTts()}
 
 $("bStart").onclick=()=>{if(ROLE==="local"){[1,2].forEach(p=>{P[p].name=($("ln"+p).value.trim()||(p===1?"Biru":"Oranye")).slice(0,14)});ls.set("misiN1",P[1].name);ls.set("misiN2",P[2].name)}
-  if(ROLE==="local"&&GAME!=="kuis")saveUlNames();
+  if(ROLE==="local"&&GAME!=="kuis"){saveUlNames();if(SHK.need&&!SHK.ok)shakeAsk()}
   if(active().some(p=>!fotoOf(p))){fotoGate();return}
   if(active().length<2)return;if(GAME==="ular"){startUlar();return}if(GAME==="ludo"){if(active().length>4)return;startLudo();return}SFX.go();G={tot:{},sc:{}};startLevel(selLv)};
 
@@ -911,7 +914,7 @@ document.addEventListener("keydown",e=>{if(ROLE!=="local"||!G||G.phase!=="ask"||
 // ===== PEMAIN (HP) =====
 const PID=(()=>{let v=null;try{v=sessionStorage.getItem("misiPid")}catch(e){}if(!v){v=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem("misiPid",v)}catch(e){}}return v})();
 const C={seat:0,pts:0,qid:0,deadline:0,dur:0,sent:false,timer:null,photo:ls.get("misiFotoSaya","")};
-async function doJoin(){
+async function doJoin(){if(SHK.need&&!SHK.ok)shakeAsk();
   const code=$("jCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,""),name=$("jName").value.trim().slice(0,14);
   if(code.length!==5){$("jErr").textContent="Kode join terdiri dari 5 huruf/angka.";return}
   if(!name){$("jErr").textContent="Isi nama kamu dulu.";$("jName").focus();return}
@@ -925,7 +928,21 @@ $("bDoJoin").onclick=doJoin;
 function showMyFoto(){$("jFotoPrev").innerHTML=mouseSVG("#2f8fff",okFoto(C.photo)?C.photo:"")}
 $("jFoto").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;try{C.photo=await snapFoto(f);ls.set("misiFotoSaya",C.photo);showMyFoto();$("jErr").textContent=""}catch(err){$("jErr").textContent="Foto tidak bisa dibaca. Coba ambil lagi."}});
 ["jCode","jName"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")doJoin()}));
-function ctl(h){$("ctlBody").innerHTML=h}
+function ctl(h){SHK.cb=null;$("ctlBody").innerHTML=h}
+// ===== kocok HP untuk melempar dadu (DeviceMotion) =====
+const SHK={need:typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function",ok:false,on:false,seen:false,prev:null,hits:0,lastHit:0,last:0,cb:null};
+function onMotion(e){const a=e.accelerationIncludingGravity||e.acceleration;if(!a||a.x==null)return;SHK.seen=true;SHK.ok=true;const v=[a.x||0,a.y||0,a.z||0];
+  if(SHK.prev){const d=Math.abs(v[0]-SHK.prev[0])+Math.abs(v[1]-SHK.prev[1])+Math.abs(v[2]-SHK.prev[2]),now=Date.now();
+    if(d>24){SHK.hits=now-SHK.lastHit<450?SHK.hits+1:1;SHK.lastHit=now;
+      if(SHK.hits>=2&&now-SHK.last>1600&&SHK.cb){SHK.last=now;SHK.hits=0;const cb=SHK.cb;SHK.cb=null;try{navigator.vibrate&&navigator.vibrate([40,30,60])}catch(err){}cb()}}}
+  SHK.prev=v}
+function shakeOn(){if(SHK.on||typeof DeviceMotionEvent==="undefined")return;window.addEventListener("devicemotion",onMotion);SHK.on=true}
+async function shakeAsk(){if(typeof DeviceMotionEvent==="undefined")return false;try{if(SHK.need){const r=await DeviceMotionEvent.requestPermission();if(r!=="granted")return false}shakeOn();return true}catch(e){return false}}
+shakeOn();
+const isTouch=()=>matchMedia("(pointer:coarse)").matches;
+function shakeUI(){if(SHK.ok)return`<div class="shk"><span class="shkic">📳</span><b>Kocok HP-mu untuk melempar dadu!</b></div>`;
+  if(SHK.need&&isTouch())return`<button class="ghost" id="cShakeOn" style="margin:6px auto 0;display:block">📳 Aktifkan lempar dengan kocok HP</button>`;return""}
+function armShake(){SHK.cb=()=>{const b=$("cRoll");if(b)b.click()}}
 function ctlMsg(title,sub,extra=""){clearInterval(C.timer);ctl(`<div class="msg pop">${extra}<h2>${title}</h2><p>${sub}</p></div>`)}
 function playerMsg(m){if(ROLE!=="player"||!m||m.room!==ROOM)return;if(m.to&&m.to!==PID)return;
   if(m.t==="seat"){if(m.id!==PID)return;$("bDoJoin").disabled=false;
@@ -987,9 +1004,9 @@ function roll3d(box,v){return new Promise(res=>{if(!box.querySelector(".cube"))b
     const x=X0*(1-ease(Math.min(1,t*1.25)));
     const e=ease(Math.min(1,t*1.12)),wob=t>.8?7*Math.exp(-14*(t-.8))*Math.sin((t-.8)*40):0;
     const rx=ax+(nx-ax)*e+wob,ry=ay+(ny-ay)*e,rz=zs*(1-e);
-    tl.style.transform=`translate3d(${x.toFixed(1)}px,${(-y).toFixed(1)}px,0) rotateX(-16deg) rotateY(20deg)`;
+    const k0=y/H;tl.style.transform=`translate3d(${x.toFixed(1)}px,0,0) scale(${(1+k0*.38).toFixed(3)})`;
     c.style.transform=`rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) rotateZ(${rz.toFixed(1)}deg)`;
-    const k=y/H;sh.style.transform=`translateX(${x.toFixed(1)}px) scale(${(1-k*.55).toFixed(3)})`;sh.style.opacity=(1-k*.6).toFixed(2);
+    const k=y/H;sh.style.transform=`translate(${(x+6+k*34).toFixed(1)}px,${(8+k*44).toFixed(1)}px) scale(${(1-k*.25).toFixed(3)})`;sh.style.opacity=(1-k*.55).toFixed(2);
     if(y<2&&lastY>=2&&t>.05){hits++;knock(Math.max(.15,.7-hits*.18))}lastY=y;
     if(t<1)requestAnimationFrame(f);else{c.style.transform=`rotateX(${nx}deg) rotateY(${ny}deg)`;knock(.12);res()}};
   knock(.25);requestAnimationFrame(f)})}
@@ -1058,12 +1075,12 @@ function ulWin(){SFX.win();confetti(240);const rk=ulRank();
   modal(`<h2>${esc(nm(U.win))} menang!</h2><div class="stars">🏁</div><div class="podium">${rk.slice(0,3).map((p,i)=>`<div class="pod${i===0?" top":""}" style="--c:${col(p)};order:${[1,0,2][i]};min-height:${[120,96,84][i]}px"><div style="font-weight:900;font-size:13px">#${i+1}</div><span class="podav">${av(p)}</span><b>${esc(nm(p))}</b><span>${U.pos[p]}</span></div>`).join("")}</div>${rk.length>3?`<ol class="rank" start="4">${rk.slice(3).map(p=>`<li><span style="color:${col(p)}">●</span> ${esc(nm(p))}<b>kotak ${U.pos[p]}</b></li>`).join("")}</ol>`:""}<p>Angka di podium = kotak terakhir.</p><div class="row"><button class="btn" data-a="ulAgain">Main lagi</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`)}
 function ulState(){return{turn:U.turn,tn:nm(U.turn),pos:U.pos,dice:U.dice,last:U.lastTxt||"",win:U.win,busy:U.busy}}
 function ulSync(){bcast({t:"ut",...ulState()})}
-function ulPanel(){if(!U)return;const t=U.turn;
+function ulPanel(){if(!U)return;const t=U.turn;if(ROLE==="local")SHK.cb=!U.busy&&!U.win?()=>$("uRoll").click():null;
   $("uTurn").innerHTML=U.win?`${av(U.win)}<div><small>Pemenang</small><b>${esc(nm(U.win))}</b></div>`:`${av(t)}<div><small>Giliran</small><b>${esc(nm(t))}</b></div>`;$("uTurn").style.setProperty("--c",col(U.win||t));
   const btn=$("uRoll"),off=ROLE==="host"&&!P[t].on;
   btn.disabled=U.busy||!!U.win;btn.textContent=ROLE==="host"?(off?`Lempar untuk ${nm(t)} (terputus)`:`Lempar untuk ${nm(t)}`):`Lempar dadu`;
   btn.classList.toggle("alt",ROLE==="host"&&!off);
-  $("uHint").textContent=U.win?"Permainan selesai":ROLE==="host"?(U.busy?"Dadu bergulir…":`${nm(t)} melempar dari HP-nya`):(U.busy?"Dadu bergulir…":"Ketuk tombol atau tekan Spasi");
+  $("uHint").textContent=U.win?"Permainan selesai":ROLE==="host"?(U.busy?"Dadu bergulir…":`${nm(t)} melempar dari HP-nya (kocok HP)`):(U.busy?"Dadu bergulir…":SHK.ok?"Kocok perangkat, ketuk tombol, atau tekan Spasi":"Ketuk tombol atau tekan Spasi");
   $("uList").innerHTML=ulPlayers().map(p=>`<li style="--c:${col(p)}" class="${p===t&&!U.win?"cur":""}${ROLE==="host"&&!P[p].on?" off":""}">${av(p)}<b>${esc(nm(p))}</b><span class="ubar"><i style="width:${U.pos[p]}%"></i></span><em>${U.pos[p]||"–"}</em></li>`).join("");
   $("uLog").innerHTML=U.log.map(l=>`<li>${esc(l)}</li>`).join("")}
 function startUlar(){const pos={};active().forEach(p=>pos[p]=0);U={pos,turn:active()[0],busy:false,win:0,dice:1,log:[],anim:{},lastTxt:""};
@@ -1075,12 +1092,13 @@ $("uExit").onclick=()=>modal(`<h2>Keluar ke lobi?</h2><p>Permainan ular tangga i
 function drawUlOpts(){$("ulRules").innerHTML=[["six","Dapat 6 = lempar lagi"],["exact","Harus pas di 100 (kelebihan memantul mundur)"]].map(([k,v])=>`<button class="chip" data-u="${k}" aria-pressed="${!!ulOpt[k]}">${v}</button>`).join("")}
 $("ulRules").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;ulOpt[b.dataset.u]=!ulOpt[b.dataset.u];ls.set("ulOpt",ulOpt);SFX.tap();drawUlOpts()});
 // kontroler HP untuk ular tangga
-function ctlUlar(m){if(!C.seat)return;const me=m.pos?m.pos[C.seat]:0;
+function ctlUlar(m){if(!C.seat)return;C.lastM=m;C.lastF=ctlUlar;const me=m.pos?m.pos[C.seat]:0;
   if(m.t==="utwin"){const pos=m.rank.indexOf(C.seat)+1;ctlMsg(m.win===C.seat?"Kamu menang! 🏁":esc(m.wn)+" menang!",`Peringkatmu #${pos} · kotak ${m.pos[C.seat]||0}`,"");if(m.win===C.seat){SFX.win();confetti()}return}
   $("mePts").textContent=me||0;
   const last=m.last?`<p style="font-size:15px;color:#cfe0ea">${esc(m.last)}</p>`:"";
-  if(m.turn===C.seat&&!m.busy)ctl(`<div class="msg pop"><div class="badge">Kotak ${me||0}</div><h2>Giliranmu!</h2>${last}<button class="btn" id="cRoll" style="font-size:26px;min-height:120px;width:min(320px,80vw);margin:10px auto 0"><span class="die sm">${dieHTML(m.dice||6)}</span>Lempar dadu</button></div>`);
+  if(m.turn===C.seat&&!m.busy)ctl(`<div class="msg pop"><div class="badge">Kotak ${me||0}</div><h2>Giliranmu!</h2>${last}${shakeUI()}<button class="btn" id="cRoll" style="font-size:22px;min-height:84px;width:min(320px,80vw);margin:10px auto 0"><span class="die sm">${dieHTML(m.dice||6)}</span>${SHK.ok?"atau ketuk di sini":"Lempar dadu"}</button></div>`),armShake();
   else ctl(`<div class="msg">${m.turn===C.seat?`${die3d(rnd(1,6),true)}<h2>Melempar…</h2>`:`<div class="badge">Kotak ${me||0}</div><h2>Giliran ${esc(m.tn)}</h2>`}${last}</div>`)}
+$("ctlBody").addEventListener("click",async e=>{if(!e.target.closest("#cShakeOn"))return;const ok=await shakeAsk();if(ok){SHK.ok=true;if(C.lastF&&C.lastM)C.lastF(C.lastM)}else e.target.textContent="Izin sensor ditolak — pakai tombol saja"});
 $("ctlBody").addEventListener("click",e=>{if(!e.target.closest("#cRoll"))return;NET.send({t:"roll",room:ROOM,id:PID});if(navigator.vibrate)try{navigator.vibrate(40)}catch(err){}SFX.tap();ctl(`<div class="msg">${die3d(rnd(1,6),true)}<h2>Melempar…</h2></div>`)});
 
 // ===== LUDO =====
@@ -1149,11 +1167,11 @@ async function ldMove(p,k){if(!L||L.over||L.busy||L.turn!==p||L.phase!=="move"||
 function ldState(){return{turn:L.turn,tn:nm(L.turn),phase:L.busy?"busy":L.phase,dice:L.dice,legal:L.legal,tok:L.tok,ci:L.ci,last:L.last||"",over:L.over,done:L.done}}
 function ldSync(rolling){bcast({t:"lt",...ldState(),...(rolling?{phase:"busy",rolling:true}:{})})}
 function ldAll(){ldPlace();ldPanel();ldSync()}
-function ldPanel(){if(!L)return;const t=L.turn;
+function ldPanel(){if(!L)return;const t=L.turn;if(ROLE==="local")SHK.cb=!L.busy&&!L.over&&L.phase==="roll"?()=>$("lRoll").click():null;
   $("lTurn").innerHTML=`${ldAv(t)}<div><small>Giliran · ${LDN[L.ci[t]]}</small><b>${esc(nm(t))}</b></div>`;$("lTurn").style.setProperty("--c",ldCol(t));
   const b=$("lRoll"),off=ROLE==="host"&&!P[t].on;b.disabled=L.busy||L.over||L.phase!=="roll";
   b.textContent=ROLE==="host"?`Lempar untuk ${nm(t)}`:"Lempar dadu";b.classList.toggle("alt",ROLE==="host"&&!off);
-  $("lHint").textContent=L.over?"Permainan selesai":L.phase==="move"?(ROLE==="host"?`${nm(t)} memilih bidak di HP (atau klik bidak bergaris)`:`Klik bidak bergaris atau tekan ${L.legal.map(k=>k+1).join("/")}`):L.busy?"Sedang berjalan…":ROLE==="host"?`${nm(t)} melempar dari HP-nya`:"Ketuk tombol atau tekan Spasi";
+  $("lHint").textContent=L.over?"Permainan selesai":L.phase==="move"?(ROLE==="host"?`${nm(t)} memilih bidak di HP (atau klik bidak bergaris)`:`Klik bidak bergaris atau tekan ${L.legal.map(k=>k+1).join("/")}`):L.busy?"Sedang berjalan…":ROLE==="host"?`${nm(t)} melempar dari HP-nya (kocok HP)`:SHK.ok?"Kocok perangkat, ketuk tombol, atau tekan Spasi":"Ketuk tombol atau tekan Spasi";
   $("lList").innerHTML=L.players.map(p=>{const fin=L.tok[p].filter(x=>x>=56).length,prog=L.tok[p].reduce((a,x)=>a+Math.max(0,x+1),0)/228*100;
     return`<li style="--c:${ldCol(p)}" class="${p===t&&!L.over?"cur":""}${ROLE==="host"&&!P[p].on?" off":""}">${ldAv(p)}<b>${esc(nm(p))}</b><span class="ubar"><i style="width:${prog.toFixed(0)}%"></i></span><em>${L.done.includes(p)?"#"+(L.done.indexOf(p)+1):fin+"/4"}</em></li>`}).join("");
   $("lLog").innerHTML=L.log.map(l=>`<li>${esc(l)}</li>`).join("")}
@@ -1169,12 +1187,12 @@ document.addEventListener("keydown",e=>{if(!L||ROLE!=="local"||!$("s-ludo").clas
   if(e.code==="Space"){e.preventDefault();$("lRoll").click()}else if(/^[1-4]$/.test(e.key))ldMove(L.turn,+e.key-1)});
 $("lExit").onclick=()=>modal(`<h2>Keluar ke lobi?</h2><p>Permainan Ludo ini akan diakhiri.</p><div class="row"><button class="btn" data-a="lobby">Ya, ke lobi</button><button class="btn alt" data-a="close">Batal</button></div>`);
 // kontroler HP Ludo
-function ctlLudo(m){if(!C.seat)return;
+function ctlLudo(m){if(!C.seat)return;C.lastM=m;C.lastF=ctlLudo;
   if(m.t==="ltwin"){const pos=m.rank.indexOf(C.seat)+1;ctlMsg(m.win===C.seat?"Kamu juara Ludo! 🏁":esc(m.wn)+" juara!",pos?`Peringkatmu #${pos}`:"Kamu menonton permainan ini.","");if(m.win===C.seat){SFX.win();confetti()}return}
   const mine=m.tok&&m.tok[C.seat];if(!mine){ctlMsg("Menonton","Ludo maksimal 4 pemain — kamu menonton permainan ini.");return}
   const c=LDC[m.ci[C.seat]],fin=mine.filter(x=>x>=56).length;$("mePts").textContent=fin+"/4";$("me").style.setProperty("--c",c);
   const last=m.last?`<p style="font-size:15px;color:#cfe0ea">${esc(m.last)}</p>`:"";
-  if(m.turn===C.seat&&m.phase==="roll"&&!m.over)ctl(`<div class="msg pop"><div class="badge">${LDN[m.ci[C.seat]]} · ${fin}/4 finish</div><h2>Giliranmu!</h2>${last}<button class="btn" id="cRoll" style="font-size:26px;min-height:120px;width:min(320px,80vw);margin:10px auto 0"><span class="die sm">${dieHTML(m.dice||6)}</span>Lempar dadu</button></div>`);
+  if(m.turn===C.seat&&m.phase==="roll"&&!m.over)ctl(`<div class="msg pop"><div class="badge">${LDN[m.ci[C.seat]]} · ${fin}/4 finish</div><h2>Giliranmu!</h2>${last}${shakeUI()}<button class="btn" id="cRoll" style="font-size:22px;min-height:84px;width:min(320px,80vw);margin:10px auto 0"><span class="die sm">${dieHTML(m.dice||6)}</span>${SHK.ok?"atau ketuk di sini":"Lempar dadu"}</button></div>`),armShake();
   else if(m.turn===C.seat&&m.phase==="move")ctl(`<div class="msg pop">${die3d(m.dice)}<h2>Pilih bidak</h2><div class="lks">${mine.map((s,k)=>`<button class="lk" data-k="${k}" style="--c:${c}" ${m.legal.includes(k)?"":"disabled"}><b>${k+1}</b><small>${s<0?"Di markas":s>=56?"Finish":"Langkah "+(s+1)}</small></button>`).join("")}</div></div>`);
   else ctl(`<div class="msg">${m.turn===C.seat?`${die3d(rnd(1,6),true)}<h2>Bidak berjalan…</h2>`:`<div class="badge">${LDN[m.ci[C.seat]]} · ${fin}/4 finish</div><h2>Giliran ${esc(m.tn)}</h2>`}${last}</div>`)}
 $("ctlBody").addEventListener("click",e=>{const b=e.target.closest(".lk");if(!b||b.disabled)return;NET.send({t:"lmove",room:ROOM,id:PID,k:+b.dataset.k});SFX.tap();ctl(`<div class="msg"><h2>Bidak ${+b.dataset.k+1} jalan!</h2></div>`)});
@@ -1185,14 +1203,14 @@ $("bLocal").onclick=()=>{SFX.tap();startLocal()};
 $("bJoin").onclick=()=>{SFX.tap();showMyFoto();$("jName").value=ls.get("misiNama","");$("jErr").textContent="";show("join");setTimeout(()=>($("jCode").value?$("jName"):$("jCode")).focus(),50)};
 $("bHow").onclick=()=>GAME==="ludo"?modal(`<h2>Cara main Ludo</h2><ol class="howto">
 <li><b>Buat room</b> di laptop/TV, lalu 2–4 pemain gabung dari HP dengan kode join (wajib foto wajah).</li>
-<li>Saat giliranmu, lempar dadu dari HP. Angka <b>6</b> mengeluarkan bidak dari markas, dan memberi lemparan lagi (tiga kali 6 berturut-turut = giliran hangus).</li>
+<li>Saat giliranmu, <b>kocok HP</b> untuk melempar dadu (atau ketuk tombolnya). Angka <b>6</b> mengeluarkan bidak dari markas, dan memberi lemparan lagi (tiga kali 6 berturut-turut = giliran hangus).</li>
 <li>Kalau ada beberapa bidak yang bisa jalan, pilih bidaknya di HP (tombol 1–4).</li>
 <li>Mendarat di kotak bidak lawan = <b>makan</b>: bidak lawan kembali ke markas dan kamu dapat lemparan lagi. Kotak ★ dan kotak start aman.</li>
 <li>Bawa keempat bidak lewat jalur warnamu ke tengah (harus pas). Yang pertama selesai juara; permainan lanjut untuk urutan berikutnya.</li>
 <li>Tanpa HP? <b>Main di satu perangkat</b>: tekan Spasi untuk dadu, angka 1–4 atau klik bidak bergaris untuk memilih.</li></ol>
 <div class="row"><button class="btn" data-a="close">Mengerti</button></div>`):GAME==="ular"?modal(`<h2>Cara main Ular Tangga</h2><ol class="howto">
 <li><b>Buat room</b> di laptop/TV untuk main bersama: layar menampilkan papan, <b>kode join</b> dan QR. 2–10 pemain gabung dari HP.</li>
-<li>Saat giliranmu, HP menampilkan tombol <b>Lempar dadu</b>. Bidakmu berjalan di papan sesuai angka dadu.</li>
+<li>Saat giliranmu, <b>kocok HP</b> (atau ketuk tombol <b>Lempar dadu</b>). Bidakmu berjalan di papan sesuai angka dadu.</li>
 <li>Berhenti di kaki <b>tangga</b>? Naik! Berhenti di kepala <b>ular</b>? Turun ke ekornya.</li>
 <li>Dapat angka 6 = lempar lagi. Harus pas di kotak 100 — kelebihan langkah memantul mundur (bisa diubah di lobi).</li>
 <li>Yang pertama sampai <b>kotak 100</b> menang. Tanpa HP? Pilih <b>Main di satu perangkat</b> (2–6 pemain, gantian menekan tombol atau Spasi).</li></ol>
