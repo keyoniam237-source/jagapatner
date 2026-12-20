@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jaga</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jaga">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#04080f">
+<link rel="apple-touch-icon" href="/pengingat/icon-180.png">
+<style>
+:root{--bg:#04080f;--ink:#e8f6ff;--dim:#7d9bb3;--cy:#38dcff;--vi:#7f8cff;--pk:#ff5fd2;--card:rgba(56,220,255,.07);--line:rgba(56,220,255,.28)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 35%,#0b1a2c 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 4px 0}
+header b{font-size:22px;letter-spacing:.5px}
+header button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:22px;height:40px;padding:0 14px;font-size:15px}
+#stage{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62vh;gap:18px}
+#orb{position:relative;width:min(68vw,300px);aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;--lv:0;--a:var(--cy);--b:var(--vi);--c:var(--pk)}
+#orb i{position:absolute;inset:14%;border-radius:50%;filter:blur(22px);mix-blend-mode:screen;opacity:.85;transform:scale(calc(1 + var(--lv)*.35))}
+#orb i:nth-child(1){background:radial-gradient(circle at 40% 40%,var(--a),transparent 65%);animation:sw 7s linear infinite}
+#orb i:nth-child(2){background:radial-gradient(circle at 60% 45%,var(--b),transparent 65%);animation:sw 9s linear infinite reverse}
+#orb i:nth-child(3){background:radial-gradient(circle at 50% 65%,var(--c),transparent 62%);animation:sw 11s linear infinite}
+#orb i:nth-child(4){inset:4%;background:conic-gradient(from 0deg,transparent,var(--a),transparent 30%,var(--b),transparent 60%,var(--c),transparent);filter:blur(34px);opacity:.45;animation:spin 14s linear infinite}
+#orb i:nth-child(5){inset:36%;background:radial-gradient(circle,#fff 0%,rgba(255,255,255,0) 70%);filter:blur(6px);opacity:.9}
+@keyframes sw{0%{transform:translate(6%,0) rotate(0) scale(calc(1 + var(--lv)*.35))}50%{transform:translate(-6%,5%) rotate(180deg) scale(calc(1.06 + var(--lv)*.35))}100%{transform:translate(6%,0) rotate(360deg) scale(calc(1 + var(--lv)*.35))}}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.listen #orb{--a:#38dcff;--b:#6f7bff;--c:#ff5fd2}
+body.work #orb{--a:#ffc54d;--b:#ff7a3d;--c:#8f5cff}
+body.work #orb i{animation-duration:2.5s}
+body.talk #orb{--a:#47f5a8;--b:#38b6ff;--c:#9a7dff}
+body.talk #orb i:nth-child(5){animation:pulse .35s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.25)}}
+#status{font-size:17px;color:var(--dim);text-align:center;min-height:52px;max-width:34ch}
+#heard{font-size:20px;text-align:center;max-width:30ch;min-height:30px}
+</style>
+<header><b>Jaga</b><button id="setBtn" type="button">Setelan</button></header>
+<main id="stage">
+  <button id="orb" type="button" aria-label="Ketuk untuk bicara"><i></i><i></i><i></i><i></i><i></i></button>
+  <div id="heard"></div>
+  <div id="status">Ketuk bola, lalu bicara. Contoh: “rute ke Kratonan”, “putar lagu The End of the World”.</div>
+</main>
+
+<style>
+#log{max-width:620px;margin:0 auto 18px;display:grid;gap:8px}
+#log p{margin:0;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15px}
+#log p.me{background:transparent;color:var(--dim);border-style:dashed}
+#log a{color:var(--cy)}
+#type{max-width:620px;margin:0 auto 24px;display:flex;gap:8px}
+#type input{flex:1;height:46px;border-radius:23px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:0 16px;font-size:16px}
+#type button{height:46px;border-radius:23px;border:0;background:var(--cy);color:#03121c;font-weight:600;padding:0 18px;font-size:16px}
+</style>
+<form id="type"><input id="q" placeholder="Atau ketik perintah…" autocomplete="off" enterkeyhint="send"><button>Kirim</button></form>
+<section id="log" aria-live="polite"></section>
+
+<style>
+#sheet{position:fixed;inset:auto 0 0 0;background:#0a1422;border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:none;max-height:80vh;overflow:auto}
+#sheet.on{display:block}
+#sheet h2{margin:0 0 10px;font-size:19px}
+#sheet label{display:block;margin:12px 0 4px;color:var(--dim);font-size:14px}
+#sheet select,#sheet input[type=range]{width:100%;height:44px;font-size:16px;background:#0f1d30;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 10px}
+#sheet .row{display:flex;align-items:center;gap:10px;margin-top:12px}
+#sheet .row input{width:24px;height:24px}
+#sheet button{margin-top:16px;width:100%;height:46px;border-radius:23px;border:1px solid var(--line);background:none;color:var(--ink);font-size:16px}
+#sheet small{display:block;color:var(--dim);margin-top:10px;font-size:13px}
+</style>
+<div id="sheet" role="dialog" aria-label="Setelan">
+  <h2>Setelan</h2>
+  <label for="lang">Bahasa balasan</label>
+  <select id="lang"><option value="en">English</option><option value="id">Bahasa Indonesia</option></select>
+  <label for="voice">Suara</label>
+  <select id="voice"></select>
+  <label for="rate">Kecepatan bicara</label>
+  <input id="rate" type="range" min="0.7" max="1.3" step="0.05" value="1">
+  <div class="row"><input id="wake" type="checkbox"><span>Dengar terus “Hai Jaga” selama halaman ini terbuka</span></div>
+  <small>Pilih suara bertanda Enhanced/Premium supaya lebih natural (unduh di Pengaturan iPhone › Aksesibilitas › Konten Lisan › Suara). iPhone hanya bisa mendengar saat halaman ini terbuka di layar.</small>
+  <button id="testV" type="button">Tes suara</button>
+  <button id="close" type="button">Tutup</button>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem('jaga.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('jaga.' + k, JSON.stringify(v)); } catch (e) {} } };
+let lang = store.get('lang', 'en'), voiceName = store.get('voice', ''), rate = store.get('rate', 1), wakeOn = store.get('wake', false);
+$('lang').value = lang; $('rate').value = rate; $('wake').checked = wakeOn;
+const T = (id, en) => lang === 'en' ? en : id;
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, mode = 'idle', wakeRec = null;
+
+function setMode(m) { mode = m; document.body.className = m === 'idle' ? '' : m; }
+function status(t) { $('status').textContent = t; }
+function log(text, me, link) {
+  const p = document.createElement('p'); if (me) p.className = 'me';
+  p.textContent = text;
+  if (link) { const a = document.createElement('a'); a.href = link; a.textContent = ' ' + T('Buka', 'Open') + ' ›'; p.append(a); }
+  $('log').prepend(p);
+}
+
+// ---------- suara keluar ----------
+function voices() { return speechSynthesis.getVoices().filter(v => /^(en|id)/i.test(v.lang)); }
+function fillVoices() {
+  const vs = voices().sort((a, b) => (/(premium|enhanced)/i.test(b.name) - /(premium|enhanced)/i.test(a.name)) || a.lang.localeCompare(b.lang));
+  $('voice').innerHTML = '<option value="">' + T('Otomatis', 'Automatic') + '</option>';
+  vs.forEach(v => { const o = document.createElement('option'); o.value = v.name; o.textContent = v.name + ' · ' + v.lang; $('voice').append(o); });
+  $('voice').value = voiceName;
+}
+speechSynthesis.onvoiceschanged = fillVoices; fillVoices();
+function pickVoice() {
+  const vs = voices();
+  return vs.find(v => v.name === voiceName) ||
+         vs.filter(v => v.lang.toLowerCase().startsWith(lang)).sort((a, b) => /(premium|enhanced)/i.test(b.name) - /(premium|enhanced)/i.test(a.name))[0];
+}
+function say(text, then) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = lang === 'en' ? 'en-US' : 'id-ID';
+  u.rate = +rate;
+  setMode('talk');
+  u.onend = u.onerror = () => { setMode('idle'); then && then(); };
+  speechSynthesis.speak(u);
+}
+
+// ---------- perintah ----------
+const sites = [
+  [/udang|senno/, 'https://udangkejumassenno.my.id', 'Udang Keju Mas Senno'],
+  [/jaga ?kasir|kasir/, 'https://jagakasir.my.id', 'Jaga Kasir'],
+  [/kosan|jaga ?kos/, 'https://jagapatner.my.id/kosan', 'Jaga Kosan'],
+  [/jagaku|pengingat/, 'https://jagapatner.my.id/pengingat', 'Jagaku'],
+  [/coff ?spot|kopi spot/, 'https://coffspot.my.id', 'Coffspot'],
+  [/jaga ?pa(r)?tner|web(site)? jaga/, 'https://jagapatner.my.id', 'Jaga Partner'],
+  [/instagram|\big\b/, 'https://instagram.com', 'Instagram'],
+  [/whatsapp|\bwa\b/, 'https://wa.me/', 'WhatsApp'],
+  [/youtube/, 'https://youtube.com', 'YouTube'],
+  [/gmail|email/, 'https://mail.google.com', 'Gmail'],
+  [/tiktok/, 'https://www.tiktok.com', 'TikTok'],
+  [/spotify/, 'https://open.spotify.com', 'Spotify'],
+  [/google maps|maps|peta/, 'https://maps.google.com', 'Google Maps'],
+  [/claude/, 'https://claude.ai', 'Claude']
+];
+const enc = encodeURIComponent;
+const clean = s => s.replace(/\b(tolong|dong|ya|please|sekarang|aku|saya|hai jaga|hey jaga|halo jaga|jaga)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+
+function handle(raw) {
+  const t = ' ' + raw.toLowerCase().replace(/[.,!?]/g, ' ') + ' ';
+  let m;
+  // rute / navigasi
+  if ((m = t.match(/\b(?:rute|arah|navigasi|antar(?:kan)?|jalan|pergi|anterin|directions?|route|navigate|take me|go)\s+(?:ke|kemana|to|menuju)\s+(.+)/))) {
+    let dest = clean(m[1]); let mode = 'driving';
+    if (/jalan kaki|walk/.test(t)) { mode = 'walking'; dest = dest.replace(/(naik|pakai)?\s*jalan kaki|walking/g, '').trim(); }
+    else if (/naik (bus|kereta|krl|transjakarta)|transit/.test(t)) mode = 'transit';
+    dest = dest.replace(/\b(naik|pakai)\s+(motor|mobil)\b|by (car|bike)/g, '').trim();
+    return go(T('Oke, rute ke ' + dest + ' di Google Maps.', 'Okay, route to ' + dest + ' in Google Maps.'),
+      'https://www.google.com/maps/dir/?api=1&destination=' + enc(dest) + '&travelmode=' + mode);
+  }
+  // tempat terdekat
+  if ((m = t.match(/\b(?:cari(?:kan)?|carikan|find)\s+(.+?)\s*(?:terdekat|dekat sini|near me|nearby)\b/)) || (m = t.match(/\b(.+?)\s+(?:terdekat|near me|nearby)\b/))) {
+    const q = clean(m[1]);
+    return go(T('Ini ' + q + ' terdekat.', 'Here are ' + q + ' nearby.'), 'https://www.google.com/maps/search/' + enc(q + ' terdekat'));
+  }
+  // putar lagu / video
+  if ((m = t.match(/\b(?:putar(?:kan)?|puterin|puter|mainkan|setel|play)\s+(.+)/))) {
+    const q = clean(m[1].replace(/\b(lagu|video|musik|the song|song|di youtube|on youtube|youtube)\b/g, ' '));
+    if (q) return go(T('Oke, cari ' + q + ' di YouTube.', 'Okay, finding ' + q + ' on YouTube.'), 'https://www.youtube.com/results?search_query=' + enc(q));
+  }
+  // telepon / whatsapp ke nomor
+  const num = (t.match(/(\+?62|0)[\d\s-]{8,}/) || [])[0];
+  if (num && /telepon|telpon|call|hubungi/.test(t)) { const n = num.replace(/[\s-]/g, ''); return go(T('Menelepon ' + n + '.', 'Calling ' + n + '.'), 'tel:' + n); }
+  if (num && /whatsapp|\bwa\b|chat/.test(t)) { const n = num.replace(/[\s-]/g, '').replace(/^0/, '62').replace(/^\+/, ''); return go(T('Buka chat WhatsApp ' + n + '.', 'Opening WhatsApp chat with ' + n + '.'), 'https://wa.me/' + n); }
+  // jam & tanggal
+  if (/jam berapa|what time/.test(t)) { const s = new Date().toLocaleTimeString(lang === 'en' ? 'en-US' : 'id-ID', { hour: '2-digit', minute: '2-digit' }); return reply(T('Sekarang jam ' + s + '.', "It's " + s + '.')); }
+  if (/tanggal berapa|hari apa|what day|what date|today's date/.test(t)) { const s = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long' }); return reply(T('Hari ini ' + s + '.', 'Today is ' + s + '.')); }
+  // buka aplikasi / website
+  if (/\b(buka|bukain|bukakan|open|launch)\b/.test(t)) {
+    for (const [re, url, name] of sites) if (re.test(t)) return go(T('Oke, aku buka ' + name + '.', 'Okay, opening ' + name + '.'), url);
+    const dom = t.replace(/\s(titik|dot)\s/g, '.').match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/);
+    if (dom) return go(T('Oke, aku buka ' + dom[1] + '.', 'Okay, opening ' + dom[1] + '.'), 'https://' + dom[1]);
+  }
+  // cari di google
+  if ((m = t.match(/\b(?:cari(?:kan)?|search|google)\s+(.+)/))) { const q = clean(m[1]); return go(T('Ini hasil pencarian ' + q + '.', 'Here are results for ' + q + '.'), 'https://www.google.com/search?q=' + enc(q)); }
+  // selain itu: tanya Claude
+  const q = clean(raw) + (lang === 'en' ? '\n\n(Please answer in English.)' : '');
+  return go(T('Aku teruskan ke Claude ya.', "I'll pass that to Claude."), 'https://claude.ai/new?q=' + enc(q));
+}
+
+function reply(text) { log(text); status(text); say(text); }
+function go(text, url) {
+  log(text, false, url); status(text);
+  say(text, () => { location.href = url; });
+  setTimeout(() => { if (mode === 'talk') { speechSynthesis.cancel(); location.href = url; } }, 4500);
+}
+
+// ---------- suara masuk ----------
+function listen() {
+  if (!SR) { status(T('Browser ini belum bisa mendengar. Buka halaman ini di Safari, atau ketik perintah di bawah.', "This browser can't listen yet. Open this page in Safari, or type below.")); return; }
+  stopWake();
+  speechSynthesis.cancel();
+  rec = new SR(); rec.lang = 'id-ID'; rec.interimResults = true; rec.continuous = false;
+  let final = '';
+  rec.onresult = e => { let s = ''; for (const r of e.results) s += r[0].transcript; $('heard').textContent = '“' + s + '”'; if (e.results[e.results.length - 1].isFinal) final = s; };
+  rec.onerror = e => { if (e.error === 'not-allowed') status(T('Izinkan mikrofon untuk Safari dulu.', 'Please allow the microphone for Safari.')); };
+  rec.onend = () => { rec = null; setMode('idle'); const s = final || $('heard').textContent.replace(/[“”]/g, ''); if (s.trim()) { log(s, true); handle(s); } else { status(T('Aku nggak dengar apa-apa. Ketuk lagi ya.', "I didn't catch that. Tap to try again.")); startWake(); } };
+  setMode('listen'); status(T('Aku dengerin…', 'Listening…')); $('heard').textContent = '';
+  try { rec.start(); } catch (e) { setMode('idle'); }
+}
+
+function greetThenListen() { say(T('Hai, ada yang bisa aku bantu?', 'Hi, what can I do for you?'), listen); }
+
+function startWake() {
+  if (!wakeOn || !SR || wakeRec || mode !== 'idle' || document.hidden) return;
+  wakeRec = new SR(); wakeRec.lang = 'id-ID'; wakeRec.continuous = true; wakeRec.interimResults = true;
+  wakeRec.onresult = e => {
+    const s = Array.from(e.results).map(r => r[0].transcript).join(' ').toLowerCase();
+    if (/(hai|hay|hey|hei|halo|hallo|hello|hi|oke|ok)\s*,?\s*(jaga|jagaku|jaka|jogja)\b/.test(s)) { stopWake(); greetThenListen(); }
+  };
+  wakeRec.onend = () => { wakeRec = null; setTimeout(startWake, 400); };
+  try { wakeRec.start(); status(T('Bilang “Hai Jaga”, atau ketuk bola.', 'Say “Hey Jaga”, or tap the orb.')); } catch (e) { wakeRec = null; }
+}
+function stopWake() { if (wakeRec) { const w = wakeRec; wakeRec = null; w.onend = null; try { w.abort(); } catch (e) {} } }
+
+$('orb').addEventListener('click', () => { if (mode === 'listen' && rec) rec.stop(); else if (mode === 'talk') { speechSynthesis.cancel(); setMode('idle'); } else listen(); });
+$('type').addEventListener('submit', e => { e.preventDefault(); const s = $('q').value.trim(); if (!s) return; $('q').value = ''; log(s, true); handle(s); });
+$('setBtn').addEventListener('click', () => $('sheet').classList.add('on'));
+$('close').addEventListener('click', () => $('sheet').classList.remove('on'));
+$('lang').addEventListener('change', e => { lang = e.target.value; store.set('lang', lang); fillVoices(); });
+$('voice').addEventListener('change', e => { voiceName = e.target.value; store.set('voice', voiceName); });
+$('rate').addEventListener('input', e => { rate = e.target.value; store.set('rate', rate); });
+$('wake').addEventListener('change', e => { wakeOn = e.target.checked; store.set('wake', wakeOn); wakeOn ? startWake() : stopWake(); });
+$('testV').addEventListener('click', () => say(T('Hai! Aku Jaga, asisten kamu. Mau ke mana hari ini?', "Hi! I'm Jaga, your assistant. Where are we heading today?")));
+document.addEventListener('visibilitychange', () => document.hidden ? stopWake() : startWake());
+
+// buka dari Pintasan Siri: …/asisten/#dengar langsung mendengarkan
+if (location.hash === '#dengar') setTimeout(listen, 300); else startWake();
+}
+</script>
+</body>
+</html>
