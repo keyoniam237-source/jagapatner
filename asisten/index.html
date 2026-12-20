@@ -22,7 +22,8 @@ body{margin:0;background:radial-gradient(120% 70% at 50% 35%,#0b1a2c 0%,var(--bg
 <style>
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 4px 0}
 header b{font-size:22px;letter-spacing:.5px}
-header button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:22px;height:40px;padding:0 14px;font-size:15px}
+.gl{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:13px;color:#fff;background:linear-gradient(150deg,rgba(153,171,225,.55),rgba(69,92,150,.4));border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer}
+.gl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #stage{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62vh;gap:18px}
 #orb{position:relative;width:min(68vw,300px);aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;--lv:0;--a:var(--cy);--b:var(--vi);--c:var(--pk)}
 #orb i{position:absolute;inset:14%;border-radius:50%;filter:blur(22px);mix-blend-mode:screen;opacity:.85;transform:scale(calc(1 + var(--lv)*.35))}
@@ -42,7 +43,7 @@ body.talk #orb i:nth-child(5){animation:pulse .35s ease-in-out infinite alternat
 #status{font-size:17px;color:var(--dim);text-align:center;min-height:52px;max-width:34ch}
 #heard{font-size:20px;text-align:center;max-width:30ch;min-height:30px}
 </style>
-<header><b>Jaga</b><button id="setBtn" type="button">Setelan</button></header>
+<header><b>Jaga</b><button id="setBtn" class="gl" type="button" aria-label="Setelan"><svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button></header>
 <main id="stage">
   <button id="orb" type="button" aria-label="Ketuk untuk bicara"><i></i><i></i><i></i><i></i><i></i></button>
   <div id="heard"></div>
@@ -56,9 +57,9 @@ body.talk #orb i:nth-child(5){animation:pulse .35s ease-in-out infinite alternat
 #log a{color:var(--cy)}
 #type{max-width:620px;margin:0 auto 24px;display:flex;gap:8px}
 #type input{flex:1;height:46px;border-radius:23px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:0 16px;font-size:16px}
-#type button{height:46px;border-radius:23px;border:0;background:var(--cy);color:#03121c;font-weight:600;padding:0 18px;font-size:16px}
+#type button{width:46px;height:46px;border-radius:14px}
 </style>
-<form id="type"><input id="q" placeholder="Atau ketik perintah…" autocomplete="off" enterkeyhint="send"><button>Kirim</button></form>
+<form id="type"><input id="q" placeholder="Atau ketik perintah…" autocomplete="off" enterkeyhint="send"><button class="gl" aria-label="Kirim"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></svg></button></form>
 <section id="log" aria-live="polite"></section>
 
 <style>
