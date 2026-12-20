@@ -163,6 +163,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 #intro h2{font-size:clamp(34px,6vw,64px)}
 #intro p{font-size:20px;color:#d8e7ef}
 .howto{text-align:left}.howto li{margin:6px 0;color:var(--ink)}
+.vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.vsel{display:grid;gap:4px;font-weight:800;font-size:13px;color:var(--ink)}.vsel select{font:700 15px Nunito;min-height:44px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);max-width:240px}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 .hide{display:none!important}
 </style>
@@ -231,6 +232,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
       <div class="selInfo" id="selInfo"></div>
       <div class="h3">Kategori soal</div>
       <div class="chips" id="chips"></div>
+      <p class="muted" id="seenNote" style="margin:8px 0 0;font-size:14px;font-weight:700"></p>
       <div class="h3" style="margin-top:14px">Pembaca soal</div>
       <div class="chips" id="ttsChips"></div>
       <p class="muted" id="ttsNote" style="margin:6px 0 0;font-size:14px"></p>
@@ -465,29 +467,59 @@ let ac=null;
 function tone(f,d=.12,t="sine",v=.14,at=0){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d+.02)}catch(e){}}
 const SFX={tap:()=>tone(520,.06,"triangle"),good:()=>{tone(660,.12);tone(880,.18,"sine",.14,.1)},bad:()=>tone(180,.3,"square",.07),tick:()=>tone(900,.04,"square",.04),
   go:()=>tone(1046,.25,"triangle",.16),win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,.2,"triangle",.14,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.28,"sawtooth",.06,i*.18)),join:()=>{tone(440,.1);tone(660,.14,"sine",.14,.08)}};
-// ===== pembaca soal (Web Speech) =====
+// ===== pembaca soal: suara terbaik di perangkat + intonasi pembawa acara =====
 const TTS_OK="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
-let tts=ls.get("misiTTS","auto");
+let tts=ls.get("misiTTS","auto"),vPref=ls.get("misiVoice",{});
 const isEn=cur=>cur.cat==="ing"&&/_{2,}/.test(cur.q);
-function voiceFor(lang){try{const vs=speechSynthesis.getVoices(),k=lang.toLowerCase();return vs.find(v=>v.lang.replace("_","-").toLowerCase()===k)||vs.find(v=>v.lang.toLowerCase().startsWith(k.slice(0,2)))||null}catch(e){return null}}
-function sayText(cur,en){
-  const id=t=>String(t).replace(/_{2,}/g," titik-titik ").replace(/…/g,"").replace(/\+/g," tambah ").replace(/×/g," kali ").replace(/−/g," kurang ").replace(/ : /g," dibagi ").replace(/²/g," kuadrat").replace(/%/g," persen").replace(/=/g," sama dengan berapa").replace(/₂/g,"2").replace(/°C/g," derajat Celsius").replace(/km\/detik/g,"kilometer per detik").replace(/"/g,"");
-  const eng=t=>String(t).replace(/_{2,}/g," blank ").replace(/…/g,"").replace(/"/g,"");
-  const f=en?eng:id,opts=cur.opts.map(f);
-  return en?`${f(cur.q)}. ${opts.slice(0,-1).join(", ")}, or ${opts[opts.length-1]}?`:`${f(cur.q)}. Pilihannya: ${opts.slice(0,-1).join(", ")}, atau ${opts[opts.length-1]}.`}
-function speak(cur,enFlag){if(!TTS_OK||tts==="off"||!cur)return;try{speechSynthesis.cancel();
-  const en=tts==="en"?true:tts==="id"?false:(enFlag??isEn(cur));const u=new SpeechSynthesisUtterance(sayText(cur,en));
-  u.lang=en?"en-US":"id-ID";const v=voiceFor(u.lang);if(v)u.voice=v;u.rate=en?.95:1.02;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
-function hush(){try{TTS_OK&&speechSynthesis.cancel()}catch(e){}}
-if(TTS_OK)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>drawTts&&drawTts()}catch(e){}
+const QUAL=[/natural/i,/neural/i,/online/i,/premium/i,/enhanced/i,/google/i,/siri/i];
+const allV=()=>{try{return speechSynthesis.getVoices()}catch(e){return[]}};
+const vOf=L=>allV().filter(v=>v.lang.replace("_","-").toLowerCase().startsWith(L));
+function vScore(v){let s=0;QUAL.forEach((r,i)=>{if(r.test(v.name))s+=12-i});if(/gadis|ardi|damayanti|aria|jenny|guy|ava|andrew|emma|samantha/i.test(v.name))s+=3;if(/en-us/i.test(v.lang))s+=1;return s}
+const ranked=L=>vOf(L).sort((a,b)=>vScore(b)-vScore(a));
+function bestVoice(L){const vs=ranked(L);return(vPref[L]&&vs.find(v=>v.name===vPref[L]))||vs[0]||null}
+const pick=a=>a[rnd(0,a.length-1)];
+let sid=0;
+function hush(){sid++;try{TTS_OK&&speechSynthesis.cancel()}catch(e){}}
+// parts: [{t, r(rate), p(pitch), w(jeda ms sesudahnya)}]
+function talk(parts,L,keep){if(!TTS_OK||tts==="off")return;if(!keep)hush();const my=sid,v=bestVoice(L);let i=0;
+  const next=()=>{if(my!==sid||i>=parts.length)return;const pt=parts[i++];if(!pt.t){setTimeout(next,pt.w||300);return}
+    let done=false;const fin=()=>{if(done)return;done=true;setTimeout(next,pt.w??160)};
+    try{const u=new SpeechSynthesisUtterance(pt.t);u.lang=L==="en"?"en-US":"id-ID";if(v)u.voice=v;u.rate=Math.min(1.6,(pt.r||1)*(L==="en"?.98:1));u.pitch=pt.p||1;u.volume=1;
+      u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,pt.t.length*95/(pt.r||1)+2500)}catch(e){fin()}};
+  next()}
+const langNow=en=>tts==="en"?"en":tts==="id"?"id":en?"en":"id";
+const fixId=t=>String(t).replace(/_{2,}/g," titik-titik ").replace(/…/g,"").replace(/\+/g," tambah ").replace(/×/g," kali ").replace(/−/g," kurang ").replace(/ : /g," dibagi ").replace(/²/g," kuadrat").replace(/%/g," persen").replace(/=/g," sama dengan berapa").replace(/₂/g,"2").replace(/°C/g," derajat Celsius").replace(/km\/detik/g,"kilometer per detik").replace(/"/g,"");
+const fixEn=t=>String(t).replace(/_{2,}/g," blank ").replace(/…/g,"").replace(/"/g,"");
+function speak(cur,enFlag,n,last){if(!cur)return;const L=langNow(enFlag??isEn(cur)),f=L==="en"?fixEn:fixId,o=cur.opts.map(f),parts=[];
+  if(n)parts.push(L==="en"?{t:pick(last?["Final question!","Last one, focus!"]:[`Question ${n}!`,`Here comes question ${n}!`,`Question number ${n}!`]),r:1.08,p:1.22,w:260}
+                          :{t:pick(last?["Soal terakhir! Fokus ya!","Ini dia, soal terakhir!"]:[`Soal nomor ${n}!`,`Pertanyaan ke-${n}!`,`Ini dia, soal ${n}!`]),r:1.08,p:1.22,w:260});
+  let q=f(cur.q).trim();const ask=!/[?.!]$/.test(q);
+  parts.push({t:q+(ask?(L==="en"?"?":"…"):""),r:.94,p:1.02,w:420});
+  parts.push({t:L==="en"?"Is it":"Pilihannya",r:1,p:1.08,w:160});
+  o.forEach((x,i)=>parts.push({t:(i===o.length-1?(L==="en"?"or, ":"atau, "):"")+x+(i===o.length-1?"?":","),r:.95,p:i===o.length-1?1.15:1.05,w:240}));
+  if(n)parts.push(L==="en"?{t:pick(["Who's the fastest?","Go go go!","Tap now!"]),r:1.12,p:1.28}:{t:pick(["Siapa paling cepat?","Ayo, jawab sekarang!","Cepat, siapa yang tahu?"]),r:1.12,p:1.28});
+  talk(parts,L)}
+function announce(kind,d={}){const L=tts==="en"?"en":"id",E=L==="en";let P=[];
+  if(kind==="win")P=[{t:E?pick(["Yes!","Brilliant!","Amazing!"]):pick(["Yeay!","Mantap!","Luar biasa!","Hebat!"]),r:1.12,p:1.35,w:120},{t:E?`${d.name} is the fastest! One point!`:pick([`${d.name} paling cepat! Satu poin!`,`${d.name} menyambar poinnya!`,`Poin untuk ${d.name}!`]),r:1.08,p:1.25}];
+  else if(kind==="none")P=[{t:E?"Oh no…":"Yaah…",r:.85,p:.8,w:250},{t:E?"Nobody got it right.":"tidak ada yang benar.",r:.9,p:.85,w:300},{t:E?"The answer is…":"Jawabannya adalah…",r:.92,p:.95,w:350},{t:(E?fixEn:fixId)(d.a)+"!",r:.95,p:1.12}];
+  else if(kind==="intro")P=[{t:`Level ${d.l}!`,r:1.05,p:1.3,w:200},{t:d.name+"!",r:1,p:1.2,w:280},{t:E?"Get ready!":"Bersiap!",r:1.1,p:1.3}];
+  else if(kind==="lvwin")P=[{t:E?"Congratulations!":"Selamat!",r:1.05,p:1.35,w:200},{t:E?`Island ${d.l} conquered!`:`Pulau ${d.l} berhasil ditaklukkan!`,r:1.02,p:1.2,w:300},...(d.w?[{t:E?`Level champion: ${d.w}!`:`Juara level ini… ${d.w}!`,r:1,p:1.25}]:[])];
+  else if(kind==="lvlose")P=[{t:E?"Oh, so close…":"Aduh, sayang sekali…",r:.88,p:.85,w:250},{t:E?"The mission failed. Let's try again!":"misi belum berhasil. Ayo coba lagi!",r:.98,p:1.05}];
+  else if(kind==="final")P=[{t:E?"Incredible!":"Luar biasa!",r:1.05,p:1.35,w:200},{t:E?"All islands conquered!":"Semua pulau sudah ditaklukkan!",r:1,p:1.2,w:400},{t:E?"And the grand champion is…":"Dan juara umumnya adalah…",r:.9,p:1.05,w:700},{t:(d.w||(E?"everyone":"kalian semua"))+"!",r:1,p:1.4}];
+  talk(P,L)}
+if(TTS_OK)try{allV();speechSynthesis.onvoiceschanged=()=>drawTts()}catch(e){}
 const TTS_OPT=[["auto","Otomatis"],["id","Bahasa Indonesia"],["en","Bahasa Inggris"],["off","Mati"]];
+function vSel(L,label){const vs=ranked(L),cur=bestVoice(L);if(!vs.length)return`<p class="muted" style="margin:6px 0;font-size:14px">Suara ${label} belum terpasang di perangkat ini.</p>`;
+  return`<label class="vsel">${label}<select data-l="${L}">${vs.map(v=>`<option value="${esc(v.name)}"${cur&&cur.name===v.name?" selected":""}>${vScore(v)>=9?"★ ":""}${esc(v.name.replace(/^Microsoft |^Google /,""))}</option>`).join("")}</select></label>`}
 function drawTts(){const box=$("ttsChips");if(!box)return;
   if(!TTS_OK){box.innerHTML="";$("ttsNote").textContent="Browser ini belum mendukung pembaca suara.";return}
   box.innerHTML=TTS_OPT.map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${tts===k}">${v}</button>`).join("");
-  const miss=[tts!=="en"&&tts!=="off"&&!voiceFor("id-ID")?"Indonesia":"",tts!=="id"&&tts!=="off"&&!voiceFor("en-US")?"Inggris":""].filter(Boolean);
-  $("ttsNote").textContent=(tts==="auto"?"Soal kalimat bahasa Inggris dibacakan dengan suara Inggris, soal lain dengan suara Indonesia. ":tts==="off"?"Soal tidak dibacakan. ":tts==="en"?"Semua soal dibacakan dengan suara bahasa Inggris. ":"Semua soal dibacakan dengan suara bahasa Indonesia. ")+(miss.length?`Suara ${miss.join(" & ")} belum terpasang di perangkat ini, jadi memakai suara bawaan.`:"")}
-document.addEventListener("click",e=>{const b=e.target.closest("#ttsChips .chip");if(!b)return;tts=b.dataset.t;ls.set("misiTTS",tts);drawTts();
-  if(tts!=="off")speak({cat:tts==="en"?"ing":"umum",q:tts==="en"?"Welcome to Patner Game":"Selamat datang di Patner Game",opts:tts==="en"?["ready","set","go"]:["siap","bersiap","mulai"]},tts==="en")});
+  $("ttsNote").innerHTML=tts==="off"?"Soal tidak dibacakan.":`<span class="vrow">${tts!=="en"?vSel("id","Suara Indonesia"):""}${tts!=="id"?vSel("en","Suara Inggris"):""}<button class="chip" id="ttsTest">▶ Tes suara</button></span><span style="display:block;margin-top:6px">★ = suara natural. Paling bagus: Microsoft Edge (suara Gadis/Ardi), Chrome (Google), atau iPhone dengan suara Damayanti versi “Ditingkatkan”.</span>`}
+document.addEventListener("click",e=>{const b=e.target.closest("#ttsChips .chip");if(b){tts=b.dataset.t;ls.set("misiTTS",tts);drawTts();if(tts!=="off")testVoice();return}
+  if(e.target.closest("#ttsTest"))testVoice()});
+document.addEventListener("change",e=>{const s=e.target.closest(".vsel select");if(!s)return;vPref[s.dataset.l]=s.value;ls.set("misiVoice",vPref);testVoice(s.dataset.l)});
+function testVoice(L){L=L||(tts==="en"?"en":"id");const E=L==="en";
+  talk([{t:E?"Welcome to Patner Game!":"Selamat datang di Patner Game!",r:1.05,p:1.25,w:250},{t:E?"Are you ready?":"Siapa yang paling cepat hari ini?",r:1.08,p:1.3}],L)}
 function syncSnd(){document.querySelectorAll(".sndBtn use").forEach(u=>u.setAttribute("href",sound?"#ic-snd":"#ic-mute"))}
 document.addEventListener("click",e=>{
   if(e.target.closest(".sndBtn")){sound=!sound;ls.set("misiSuara",sound);syncSnd();SFX.tap()}
@@ -532,20 +564,25 @@ const NET={ch:null,bc:null,sb:null,mode:"",
 const target=l=>Math.min(3+Math.floor((l-1)/3),5);
 const dur=l=>26-l;
 const tier=l=>l<=3?1:l<=5?(Math.random()<.6?2:1):l<=8?(Math.random()<.6?2:3):3;
-const used=new Set();
-function near(ans,k){const s=new Set();let g=0;while(s.size<3&&g++<300){const d=ans+rnd(-k,k);if(d!==ans&&d>=0)s.add(d)}let x=ans+1;while(s.size<3)if(x!==ans)s.add(x++);return[...s]}
+// riwayat soal permanen di perangkat host: soal yang sudah keluar tidak ditanyakan lagi
+const SEEN=new Set(ls.get("misiSeen",[]));
+const key=(cat,q)=>cat+"|"+q;
+function markSeen(cat,q){SEEN.add(key(cat,q));ls.set("misiSeen",[...SEEN])}
+const leftIn=cat=>cat==="mat"?Infinity:BANK[cat].filter(r=>!SEEN.has(key(cat,r[1]))).length;function near(ans,k){const s=new Set();let g=0;while(s.size<3&&g++<300){const d=ans+rnd(-k,k);if(d!==ans&&d>=0)s.add(d)}let x=ans+1;while(s.size<3)if(x!==ans)s.add(x++);return[...s]}
 function genMath(d){let q,a,k=5;
   if(d===1){const x=rnd(8,60),y=rnd(4,40);if(Math.random()<.5){q=`${x} + ${y} = …`;a=x+y}else{const b=Math.max(x,y),c=Math.min(x,y);q=`${b} − ${c} = …`;a=b-c}}
   else if(d===2){const t=rnd(0,2),x=rnd(3,12),y=rnd(3,12);if(t===0){q=`${x} × ${y} = …`;a=x*y;k=8}else if(t===1){q=`${x*y} : ${x} = …`;a=y;k=4}else{const z=rnd(2,9);q=`${z} + ${x} × ${y} = …`;a=z+x*y;k=10}}
   else{const t=rnd(0,2);if(t===0){const p=[10,20,25,50,75][rnd(0,4)],n=rnd(2,20)*20;q=`${p}% dari ${fmt(n)} = …`;a=p*n/100;k=Math.max(5,Math.round(a/4))}
     else if(t===1){const n=rnd(11,20);q=`${n}² = …`;a=n*n;k=25}else{const x=rnd(12,40),y=rnd(5,20),z=rnd(2,6),w=rnd(5,30);q=`(${x} + ${y}) × ${z} − ${w} = …`;a=(x+y)*z-w;k=12}}
   return{q,a:fmt(a),opts:shuf([a,...near(a,k)]).map(fmt)}}
-function pickQ(l,i){const cat=chosen[(i+l*2)%chosen.length],d=tier(l);
-  if(cat==="mat")return{cat,...genMath(d)};
-  let pool=BANK[cat].filter(r=>r[0]===d&&!used.has(r[1]));
-  if(!pool.length)pool=BANK[cat].filter(r=>!used.has(r[1]));
-  if(!pool.length){BANK[cat].forEach(r=>used.delete(r[1]));pool=BANK[cat]}
-  const r=pool[rnd(0,pool.length-1)];used.add(r[1]);return{cat,q:r[1],a:r[2],opts:shuf(r.slice(2))}}
+function pickQ(l,i){const d=tier(l),n=chosen.length;
+  for(let k=0;k<n;k++){const cat=chosen[(i+l*2+k)%n];
+    if(cat==="mat"){for(let t=0;t<80;t++){const m=genMath(t<40?d:rnd(1,3));if(!SEEN.has(key(cat,m.q))){markSeen(cat,m.q);return{cat,...m}}}continue}
+    let pool=BANK[cat].filter(r=>r[0]===d&&!SEEN.has(key(cat,r[1])));
+    if(!pool.length)pool=BANK[cat].filter(r=>!SEEN.has(key(cat,r[1])));
+    if(!pool.length)continue;
+    const r=pool[rnd(0,pool.length-1)];markSeen(cat,r[1]);return{cat,q:r[1],a:r[2],opts:shuf(r.slice(2))}}
+  return null}
 
 // ===== peta & kategori =====
 function drawMap(){const pts=LV.map((_,i)=>[60+i*98,150+Math.sin(i*1.1)*70]);
@@ -562,9 +599,12 @@ function drawMap(){const pts=LV.map((_,i)=>[60+i*98,150+Math.sin(i*1.1)*70]);
 function pickLv(g){if(g&&!g.classList.contains("lock")){selLv=+g.dataset.l;SFX.tap();drawMap()}}
 $("mapSvg").addEventListener("click",e=>pickLv(e.target.closest(".isl")));
 $("mapSvg").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pickLv(e.target.closest(".isl"))}});
-function drawChips(){$("chips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${chosen.includes(k)}">${v}</button>`).join("")}
+function drawChips(){$("chips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${chosen.includes(k)}">${v}</button>`).join("");
+  const fixed=chosen.filter(k=>k!=="mat"),left=fixed.reduce((t,k)=>t+leftIn(k),0),tot=fixed.reduce((t,k)=>t+BANK[k].length,0);
+  $("seenNote").innerHTML=`Soal yang sudah pernah keluar tidak akan ditanyakan lagi. Sisa soal baru: <b>${left}</b> dari ${tot}${chosen.includes("mat")?" + Matematika (selalu baru)":""}. ${SEEN.size?`<button class="chip" id="seenReset" style="min-height:36px;padding:4px 12px">Reset riwayat soal</button>`:""}`}
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;
   if(chosen.includes(k)){if(chosen.length>1)chosen=chosen.filter(x=>x!==k)}else chosen.push(k);ls.set("misiKat2",chosen);SFX.tap();drawChips()});
+document.addEventListener("click",e=>{if(!e.target.closest("#seenReset"))return;modal(`<h2>Reset riwayat soal?</h2><p>Semua soal bisa muncul lagi dari awal.</p><div class="row"><button class="btn" data-a="seenReset">Ya, reset</button><button class="btn alt" data-a="close">Batal</button></div>`)});
 $("bReset").onclick=()=>modal(`<h2>Ulang progres?</h2><p>Semua pulau terkunci lagi kecuali level 1.</p><div class="row"><button class="btn" data-a="doReset">Ya, ulang</button><button class="btn alt" data-a="close">Batal</button></div>`);
 
 // ===== status bersama =====
@@ -636,7 +676,7 @@ function startLevel(l){
   $("lvTitle").textContent=`Level ${l} · ${LV[l-1]}`;
   $("grid").classList.toggle("hide",ROLE==="local");$("duo").classList.toggle("hide",ROLE!=="local");
   show("play");hud();$("qTxt").textContent="";$("catTxt").textContent="";$("grid").innerHTML="";["o1","o2"].forEach(i=>$(i).innerHTML="");
-  bcast({t:"intro",l,name:LV[l-1],goal:target(l)});
+  bcast({t:"intro",l,name:LV[l-1],goal:target(l)});announce("intro",{l,name:LV[l-1]});
   const ov=$("intro");$("inLv").textContent="LEVEL "+l;$("inName").textContent=LV[l-1];$("inGoal").textContent=`${active().length} pemain · target tim ${target(l)} soal benar dari ${Q_PER} · ${HEARTS} nyawa`;ov.classList.add("on");
   let c=3;$("inNum").textContent="";setTimeout(function cd(){if(!G||G.phase!=="intro")return;if(c>0){$("inNum").textContent=c;$("inNum").classList.remove("pop");void $("inNum").offsetWidth;$("inNum").classList.add("pop");SFX.tick();c--;setTimeout(cd,800)}else{$("inNum").textContent="Mulai!";SFX.go();setTimeout(()=>{ov.classList.remove("on");nextQ()},600)}},900);
 }
@@ -651,12 +691,15 @@ function hud(){if(!G)return;
   $("c50").textContent=G.c50;$("cTime").textContent=G.cTime;$("h50").disabled=!G.c50||G.phase!=="ask";$("hTime").disabled=!G.cTime||G.phase!=="ask";
 }
 function nextQ(){
-  G.cur=pickQ(G.l,G.i);G.qid++;G.picks={};G.st={};G.phase="ask";G.t=G.tMax=dur(G.l);G.gone=[];G.t0=performance.now();
+  const nq=pickQ(G.l,G.i);if(!nq){outOfQ();return}
+  G.cur=nq;G.qid++;G.picks={};G.st={};G.phase="ask";G.t=G.tMax=dur(G.l);G.gone=[];G.t0=performance.now();
   $("catTxt").textContent=CATS[G.cur.cat];$("qTxt").textContent=G.cur.q;$("qcard").classList.remove("pop");void $("qcard").offsetWidth;$("qcard").classList.add("pop");
   if(ROLE==="local")[1,2].forEach(p=>$("o"+p).innerHTML=G.cur.opts.map((o,j)=>`<button class="ans o${j}" data-p="${p}" data-j="${j}">${shape(j)}<span>${esc(o)}</span><span class="k">${KEYS[p][j].toUpperCase()}</span></button>`).join(""));
   else $("grid").innerHTML=G.cur.opts.map((o,j)=>`<div class="ans o${j}">${shape(j)}<span>${esc(o)}</span></div>`).join("");
-  if(ROLE==="host")active().forEach(syncPlayer);hud();runTimer();setTimeout(()=>{if(G&&G.phase==="ask")speak(G.cur)},250);
+  if(ROLE==="host")active().forEach(syncPlayer);hud();runTimer();setTimeout(()=>{if(G&&G.phase==="ask")speak(G.cur,undefined,G.i+1,G.i===Q_PER-1)},250);
 }
+function outOfQ(){clearInterval(tick);G.phase="end";hush();bcast({t:"wait",txt:"Semua soal di kategori ini sudah pernah keluar. Menunggu host…"});
+  modal(`<h2>Soal habis</h2><p>Semua soal di kategori yang dipilih sudah pernah ditanyakan di perangkat ini, jadi tidak ada yang diulang. Pilih kategori lain (Matematika selalu membuat soal baru), atau reset riwayat soal di lobi.</p><div class="row"><button class="btn" data-a="lobby">Ke lobi</button></div>`)}
 function runTimer(){clearInterval(tick);let last=Math.ceil(G.t);
   tick=setInterval(()=>{if(!G||G.phase!=="ask"){clearInterval(tick);return}G.t-=.1;const p=Math.max(0,G.t/G.tMax);
     $("ringC").setAttribute("stroke-dashoffset",175.9*(1-p));$("ringC").setAttribute("stroke",G.t<5?"#e5484d":"#ffd23f");const s=Math.max(0,Math.ceil(G.t));$("ringT").textContent=s;
@@ -677,11 +720,11 @@ function reveal(w){
   const ok=G.cur.opts.indexOf(G.cur.a);
   const mark=box=>[...box.children].forEach((x,j)=>{x.disabled=true;x.classList.toggle("dim",j!==ok);x.classList.toggle("right",j===ok)});
   if(ROLE==="local")[1,2].forEach(p=>mark($("o"+p)));else mark($("grid"));
-  if(w){G.sc[w]=(G.sc[w]||0)+1;G.tot[w]=(G.tot[w]||0)+1;G.good++;G.st[w]="win";toast(`${nm(w)} tercepat! +1 poin`);SFX.good()}
-  else{G.hearts--;toast("Tidak ada yang benar · nyawa −1");SFX.bad()}
+  if(w){G.sc[w]=(G.sc[w]||0)+1;G.tot[w]=(G.tot[w]||0)+1;G.good++;G.st[w]="win";toast(`${nm(w)} tercepat! +1 poin`);SFX.good();setTimeout(()=>announce("win",{name:nm(w)}),350)}
+  else{G.hearts--;toast("Tidak ada yang benar · nyawa −1");SFX.bad();setTimeout(()=>announce("none",{a:G.cur.a}),400)}
   bcast({t:"rev",qid:G.qid,ok,w,wn:w?nm(w):"",sc:G.sc,tot:G.tot,a:G.cur.a});
   G.i++;hud();const dead=G.hearts<=0,done=G.i>=Q_PER;
-  const go=()=>{if(!G||G.phase!=="reveal")return;if($("modal").classList.contains("on"))return setTimeout(go,400);if(dead||done)endLevel();else nextQ()};setTimeout(go,2200)}
+  const go=()=>{if(!G||G.phase!=="reveal")return;if($("modal").classList.contains("on"))return setTimeout(go,400);if(dead||done)endLevel();else nextQ()};setTimeout(go,TTS_OK&&tts!=="off"?(w?3000:4200):2200)}
 function rankBy(o){return active().slice().sort((a,b)=>(o[b]||0)-(o[a]||0)||(G.tot[b]||0)-(G.tot[a]||0)||a-b)}
 function topOf(o){const r=rankBy(o);return r.length>1&&(o[r[0]]||0)===(o[r[1]]||0)?0:r[0]}
 function endLevel(){
@@ -692,7 +735,7 @@ function endLevel(){
   const who=lw?`<b>${esc(nm(lw))}</b> menang di level ini`:"Skor teratas level ini seri";
   let r=0,final=false;
   if(win){r=G.good>=Q_PER?3:G.good>=target(l)+1?2:1;save.best[l]=Math.max(save.best[l]||0,r);if(l<10)save.un=Math.max(save.un,l+1);ls.set("misiNusantara",save);final=l===10;SFX.win();confetti(final?260:140)}else SFX.lose();
-  const order=rankBy(G.sc),tord=rankBy(G.tot);
+  const order=rankBy(G.sc),tord=rankBy(G.tot);setTimeout(()=>announce(final?"final":win?"lvwin":"lvlose",{l,w:final?(cw?nm(cw):""):(lw?nm(lw):"")}),700);
   bcast({t:"lvl",l,win,final,sc:G.sc,tot:G.tot,lw,cw,lwn:lw?nm(lw):"",cwn:cw?nm(cw):"",rank:order,trank:tord,n:order.length});
   if(final)modal(`<h2>Misi tuntas!</h2><div class="stars">${"★".repeat(r)}</div>${pod}<p>${cw?`Juara umum: <b>${esc(nm(cw))}</b> dengan ${G.tot[cw]} poin.`:"Total poin teratas seri — sama-sama juara!"} Seluruh 10 pulau sudah ditaklukkan.</p><div class="row"><button class="btn" data-a="again">Main lagi dari level 1</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`);
   else if(win)modal(`<h2>Pulau ${l} ditaklukkan!</h2><div class="stars">${"★".repeat(r)}${"☆".repeat(3-r)}</div>${pod}<p>${who}. Tim menjawab benar ${G.good} dari ${Q_PER} soal. Pulau ${l+1} · ${LV[l]} kini terbuka.</p><div class="row"><button class="btn" data-a="next">Lanjut level ${l+1}</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`);
@@ -711,6 +754,7 @@ $("modal").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(
   if(a==="next")startLevel(G.l+1);else if(a==="retry")startLevel(G.l);else if(a==="again"){G={tot:{},sc:{}};startLevel(1)}
   else if(a==="lobby"){clearInterval(tick);G=null;bcast({t:"wait",txt:"Host kembali ke lobi. Menunggu permainan berikutnya…"});selLv=Math.min(save.un,10);show("lobby");drawSeats();drawMap()}
   else if(a==="resume"){if(G&&b.dataset.was==="ask"){if(ROLE==="host")active().forEach(syncPlayer);runTimer()}else if(G)bcast({t:"wait",txt:"Bersiap untuk soal berikutnya…"})}
+  else if(a==="seenReset"){SEEN.clear();ls.set("misiSeen",[]);drawChips()}
   else if(a==="doReset"){save={un:1,best:{}};ls.set("misiNusantara",save);selLv=1;drawMap()}});
 document.addEventListener("click",e=>{const b=e.target.closest(".pl .ans");if(b&&ROLE==="local")choose(+b.dataset.p,+b.dataset.j)});
 document.addEventListener("keydown",e=>{if(ROLE!=="local"||!G||G.phase!=="ask"||$("modal").classList.contains("on")||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();
@@ -762,7 +806,7 @@ function showQ(m){
    <div class="cgrid">${m.opts.map((o,j)=>`<button class="ans o${j}${(m.gone||[]).includes(j)?" gone":""}" data-j="${j}">${shape(j)}<span>${esc(o)}</span></button>`).join("")}</div>`);
   clearInterval(C.timer);C.timer=setInterval(()=>{const left=(C.deadline-performance.now())/1000,b=$("cBar");if(b)b.style.width=Math.max(0,left/C.dur*100)+"%";if(left<=0)clearInterval(C.timer)},100);
 }
-$("ctlBody").addEventListener("click",e=>{if(e.target.closest("#cRead")){const t=tts;if(tts==="off")tts="auto";speak({cat:"",q:C.q.q,opts:C.q.opts},tts==="en"?true:tts==="id"?false:C.q.en);tts=t;return}const b=e.target.closest(".ans");if(!b||C.sent||ROLE!=="player")return;C.sent=true;const j=+b.dataset.j;
+$("ctlBody").addEventListener("click",e=>{if(e.target.closest("#cRead")){const t=tts;if(tts==="off")tts="auto";speak({cat:"",q:C.q.q,opts:C.q.opts},C.q.en);tts=t;return}const b=e.target.closest(".ans");if(!b||C.sent||ROLE!=="player")return;C.sent=true;const j=+b.dataset.j;
   NET.send({t:"ans",room:ROOM,id:PID,qid:C.qid,j});if(navigator.vibrate)try{navigator.vibrate(30)}catch(err){}SFX.tap();
   document.querySelectorAll("#ctlBody .ans").forEach((x,i)=>{x.disabled=true;if(i!==j)x.classList.add("dim")});
   setTimeout(()=>{if(C.sent&&document.querySelector("#ctlBody .ans"))ctlMsg("Terkirim!","Menunggu hasil…",`<div class="ans o${j}" style="width:120px;margin:0 auto;justify-content:center">${shape(j)}</div>`)},250)});
@@ -779,6 +823,7 @@ $("bHow").onclick=()=>modal(`<h2>Cara bermain</h2><ol class="howto">
 <li>Jawaban salah membuatmu <b>terkunci</b> di soal itu — lawan masih bisa merebut poinnya.</li>
 <li>Tim harus mencapai <b>target soal benar</b> per level untuk membuka pulau berikutnya. Kalau tidak ada yang benar, nyawa tim berkurang.</li>
 <li>Setiap soal <b>dibacakan otomatis</b> — atur bahasanya (Indonesia/Inggris) di lobi, atau tekan 🔊 untuk mendengar ulang.</li>
+<li>Soal yang sudah pernah keluar <b>tidak akan ditanyakan lagi</b> di perangkat host. Riwayatnya bisa direset di lobi.</li>
 <li>Tanpa HP? Pilih <b>Main di satu perangkat</b> (khusus 2 pemain): Pemain 1 tombol A S D F, Pemain 2 tombol J K L ;.</li></ol>
 <div class="row"><button class="btn" data-a="close">Mengerti</button></div>`);
 const qs=new URLSearchParams(location.search).get("kode");
