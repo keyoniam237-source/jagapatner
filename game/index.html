@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3a53">
 <meta name="description" content="Patner Game — kuis rebutan dan ular tangga untuk 2 sampai 10 pemain. Buat room, bagikan kode join, dan adu cepat menjawab soal pengetahuan umum, alam, bangsa & negara, matematika, bahasa Inggris, dan teka-teki.">
-<title>Patner Game · Kuis, Ular Tangga, Ludo & Adu Dorong</title>
+<title>Patner Game · Kuis, Ular Tangga, Ludo, Adu Dorong & Misi Kacau</title>
 <link rel="icon" href="/jaga-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -165,10 +165,10 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 #intro p{font-size:20px;color:#d8e7ef}
 .howto{text-align:left}.howto li{margin:6px 0;color:var(--ink)}
 .vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.vsel{display:grid;gap:4px;font-weight:800;font-size:13px;color:var(--ink)}.vsel select{font:700 15px Nunito;min-height:44px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);max-width:240px}
-.gpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(720px,100%);margin:0 auto 16px}
+.gpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:min(880px,100%);margin:0 auto 16px}
 .gcard{display:grid;justify-items:center;gap:2px;padding:12px 10px;border-radius:18px;background:rgba(255,255,255,.1);border:3px solid transparent;color:#fff}
 .gcard svg{width:46px;height:46px}
-@media(max-width:560px){.gpick{grid-template-columns:repeat(2,minmax(0,1fr))}}.gcard b{font:800 19px "Baloo 2"}.gcard small{color:#cfe0ea;font-weight:700;font-size:13px}
+@media(max-width:760px){.gpick{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:460px){.gpick{grid-template-columns:repeat(2,minmax(0,1fr))}}.gcard b{font:800 19px "Baloo 2"}.gcard small{color:#cfe0ea;font-weight:700;font-size:13px}
 .gcard[aria-pressed=true]{border-color:var(--sun);background:rgba(255,210,63,.16)}
 .ulay{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
 @media(max-width:900px){.ulay{grid-template-columns:minmax(0,1fr)}}
@@ -255,6 +255,34 @@ body.fs #s-ludo .lfsturn{display:flex}body.fs{overflow:hidden}
 body.fs #s-ludo.on{display:grid;place-items:center;min-height:100vh;min-height:100dvh}
 @media(orientation:portrait){body.fs #s-ludo.on{padding-top:60px;align-content:center}body.fs #s-ludo .lfsturn{position:fixed;left:10px;top:10px}body.fs #s-ludo .ubwrap{width:calc(100vw - 16px)}}
 @media(prefers-reduced-motion:no-preference){.lwrap.quake{animation:quake .45s}@keyframes quake{10%,50%,90%{transform:translate(-6px,3px)}30%,70%{transform:translate(6px,-3px)}}}
+.mkinfo{display:grid;font-size:14px;color:#cfe0ea}.mkinfo b{color:#fff;font-size:16px}
+.mklay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;height:calc(100vh - 110px);height:calc(100dvh - 110px)}
+#mkCv{width:100%;height:100%;min-height:0;border-radius:18px;background:#0b0f1e;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.mkside{display:grid;grid-template-rows:auto 1fr;gap:12px;min-height:0}.mkteam li{grid-template-columns:auto minmax(0,1fr) 40px}.mkteam small{display:block;color:#a9c4d3;font-weight:800;font-size:12px}
+.mkstat{overflow:auto;text-align:left}.mkbig{font:800 24px "Baloo 2";color:var(--ink)}.mkstat p{color:var(--mut);margin:6px 0}
+.mkmeters{display:flex;gap:14px;align-items:end}.mkmeters small{display:block;font-weight:800;color:var(--mut);font-size:13px}.mkmeters b{font:800 40px "Baloo 2";color:var(--ink);line-height:1}
+.mknoise{display:block;height:16px;border-radius:9px;background:#e8dcc0;overflow:hidden;margin-top:6px}.mknoise i{display:block;height:100%;background:linear-gradient(90deg,#1fb86a,#e9a800,#e5484d);transition:width .3s}
+.mknoise.hot{animation:pl .5s infinite}
+.mkchaos{margin:10px 0;padding:8px 12px;border-radius:12px;background:#1d1a12;color:var(--sun);font-weight:900;animation:pop .3s}
+.mkfeed{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.mkfeed li{background:#fff;border-radius:12px;padding:6px 10px;font-weight:700;color:var(--ink);font-size:14px;box-shadow:0 2px 0 var(--line)}.mkfeed li:first-child{background:#fff3c4}
+.mkvote{margin-top:10px;font:800 20px "Baloo 2";color:var(--ink)}.mkreveal{margin:10px 0;padding:10px;border-radius:12px;background:#1d1a12;color:#fff;font-weight:800}
+.mkcrown{display:flex;gap:10px;justify-content:center;margin-top:8px}.mkcrown span{display:grid;justify-items:center;position:relative;color:var(--ink)}.mkcrown .av{width:60px;height:66px}.mkcrown small{font-weight:800;font-size:12px}
+.mkcrown i{position:absolute;top:-22px;font-size:30px;font-style:normal;animation:pop .5s}.mkcrown .crowned .av{transform:scale(1.15)}
+.muted2{color:#a9c4d3;font-weight:700}
+@media(max-width:900px){.mklay{grid-template-columns:minmax(0,1fr);height:auto}#mkCv{height:60vh}}
+.mkpl{flex:1;display:flex;flex-direction:column;gap:8px}.mkhead{text-align:center;font:800 18px "Baloo 2";color:var(--sun);margin:6px 0 0}
+#mkMap{width:100%;flex:1;min-height:260px;border-radius:14px;background:#0b0f1e}.mkline{text-align:center;font-weight:800;color:#cfe0ea;margin:0}
+.mkdoors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1}.mkdoor{border-radius:20px;background:var(--c);color:#fff;font-size:40px;display:grid;place-content:center;min-height:120px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.mkdoor b{font:800 22px "Baloo 2"}.mkdoor.on{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.mkdark{background:#05060c;border-radius:18px;padding:12px}.mksniff{background:var(--c);color:#fff;border-radius:14px;padding:10px 12px;font-weight:800}.mksniff.sm{text-align:center;margin:0}
+.mktraitor{background:#3a0d12;border:2px dashed #e5484d;color:#ffd0d4;border-radius:14px;padding:10px;font-weight:800}
+.mkwarn{text-align:center;color:#e5484d;font:800 18px "Baloo 2";min-height:26px;margin:0;opacity:0;transition:opacity .2s}.mkwarn.on{opacity:1}
+.dpad{display:grid;grid-template-areas:". u ." "l . r" ". d .";grid-template-columns:repeat(3,min(26vw,110px));grid-template-rows:repeat(3,min(26vw,110px));gap:8px;justify-content:center;margin:auto 0;touch-action:none;user-select:none;-webkit-user-select:none}
+.dpad button{border-radius:22px;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.25);color:#fff;font-size:38px}.dpad button.on{background:var(--sun);color:#1d1a12}
+.dpad [data-d=U]{grid-area:u}.dpad [data-d=L]{grid-area:l}.dpad [data-d=R]{grid-area:r}.dpad [data-d=D]{grid-area:d}
+.mksab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(229,72,77,.15);border:2px dashed rgba(229,72,77,.6);border-radius:14px;padding:6px}.mksab small{width:100%;text-align:center;color:#ffd0d4;font-weight:800}
+.mksab button{background:#e5484d;color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;min-height:44px}.mksab.used{opacity:.35;pointer-events:none}
+.mkvt.sel{outline:5px solid #fff;outline-offset:2px}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 .hide{display:none!important}
 </style>
@@ -297,6 +325,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
         <button class="gcard" data-g="ular"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="6" fill="#9fdcb4"/><path d="M14 38 34 10M20 40 40 12" stroke="#a8682c" stroke-width="3.5"/><path d="M12 14q10 4 6 12t10 12" stroke="#e8434f" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b>Ular Tangga</b><small>Lempar dadu, awas ular!</small></button>
         <button class="gcard" data-g="ludo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="18" height="18" rx="3" fill="#e8434f"/><rect x="26" y="4" width="18" height="18" rx="3" fill="#1fb86a"/><rect x="26" y="26" width="18" height="18" rx="3" fill="#e9a800"/><rect x="4" y="26" width="18" height="18" rx="3" fill="#2f7fe0"/><circle cx="24" cy="24" r="7" fill="#fff"/></svg><b>Ludo</b><small>Bawa 4 bidak pulang</small></button>
         <button class="gcard" data-g="adu"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="34" width="40" height="8" rx="2" fill="#6d7a88"/><circle cx="16" cy="16" r="7" fill="#9aa3ad"/><path d="M16 23v8M16 31l-5 3M16 31l5 3M16 25l10-4" stroke="#9aa3ad" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="20" r="7" fill="#ff7a2f"/><path d="M34 27l4 6M34 27l-6 4" stroke="#ff7a2f" stroke-width="4" stroke-linecap="round"/><path d="M26 16l4-3M27 21l5-1" stroke="#ffd23f" stroke-width="2.5" stroke-linecap="round"/></svg><b>Adu Dorong</b><small>Dorong lawan jatuh!</small></button>
+        <button class="gcard" data-g="kacau"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="6" width="40" height="36" rx="6" fill="#e8d6b0"/><rect x="8" y="10" width="10" height="12" rx="2" fill="#2f7fe0"/><rect x="30" y="10" width="10" height="12" rx="2" fill="#e8434f"/><circle cx="16" cy="33" r="5" fill="#9aa3ad"/><circle cx="24" cy="33" r="5" fill="#9aa3ad"/><circle cx="32" cy="33" r="5" fill="#9aa3ad"/><text x="38" y="30" font-size="12">😼</text></svg><b>Misi Kacau</b><small>3 tikus, 1 pengkhianat</small></button>
       </div>
       <div class="menu" style="margin:0 auto">
         <button class="btn" id="bHost">Buat room &amp; kode join</button>
@@ -337,6 +366,11 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
       <div id="aduOpts" class="hide">
         <div class="h3">Adu Dorong</div>
         <p class="muted" style="margin:0 0 10px">Tarung fisika: tikus-tikus lentur saling <b>dorong</b>, <b>pegang</b>, dan <b>lempar</b> sampai lawan jatuh dari arena. Yang terakhir bertahan menang ronde; pertama menang <b>3 ronde</b> jadi juara. Arena berganti tiap ronde: Atap Gedung, Jembatan Gantung, Lift Pabrik.</p>
+      </div>
+      <div id="kacauOpts" class="hide">
+        <div class="h3">Misi Kacau</div>
+        <p class="muted" style="margin:0 0 8px">Game tim <b>tepat 3 pemain</b> lewat HP. Tiap misi peran diacak: <b>👀 Pengintai</b> (satu-satunya yang melihat kucing), <b>🔑 Pembuka</b> (pegang tombol lemari tapi tidak tahu isinya), <b>🏃 Pembawa</b> (layar gelap, cuma tahu bau barangnya). Kalian harus saling teriak aba-aba!</p>
+        <p class="muted" style="margin:0">🤫 Satu dari kalian diam-diam <b>pengkhianat</b>. Ada kejadian kacau tiba-tiba, kucing yang makin dekat, tayangan ulang lambat, lalu voting <b>“Siapa Biang Kerok?”</b> 👑. 3 misi: Dapur Keju, Kabur dari Got, Selamatkan Bayi Tikus.</p>
       </div>
       <div id="ulCount" class="row" style="margin-top:14px"></div>
       <div id="kuisOpts">
@@ -406,6 +440,12 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
   <p id="aduRot">↻ Putar perangkat mendatar supaya arena lebih besar</p>
   <canvas id="aduCv" aria-label="Arena Adu Dorong"></canvas>
   <p class="muted" id="aduKeys" style="color:#cfe0ea;font-size:14px;font-weight:700;margin:10px 2px 0"></p>
+</section>
+
+<!-- MISI KACAU -->
+<section class="scr" id="s-kacau" style="max-width:1500px">
+  <div class="hud"><h2>Misi Kacau</h2><div class="mkinfo" id="mkInfo"></div><span class="sp" style="margin-left:auto"></span><button class="icon sndBtn" aria-label="Suara"><svg><use href="#ic-snd"/></svg></button><button class="icon fullBtn" aria-label="Layar penuh"><svg><use href="#ic-full"/></svg></button><button class="ghost" id="mkExit">Ke lobi</button></div>
+  <div class="mklay"><canvas id="mkCv" aria-label="Peta misi"></canvas><div class="mkside"><ul class="ulist mkteam" id="mkTeam"></ul><div class="card mkstat" id="mkStat"></div></div></div>
 </section>
 
 <!-- GABUNG -->
@@ -793,10 +833,10 @@ const avIcon=p=>`<svg class="av" viewBox="0 0 40 40" aria-hidden="true"><circle 
 const P={};for(let i=1;i<=MAXP;i++)P[i]={id:null,name:"",on:false,last:0};
 const DEFN=new Set(["Biru","Oranye","Hijau","Merah","Ungu","Kuning"]);
 const nm=p=>{if(ROLE==="local"&&GAME!=="kuis"){const n=ulNames[p-1]||"Pemain "+p;return GAME==="ludo"&&typeof L!=="undefined"&&L&&L.ci&&p in L.ci&&DEFN.has(n)?LDN[L.ci[p]]:n}return P[p].name||"Pemain "+p};
-let GAME=["kuis","ular","ludo","adu"].includes(ls.get("misiGame","kuis"))?ls.get("misiGame","kuis"):"kuis";
+let GAME=["kuis","ular","ludo","adu","kacau"].includes(ls.get("misiGame","kuis"))?ls.get("misiGame","kuis"):"kuis";
 const active=()=>ROLE==="local"?(GAME!=="kuis"?Array.from({length:GAME==="ludo"||GAME==="adu"?Math.min(4,ulN):ulN},(_,i)=>i+1):[1,2]):Object.keys(P).map(Number).filter(p=>P[p].id);
 function resetPlayers(){for(const p in P)Object.assign(P[p],{id:null,name:"",photo:"",on:false,last:0,lc:null})}
-function leaveAll(){clearInterval(tick);hush();clearInterval(hb);if(ROLE==="host")NET.send({t:"bye",room:ROOM});if(ROLE==="player")NET.send({t:"leave",room:ROOM,id:PID});NET.close();ROLE=null;G=null;U=null;L=null;stopAdu();padStop();closeModal();$("intro").classList.remove("on");show("title")}
+function leaveAll(){clearInterval(tick);hush();clearInterval(hb);if(ROLE==="host")NET.send({t:"bye",room:ROOM});if(ROLE==="player")NET.send({t:"leave",room:ROOM,id:PID});NET.close();ROLE=null;G=null;U=null;L=null;stopAdu();stopKacau();padStop();closeModal();$("intro").classList.remove("on");show("title")}
 
 // ===== HOST: buat room =====
 const ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -810,8 +850,8 @@ async function startHost(){
   catch(e){setNet("Tidak bisa terhubung",true)}
   clearInterval(hb);hb=setInterval(()=>{const now=Date.now();let ch=false;active().forEach(p=>{const on=now-P[p].last<13000;if(on!==P[p].on){P[p].on=on;ch=true}});if(ch){drawSeats();if(G)hud();if(U)ulPanel();if(L)ldPanel();if(AD)aduHud()}},2000);
 }
-function lobbyFor(){$("bReset").classList.toggle("hide",GAME!=="kuis");$("kuisOpts").classList.toggle("hide",GAME!=="kuis");$("ularOpts").classList.toggle("hide",GAME!=="ular");$("ludoOpts").classList.toggle("hide",GAME!=="ludo");$("aduOpts").classList.toggle("hide",GAME!=="adu");$("ulCount").classList.toggle("hide",ROLE!=="local"||GAME==="kuis");
-  $("lobbyTitle").textContent=({kuis:"Kuis Rebutan",ular:"Ular Tangga",ludo:"Ludo",adu:"Adu Dorong"})[GAME]+(ROLE==="local"?" · satu perangkat":" · lobi room");if(GAME==="ular")drawUlOpts();$("bStart").textContent=({kuis:"Mulai kuis",ular:"Mulai ular tangga",ludo:"Mulai ludo",adu:"Mulai adu dorong"})[GAME]}
+function lobbyFor(){$("bReset").classList.toggle("hide",GAME!=="kuis");$("kuisOpts").classList.toggle("hide",GAME!=="kuis");$("ularOpts").classList.toggle("hide",GAME!=="ular");$("ludoOpts").classList.toggle("hide",GAME!=="ludo");$("aduOpts").classList.toggle("hide",GAME!=="adu");$("kacauOpts").classList.toggle("hide",GAME!=="kacau");$("ulCount").classList.toggle("hide",ROLE!=="local"||GAME==="kuis");
+  $("lobbyTitle").textContent=({kuis:"Kuis Rebutan",ular:"Ular Tangga",ludo:"Ludo",adu:"Adu Dorong",kacau:"Misi Kacau"})[GAME]+(ROLE==="local"?" · satu perangkat":" · lobi room");if(GAME==="ular")drawUlOpts();$("bStart").textContent=({kuis:"Mulai kuis",ular:"Mulai ular tangga",ludo:"Mulai ludo",adu:"Mulai adu dorong",kacau:"Mulai misi"})[GAME]}
 function setNet(t,warn){$("netBadge").classList.toggle("test",!!warn);$("netBadge").lastElementChild.textContent=t}
 $("bCopy").onclick=()=>{const l=location.origin+location.pathname+"?kode="+ROOM;try{navigator.clipboard.writeText(l).then(()=>toastLobby("Link disalin"),()=>toastLobby("Salin manual: "+l))}catch(e){}};
 function toastLobby(t){$("startHint").textContent=t;setTimeout(drawSeats,1800)}
@@ -831,13 +871,13 @@ function drawSeats(){
   if(ROLE==="local"){$("seatTitle").textContent="Nama pemain & tombol";$("seats").innerHTML=[1,2].map(p=>`<div class="seat in${fotoOf(p)?"":" need"}" style="--c:${col(p)}"><label class="seatfoto" title="Ambil foto wajah">${av(p)}<em>📷</em><input type="file" accept="image/*" capture="user" hidden data-fp="${p}"></label><input id="ln${p}" maxlength="14" value="${esc(P[p].name||(p===1?"Biru":"Oranye"))}" aria-label="Nama pemain ${p}"><small>${KEYS[p].map(k=>k.toUpperCase()).join(" ")}</small></div>`).join("");
     fotoGate();return}
   const a=active();$("seatTitle").textContent=`Pemain bergabung · ${a.length}/${MAXP}`;
-  $("seats").innerHTML=a.map(p=>`<div class="seat in pop" style="--c:${col(p)}">${av(p)}<div style="flex:1"><b>${esc(P[p].name)}</b><small>${P[p].on?"Siap":"Terputus — menunggu kembali"}${GAME==="ludo"&&!L?(P[p].lc!=null?` · <span style="color:${LDC[P[p].lc]};font-weight:900">● ${LDN[P[p].lc]}</span>`:" · belum pilih warna"):""}</small></div>${G||U||L||AD?"":`<button class="ghost kick" data-k="${p}" aria-label="Keluarkan ${esc(P[p].name)}" style="color:var(--mut);border-color:var(--line);min-height:36px;padding:4px 10px">✕</button>`}</div>`).join("")+
+  $("seats").innerHTML=a.map(p=>`<div class="seat in pop" style="--c:${col(p)}">${av(p)}<div style="flex:1"><b>${esc(P[p].name)}</b><small>${P[p].on?"Siap":"Terputus — menunggu kembali"}${GAME==="ludo"&&!L?(P[p].lc!=null?` · <span style="color:${LDC[P[p].lc]};font-weight:900">● ${LDN[P[p].lc]}</span>`:" · belum pilih warna"):""}</small></div>${G||U||L||AD||MK?"":`<button class="ghost kick" data-k="${p}" aria-label="Keluarkan ${esc(P[p].name)}" style="color:var(--mut);border-color:var(--line);min-height:36px;padding:4px 10px">✕</button>`}</div>`).join("")+
     (a.length<MAXP?`<div class="seat"><span style="opacity:.3">${av(a.length+1>MAXP?1:freeSeat()||1)}</span><div><b class="pulse" style="color:var(--mut)">Menunggu pemain…</b><small>Masukkan kode ${ROOM} · maks. ${MAXP} pemain</small></div></div>`:"");
-  const ready=a.length>=2&&(GAME!=="ludo"||a.length<=4);$("bStart").disabled=!ready;$("startHint").textContent=GAME==="ludo"&&a.length>4?"Ludo maksimal 4 pemain — keluarkan sebagian lewat ✕":ready?`${a.length} pemain siap`:"Butuh minimal 2 pemain untuk mulai";
+  const ready=GAME==="kacau"?a.length===3:a.length>=2&&(GAME!=="ludo"||a.length<=4);$("bStart").disabled=!ready;$("startHint").textContent=GAME==="kacau"&&a.length!==3?(a.length>3?"Misi Kacau tepat 3 pemain — keluarkan sisanya lewat ✕":"Misi Kacau butuh tepat 3 pemain"):GAME==="ludo"&&a.length>4?"Ludo maksimal 4 pemain — keluarkan sebagian lewat ✕":ready?`${a.length} pemain siap`:"Butuh minimal 2 pemain untuk mulai";
 }
 $("ulCount").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;saveUlNames();ulN=Math.min(GAME==="ludo"||GAME==="adu"?4:6,Math.max(2,active().length+ +b.dataset.c));ls.set("ulN",ulN);SFX.tap();drawSeats()});
 function saveUlNames(){active().forEach(p=>{const i=$("ln"+p);if(i)ulNames[p-1]=(i.value.trim()||"Pemain "+p).slice(0,14)});ls.set("ulNames",ulNames)}
-$("seats").addEventListener("click",e=>{const b=e.target.closest(".kick");if(!b||G||U||L||AD)return;const p=+b.dataset.k;NET.send({t:"bye",room:ROOM,to:P[p].id});P[p].id=null;P[p].on=false;P[p].lc=null;drawSeats();sendLcols()});
+$("seats").addEventListener("click",e=>{const b=e.target.closest(".kick");if(!b||G||U||L||AD||MK)return;const p=+b.dataset.k;NET.send({t:"bye",room:ROOM,to:P[p].id});P[p].id=null;P[p].on=false;P[p].lc=null;drawSeats();sendLcols()});
 function freeSeat(){for(let i=1;i<=MAXP;i++)if(!P[i].id)return i;return 0}
 function seatOf(id){for(const p in P)if(P[p].id===id)return +p;return 0}
 function hostMsg(m){if(ROLE!=="host"||!m||m.room!==ROOM)return;
@@ -856,11 +896,13 @@ function hostMsg(m){if(ROLE!=="host"||!m||m.room!==ROOM)return;
   else if(m.t==="roll"&&L)ldRoll(s);
   else if(m.t==="lmove"&&L)ldMove(s,+m.k);
   else if(m.t==="in"&&AD)AD.input[s]=(+m.b||0)&31;
+  else if(/^mk(mv|op|sab|vt)$/.test(m.t)&&MK)mkInput(s,m);
   else if(m.t==="lcol"&&GAME==="ludo"&&!L){const c=m.c===null?null:+m.c;if(c===null||(c>=0&&c<4&&!active().some(q=>q!==s&&P[q].lc===c))){P[s].lc=c;SFX.tap();drawSeats()}sendLcols()}
   else if(m.t==="leave"){if(G){P[s].on=false;P[s].last=0;hud()}else{P[s].id=null;P[s].on=false}drawSeats()}
 }
 function qMsg(s){return{t:"q",room:ROOM,qid:G.qid,l:G.l,n:G.i+1,cat:CATS[G.cur.cat],q:G.cur.q,opts:G.cur.opts,en:isEn(G.cur),left:Math.max(0,G.t),gone:G.gone,locked:s in G.picks}}
-function syncPlayer(s){if(GAME==="adu"&&AD){NET.send({t:"ad",room:ROOM,to:P[s].id,phase:AD.phase,msg:AD.msg,score:AD.score,alive:AD.ch?Object.fromEntries(Object.values(AD.ch).map(c=>[c.p,c.alive])):{},map:AD.map?AD.map.name:""});return}
+function syncPlayer(s){if(GAME==="kacau"&&MK&&MK.players.includes(s)){const M=MK;NET.send({t:"mkr",room:ROOM,to:P[s].id,lv:M.mission,role:M.roles[s],traitor:s===M.traitor,sniff:M.roles[s]==="bawa"?M.target:null,team:M.players.map(q=>({s:q,n:nm(q),r:M.roles[q]}))});setTimeout(()=>mkSync(),300);return}
+  if(GAME==="adu"&&AD){NET.send({t:"ad",room:ROOM,to:P[s].id,phase:AD.phase,msg:AD.msg,score:AD.score,alive:AD.ch?Object.fromEntries(Object.values(AD.ch).map(c=>[c.p,c.alive])):{},map:AD.map?AD.map.name:""});return}
   if(GAME==="ludo"&&L){NET.send({t:"lt",room:ROOM,to:P[s].id,...ldState()});return}
   if(GAME==="ludo"&&!L){sendLcols();return}
   if(GAME==="ular"&&U){NET.send({t:"ut",room:ROOM,to:P[s].id,...ulState()});return}
@@ -875,7 +917,7 @@ function startLocal(){ROLE="local";resetPlayers();$("lobbyTitle").textContent="M
 $("bStart").onclick=()=>{if(ROLE==="local"){[1,2].forEach(p=>{P[p].name=($("ln"+p).value.trim()||(p===1?"Biru":"Oranye")).slice(0,14)});ls.set("misiN1",P[1].name);ls.set("misiN2",P[2].name)}
   if(ROLE==="local"&&GAME!=="kuis"){saveUlNames();if(SHK.need&&!SHK.ok)shakeAsk()}
   if(active().some(p=>!fotoOf(p))){fotoGate();return}
-  if(active().length<2)return;if(GAME==="ular"){startUlar();return}if(GAME==="ludo"){if(active().length>4)return;startLudo();return}if(GAME==="adu"){if(ROLE==="local"&&active().length>4)return;startAdu();return}SFX.go();G={tot:{},sc:{}};startLevel(selLv)};
+  if(active().length<2)return;if(GAME==="ular"){startUlar();return}if(GAME==="ludo"){if(active().length>4)return;startLudo();return}if(GAME==="adu"){if(ROLE==="local"&&active().length>4)return;startAdu();return}if(GAME==="kacau"){if(ROLE!=="host"||active().length!==3)return;startKacau();return}SFX.go();G={tot:{},sc:{}};startLevel(selLv)};
 
 // ===== PERMAINAN (host & lokal) =====
 function startLevel(l){
@@ -963,7 +1005,8 @@ $("modal").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(
   else if(a==="ulAgain"){startUlar()}
   else if(a==="ldAgain"){startLudo()}
   else if(a==="adAgain"){startAdu()}
-  else if(a==="lobby"){clearInterval(tick);G=null;U=null;L=null;stopAdu();hush();lobbyFor();bcast({t:"wait",txt:"Host kembali ke lobi. Menunggu permainan berikutnya…"});sendLcols();selLv=Math.min(save.un,10);show("lobby");drawSeats();drawMap()}
+  else if(a==="mkAgain"){startKacau()}
+  else if(a==="lobby"){clearInterval(tick);G=null;U=null;L=null;stopAdu();stopKacau();hush();lobbyFor();bcast({t:"wait",txt:"Host kembali ke lobi. Menunggu permainan berikutnya…"});sendLcols();selLv=Math.min(save.un,10);show("lobby");drawSeats();drawMap()}
   else if(a==="resume"){if(G&&b.dataset.was==="ask"){if(ROLE==="host")active().forEach(syncPlayer);runTimer()}else if(G)bcast({t:"wait",txt:"Bersiap untuk soal berikutnya…"})}
   else if(a==="seenReset"){SEEN.clear();ls.set("misiSeen",[]);drawChips()}
   else if(a==="doReset"){save={un:1,best:{}};ls.set("misiNusantara",save);selLv=1;drawMap()}});
@@ -1008,13 +1051,14 @@ function playerMsg(m){if(ROLE!=="player"||!m||m.room!==ROOM)return;if(m.to&&m.to
   if(m.t==="seat"){if(m.id!==PID)return;$("bDoJoin").disabled=false;
     if(!m.seat){$("jErr").textContent=m.why||"Tidak bisa bergabung.";NET.close();ROLE=null;return}
     if(!C.seat){C.seat=m.seat;C.pts=m.pts||0;$("me").style.setProperty("--c",m.col||"#2f8fff");$("meAv").innerHTML=mouseSVG(m.col||col(m.seat),okFoto(C.photo)?C.photo:"");$("meName").textContent=m.name;$("mePts").textContent=C.pts;
-      C.game=m.game||"kuis";show("ctl");SFX.join();ctlMsg("Kamu masuk!"+({ular:" · Ular Tangga",ludo:" · Ludo",adu:" · Adu Dorong"}[C.game]||" · Kuis Rebutan"),"Menunggu host memulai permainan…",`<div class="badge">Pemain nomor ${C.seat}</div>`);
+      C.game=m.game||"kuis";show("ctl");SFX.join();ctlMsg("Kamu masuk!"+({ular:" · Ular Tangga",ludo:" · Ludo",adu:" · Adu Dorong",kacau:" · Misi Kacau"}[C.game]||" · Kuis Rebutan"),"Menunggu host memulai permainan…",`<div class="badge">Pemain nomor ${C.seat}</div>`);
       clearInterval(hb);hb=setInterval(()=>NET.send({t:"hb",room:ROOM,id:PID}),4000)}
     return}
   if(!C.seat)return;
   if(m.t==="ut"||m.t==="utwin"){ctlUlar(m);return}
   if(m.t==="lt"||m.t==="ltwin"){ctlLudo(m);return}
   if(m.t==="ad"||m.t==="adwin"||m.t==="adout"||m.t==="adhit"){ctlAdu(m);return}
+  if(/^mk(r|s|buzz|end|vote|res|over)$/.test(m.t)){ctlKacau(m);return}
   if(m.t==="lcols"){ctlLcol(m);return}
   if(m.t==="wait")ctlMsg("Siap-siap",esc(m.txt||"Menunggu host…"));
   else if(m.t==="intro")ctlMsg(esc(m.name),`Level ${m.l} · target tim ${m.goal} soal benar. Bersiap!`,`<div class="badge pulse">LEVEL ${m.l}</div>`);
@@ -1471,11 +1515,184 @@ function padBind(){const pad=$("pad");const set=(b,on)=>{const bit=BIT[b];const 
   clearInterval(padTimer);padTimer=setInterval(()=>{if(ROLE==="player"&&$("pad"))NET.send({t:"in",room:ROOM,id:PID,b:padMask})},500)}
 function padStop(){clearInterval(padTimer);padMask=0}
 
+// ===== MISI KACAU: 3 tikus, 1 misi, 1 pengkhianat rahasia =====
+const MKL=[
+ {name:"Dapur Keju",item:"keju",icon:"🧀",goalTxt:"Ambil keju dari lemari, bawa pulang ke lubang tikus",exit:"H",cat:"Kucing Oyen",catEvery:640,time:100,patrol:[[3,3],[7,3],[7,6],[3,6]],
+  grid:["###########","#A...#...B#","#....#....#","#.........#","#..##...#.#","#C......#D#","#H........#","###########"]},
+ {name:"Kabur dari Got",item:"kunci",icon:"🗝️",goalTxt:"Cari kunci di salah satu kotak, lalu kabur lewat pintu got",exit:"E",cat:"Kucing Got",catEvery:560,time:110,patrol:[[3,3],[5,5],[7,7],[1,7],[1,3]],
+  grid:["###########","#H..#....A#","#.#.#.##..#","#.#...#...#","#.###.#.#B#","#C....#.#.#","#..##...#E#","#D........#","###########"]},
+ {name:"Selamatkan Bayi Tikus",item:"bayi tikus",icon:"🐭",goalTxt:"Temukan bayi tikus yang terkunci, bawa pulang ke lubang",exit:"H",cat:"Kucing Hitam",catEvery:500,time:110,patrol:[[1,3],[9,3],[9,1],[1,1]],
+  grid:["###########","#B.......C#","#.##.#.##.#","#....#....#","#.#.....#.#","#A#.###.#D#","#....H....#","###########"]}];
+
+const MKC={A:["Merah","#e8434f"],B:["Biru","#2f7fe0"],C:["Hijau","#1fb86a"],D:["Kuning","#e9a800"]};
+const MKR={intai:{n:"Pengintai",ic:"👀",d:"Cuma kamu yang bisa melihat kucing dan seluruh dapur. Arahkan Pembawa lewat suara!"},
+  buka:{n:"Pembuka",ic:"🔑",d:"Kamu pegang tombol lemari, tapi tidak tahu isinya. Buka lemari saat Pembawa sudah berdiri di depannya!"},
+  bawa:{n:"Pembawa",ic:"🏃",d:"Layarmu gelap. Kamu yang berjalan dan membawa barang. Dengarkan aba-aba teman!"}};
+const MKCH={gelap:"💡 Lampu mati! Peta Pengintai gelap",balik:"🙃 Peta Pengintai terbalik!",tukar:"🔀 Tombol lemari ketuker!",licin:"🧈 Lantai licin! Pembawa melangkah 2 kotak",mundur:"🌀 Arah Pembawa jadi kebalik!",berisik:"📢 Ada yang bikin berisik!"};
+let MK=null,mkRaf=0,mkTick=0;
+const mkGrid=lv=>MKL[lv].grid;
+function mkFind(lv,c){const g=mkGrid(lv);for(let y=0;y<g.length;y++){const x=g[y].indexOf(c);if(x>=0)return[x,y]}return null}
+const mkWall=(lv,x,y)=>{const g=mkGrid(lv);return!g[y]||!g[y][x]||g[y][x]==="#"};
+function mkPath(lv,a,b){const k=p=>p[0]+","+p[1],prev={},q=[a];prev[k(a)]=null;while(q.length){const c=q.shift();if(c[0]===b[0]&&c[1]===b[1])break;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=[c[0]+dx,c[1]+dy];if(!mkWall(lv,...n)&&!(k(n)in prev)){prev[k(n)]=c;q.push(n)}}}
+  const out=[];let c=b;while(c&&k(c)!==k(a)){out.unshift(c);c=prev[k(c)]}return out}
+function startKacau(){const ps=active().slice(0,3);MK={players:ps,mission:0,pts:Object.fromEntries(ps.map(p=>[p,0])),stars:0,crowns:Object.fromEntries(ps.map(p=>[p,0]))};show("kacau");mkMission()}
+function mkMission(){const M=MK,lv=M.mission,ps=M.players,rot=M.mission%3,order=["intai","buka","bawa"];M.roles={};ps.forEach((p,i)=>M.roles[p]=order[(i+rot)%3]);
+  M.traitor=ps[rnd(0,2)];M.target="ABCD"[rnd(0,3)];M.pos=mkFind(lv,"H");M.cat={x:MKL[lv].patrol[0][0],y:MKL[lv].patrol[0][1],wp:1,path:[],alert:0,next:0};
+  M.car=false;M.noise=0;M.tl=MKL[lv].time;M.chaos=null;M.chaosAt=[rnd(18,30),rnd(50,65)];M.sab=false;M.hist=[];M.feed=[];M.phase="brief";M.t0=performance.now();M.lastMove=0;M.votes={};M.open=null;M.end=null;M.rev=0;M.slip=0;
+  M.vis={x:M.pos[0],y:M.pos[1],cx:M.cat.x,cy:M.cat.y};mkFeedPush("📋",`Misi ${lv+1}: ${MKL[lv].name}`);
+  ps.forEach(p=>NET.send({t:"mkr",room:ROOM,to:P[p].id,lv,role:M.roles[p],traitor:p===M.traitor,sniff:M.roles[p]==="bawa"?M.target:null,team:ps.map(q=>({s:q,n:nm(q),r:M.roles[q]}))}));
+  mkHud();cancelAnimationFrame(mkRaf);clearInterval(mkTick);
+  let n=8;M.brief=n;const bt=setInterval(()=>{if(!MK||MK.phase!=="brief"){clearInterval(bt);return}MK.brief=--n;if(n<=3&&n>0)SFX.tick();if(n<=0){clearInterval(bt);MK.phase="play";MK.t0=performance.now();SFX.go();mkFeedPush("🚨","Misi dimulai!");mkSync(true)}},1000);
+  mkTick=setInterval(mkStep,100);const loop=()=>{if(!MK)return;mkDraw();mkRaf=requestAnimationFrame(loop)};mkRaf=requestAnimationFrame(loop);SFX.go()}
+function mkFeedPush(ic,t){MK.feed.unshift({ic,t,at:performance.now()});MK.feed=MK.feed.slice(0,6);MK.hist.length&&(MK.hist[MK.hist.length-1].ev=(MK.hist[MK.hist.length-1].ev||[]).concat(ic+" "+t))}
+function mkNoise(v,why){if(!MK||MK.phase!=="play")return;MK.noise=Math.min(130,MK.noise+v);if(why)mkFeedPush("💥",why);tone(160+rnd(0,60),.12,"square",.1);
+  if(MK.noise>=100&&!MK.cat.alert){MK.cat.alert=90;mkFeedPush("😾",`${MKL[MK.mission].cat} terbangun dan mengejar!`);[880,660,880,660].forEach((f,i)=>tone(f,.15,"sawtooth",.08,i*.16))}}
+function mkStep(){const M=MK;if(!M||M.phase!=="play")return;const lv=M.mission,now=performance.now(),L1=MKL[lv];
+  M.tl=Math.max(0,L1.time-(now-M.t0)/1000);M.noise=Math.max(0,M.noise-.25);
+  const el=L1.time-M.tl;if(M.chaosAt.length&&el>=M.chaosAt[0]){M.chaosAt.shift();mkChaos(["gelap","balik","tukar","licin"][rnd(0,3)])}
+  if(M.chaos&&now>M.chaos.until){M.chaos=null;mkSync(true)}
+  // kucing
+  const c=M.cat,spd=c.alert?L1.catEvery*.62:L1.catEvery;
+  if(now>=c.next){c.next=now+spd;
+    if(c.alert){c.alert--;const p=mkPath(lv,[c.x,c.y],M.pos);if(p[0]&&!(M.pos[0]===mkFind(lv,"H")[0]&&M.pos[1]===mkFind(lv,"H")[1]&&p.length===1)){c.x=p[0][0];c.y=p[0][1]}if(!c.alert){M.noise=55;mkFeedPush("😼","Kucing kembali berpatroli…")}}
+    else{if(!c.path.length){const wp=L1.patrol[c.wp%L1.patrol.length];c.wp++;c.path=mkPath(lv,[c.x,c.y],wp)}const s=c.path.shift();if(s){c.x=s[0];c.y=s[1]}}
+    const d=Math.abs(c.x-M.pos[0])+Math.abs(c.y-M.pos[1]);const v=Math.max(.02,.22-d*.025);tone(c.alert?140:110,.07,"triangle",v);
+    const bw=M.players.find(p=>M.roles[p]==="bawa");if(d<=2)NET.send({t:"mkbuzz",room:ROOM,to:P[bw]&&P[bw].id,d})}
+  const H=mkFind(lv,"H"),safe=M.pos[0]===H[0]&&M.pos[1]===H[1];
+  if(!safe&&Math.abs(c.x-M.pos[0])+Math.abs(c.y-M.pos[1])<=1){mkEnd(false,`Tertangkap ${L1.cat}!`);return}
+  if(M.tl<=0){mkEnd(false,"Waktu habis!");return}
+  M.hist.push({p:[...M.pos],c:[c.x,c.y],car:M.car,open:M.open&&now-M.open.at<600?M.open.c:null});if(M.hist.length>90)M.hist.shift();
+  if(Math.round(M.tl*10)%2===0)mkSync()}
+function mkChaos(k,dur){MK.chaos={k,until:performance.now()+(dur||(k==="tukar"?10000:7000)),map:k==="tukar"?shuf(["A","B","C","D"]):null};mkFeedPush("⚡",MKCH[k]);[300,500,300].forEach((f,i)=>tone(f,.12,"square",.07,i*.1));MK.shakeT=performance.now();mkSync(true)}
+function mkMove(d){const M=MK;if(!M||M.phase!=="play")return;const now=performance.now();if(now-M.lastMove<140)return;M.lastMove=now;const lv=M.mission;
+  if(M.chaos&&M.chaos.k==="mundur")d={U:"D",D:"U",L:"R",R:"L"}[d];const v={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]}[d];if(!v)return;
+  const steps=M.chaos&&M.chaos.k==="licin"?2:1;for(let i=0;i<steps;i++){const nx=M.pos[0]+v[0],ny=M.pos[1]+v[1];if(mkWall(lv,nx,ny)){mkNoise(6,i?null:"Pembawa nabrak tembok! Duk!");break}M.pos=[nx,ny];tone(700,.03,"triangle",.05)}
+  const ex=mkFind(lv,MKL[lv].exit);if(M.car&&M.pos[0]===ex[0]&&M.pos[1]===ex[1])mkEnd(true,`${MKL[lv].icon} ${MKL[lv].item} berhasil dibawa pulang!`)}
+function mkOpen(c){const M=MK;if(!M||M.phase!=="play"||!"ABCD".includes(c))return;const lv=M.mission;if(M.chaos&&M.chaos.k==="tukar")c=M.chaos.map["ABCD".indexOf(c)];
+  const at=mkFind(lv,c),here=M.pos[0]===at[0]&&M.pos[1]===at[1];M.open={c,at:performance.now()};
+  if(M.car){mkNoise(12,`Lemari ${MKC[c][0]} dibuka lagi… brak!`);return}
+  if(c===M.target&&here){M.car=true;mkFeedPush(MKL[lv].icon,`Dapat ${MKL[lv].item}! Sekarang bawa pulang!`);[523,659,784,1046].forEach((f,i)=>tone(f,.14,"triangle",.12,i*.08));mkSync(true);return}
+  if(c===M.target)mkNoise(18,`Lemari ${MKC[c][0]} terbuka… tapi Pembawa tidak di sana!`);else if(here)mkNoise(28,`Lemari ${MKC[c][0]} isinya panci! PRANG!`);else mkNoise(16,`Lemari ${MKC[c][0]} kebuka sendiri… krieet`)}
+function mkSabot(k){const M=MK;if(!M||M.phase!=="play"||M.sab)return;M.sab=true;if(k==="berisik"){mkNoise(38,null);mkFeedPush("📢",MKCH.berisik)}else mkChaos("mundur",7000)}
+function mkEnd(ok,why){const M=MK;M.phase="replay";M.end={ok,why};clearInterval(mkTick);if(ok){SFX.win();confetti(160)}else SFX.lose();mkFeedPush(ok?"🏆":"💀",why);
+  bcast({t:"mkend",ok,why});M.rp={i:0,t:performance.now()};
+  setTimeout(()=>{if(!MK||MK.phase!=="replay")return;MK.phase="vote";MK.votes={};MK.voteEnd=performance.now()+25000;bcast({t:"mkvote",cands:M.players.map(p=>({s:p,n:nm(p),r:MKR[M.roles[p]].n}))});mkHud();mkVoteTimer()},RM?1500:Math.min(9000,600+M.hist.length*100*1.6))}
+function mkVoteTimer(){const iv=setInterval(()=>{if(!MK||MK.phase!=="vote"){clearInterval(iv);return}if(performance.now()>MK.voteEnd||Object.keys(MK.votes).length>=MK.players.length){clearInterval(iv);mkResult()}else mkHud()},400)}
+function mkResult(){const M=MK;M.phase="result";const cnt={};Object.values(M.votes).forEach(v=>cnt[v]=(cnt[v]||0)+1);let top=0,biang=0;for(const p of M.players)if((cnt[p]||0)>top){top=cnt[p];biang=p}
+  const tie=M.players.filter(p=>(cnt[p]||0)===top&&top>0).length>1;if(tie)biang=0;const caught=biang===M.traitor;
+  M.players.forEach(p=>{if(p===M.traitor){if(!M.end.ok)M.pts[p]+=2;if(!caught)M.pts[p]+=1}else{if(M.end.ok)M.pts[p]+=2;if(M.votes[p]===M.traitor)M.pts[p]+=1}});
+  if(M.end.ok)M.stars++;if(biang)M.crowns[biang]++;M.res={cnt,biang,caught};SFX[caught?"win":"lose"]();
+  bcast({t:"mkres",biang,bn:biang?nm(biang):"",traitor:M.traitor,tn:nm(M.traitor),caught,ok:M.end.ok,pts:M.pts,last:M.mission>=MKL.length-1});mkHud()}
+function mkNext(){if(!MK)return;if(MK.mission>=MKL.length-1){mkOver();return}MK.mission++;mkMission()}
+function mkOver(){const M=MK;M.phase="over";const rk=M.players.slice().sort((a,b)=>M.pts[b]-M.pts[a]);const bk=M.players.slice().sort((a,b)=>M.crowns[b]-M.crowns[a])[0];
+  bcast({t:"mkover",rank:rk,names:Object.fromEntries(rk.map(p=>[p,nm(p)])),pts:M.pts,bk,bkn:nm(bk)});SFX.win();confetti(220);
+  modal(`<h2>Misi Kacau selesai!</h2><p>Tim berhasil ${M.stars} dari ${MKL.length} misi.</p><div class="podium">${rk.slice(0,3).map((q,i)=>`<div class="pod${i===0?" top":""}" style="--c:${col(q)};order:${[1,0,2][i]};min-height:${[120,96,84][i]}px"><div style="font-weight:900;font-size:13px">#${i+1}</div><span class="podav">${av(q)}</span><b>${esc(nm(q))}</b><span>${M.pts[q]}</span></div>`).join("")}</div>
+  <p>👑 Biang Kerok Sejati: <b>${esc(nm(bk))}</b> (${M.crowns[bk]}× disalahkan)</p><div class="row"><button class="btn" data-a="mkAgain">Main lagi</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`)}
+function stopKacau(){cancelAnimationFrame(mkRaf);clearInterval(mkTick);MK=null}
+function mkSync(force){if(!MK)return;const M=MK;bcast({t:"mks",p:M.pos,c:[M.cat.x,M.cat.y],car:M.car,tl:Math.ceil(M.tl),noise:Math.round(M.noise),ch:M.chaos?{k:M.chaos.k,map:M.chaos.map}:null,alert:!!M.cat.alert,ph:M.phase,lv:M.mission,open:M.open&&performance.now()-M.open.at<700?M.open.c:null});if(force)mkHud()}
+// --- host: input dari HP ---
+function mkInput(s,m){const M=MK;if(!M||!M.players.includes(s))return;const r=M.roles[s];
+  if(m.t==="mkmv"&&r==="bawa")mkMove(m.d);else if(m.t==="mkop"&&r==="buka")mkOpen(m.c);else if(m.t==="mksab"&&s===M.traitor)mkSabot(m.k);
+  else if(m.t==="mkvt"&&M.phase==="vote"&&M.players.includes(+m.v)&&+m.v!==s){M.votes[s]=+m.v;tone(500,.05,"triangle",.08);mkHud()}}
+// --- gambar peta (dipakai layar besar & HP Pengintai) ---
+function mkRender(g,W,H,st,o){const lv=st.lv,gr=mkGrid(lv),R=gr.length,C=gr[0].length,cs=Math.min(W/C,H/R),ox=(W-cs*C)/2,oy=(H-cs*R)/2;g.save();g.translate(ox,oy);
+  if(o.flip){g.translate(cs*C,0);g.scale(-1,1)}
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++){const ch=gr[y][x],X=x*cs,Y=y*cs;
+    if(ch==="#"){g.fillStyle="#5b3a29";g.fillRect(X,Y,cs,cs);g.fillStyle="#7a4f37";g.fillRect(X+2,Y+2,cs-4,cs*.45);g.fillStyle="rgba(0,0,0,.2)";g.fillRect(X,Y+cs-4,cs,4)}
+    else{g.fillStyle=(x+y)%2?"#f3e6c8":"#e8d6b0";g.fillRect(X,Y,cs,cs)}
+    if(MKC[ch]){const[n,cl]=MKC[ch],op=st.open===ch;g.fillStyle="rgba(0,0,0,.25)";g.fillRect(X+cs*.12,Y+cs*.12,cs*.8,cs*.8);g.fillStyle=cl;g.fillRect(X+cs*.08,Y+cs*.06,cs*.84,cs*.8);
+      g.fillStyle="rgba(255,255,255,.35)";g.fillRect(X+cs*.08,Y+cs*.06,cs*.84,cs*.1);g.strokeStyle="rgba(0,0,0,.35)";g.lineWidth=2;g.beginPath();g.moveTo(X+cs/2,Y+cs*.16);g.lineTo(X+cs/2,Y+cs*.86);g.stroke();
+      g.fillStyle="#ffd23f";g.beginPath();g.arc(X+cs*.43,Y+cs*.5,cs*.05,0,7);g.arc(X+cs*.57,Y+cs*.5,cs*.05,0,7);g.fill();if(op){g.fillStyle="rgba(255,255,255,.6)";g.fillRect(X,Y,cs,cs)}
+      g.save();if(o.flip){g.translate(X+cs/2,0);g.scale(-1,1);g.translate(-(X+cs/2),0)}g.fillStyle="#fff";g.font=`800 ${cs*.22}px "Baloo 2",sans-serif`;g.textAlign="center";g.fillText(n,X+cs/2,Y+cs*.98);g.restore()}
+    if(ch==="H"||ch==="E"){g.fillStyle="#2b1a12";g.beginPath();g.ellipse(X+cs/2,Y+cs*.62,cs*.34,cs*.28,0,Math.PI,0);g.fill();g.fillRect(X+cs*.16,Y+cs*.62,cs*.68,cs*.2);g.save();if(o.flip){g.translate(X+cs/2,0);g.scale(-1,1);g.translate(-(X+cs/2),0)}g.fillStyle="#fff";g.font=`800 ${cs*.2}px "Baloo 2",sans-serif`;g.textAlign="center";g.fillText(ch==="E"?"PINTU":"LUBANG",X+cs/2,Y+cs*.3);g.restore()}}
+  const mx=(st.x+.5)*cs,my=(st.y+.5)*cs;
+  if(o.cat){const cx=(st.cx+.5)*cs,cy=(st.cy+.5)*cs;g.fillStyle=st.alert?"rgba(229,72,77,.22)":"rgba(255,200,60,.18)";g.beginPath();g.arc(cx,cy,cs*1.5,0,7);g.fill();mkCat(g,cx,cy,cs*.42,st.alert)}
+  mkMouse(g,mx,my,cs*.36,o.bawa,st.car?MKL[lv].icon:null,o.flip);
+  if(o.fog){g.restore();g.save();const fx=ox+(o.flip?cs*C-mx:mx),fy=oy+my,rg=g.createRadialGradient(fx,fy,cs*.6,fx,fy,cs*1.9);rg.addColorStop(0,"rgba(6,8,18,0)");rg.addColorStop(1,"rgba(6,8,18,.93)");g.fillStyle=rg;g.fillRect(0,0,W,H)}
+  g.restore()}
+function mkCat(g,x,y,r,alert){g.save();g.translate(x,y);g.fillStyle=alert?"#e5484d":"#f08c2e";g.beginPath();g.moveTo(-r*.85,-r*.3);g.lineTo(-r*.6,-r*1.15);g.lineTo(-r*.15,-r*.6);g.lineTo(r*.15,-r*.6);g.lineTo(r*.6,-r*1.15);g.lineTo(r*.85,-r*.3);g.closePath();g.fill();
+  g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.ellipse(-r*.38,-r*.1,r*.22,r*.28,0,0,7);g.ellipse(r*.38,-r*.1,r*.22,r*.28,0,0,7);g.fill();g.fillStyle="#1d1a12";g.beginPath();g.ellipse(-r*.38,-r*.05,r*.08,r*.2,0,0,7);g.ellipse(r*.38,-r*.05,r*.08,r*.2,0,0,7);g.fill();
+  g.fillStyle="#f4a7b9";g.beginPath();g.arc(0,r*.25,r*.1,0,7);g.fill();g.strokeStyle="#1d1a12";g.lineWidth=1.5;g.beginPath();[-1,1].forEach(s=>{g.moveTo(s*r*.2,r*.32);g.lineTo(s*r*1.1,r*.2);g.moveTo(s*r*.2,r*.4);g.lineTo(s*r*1.1,r*.5)});g.stroke();g.restore()}
+function mkMouse(g,x,y,r,p,item,flip){g.save();g.translate(x,y);if(flip)g.scale(-1,1);g.fillStyle="#9aa3ad";[[-.7,-.75],[.7,-.75]].forEach(([a,b])=>{g.beginPath();g.arc(a*r,b*r,r*.45,0,7);g.fill()});g.fillStyle="#f4a7b9";[[-.7,-.75],[.7,-.75]].forEach(([a,b])=>{g.beginPath();g.arc(a*r,b*r,r*.25,0,7);g.fill()});
+  g.fillStyle="#9aa3ad";g.beginPath();g.arc(0,0,r,0,7);g.fill();const im=p?faceImg(p):null;if(im&&im.complete&&im.naturalWidth){g.save();g.beginPath();g.arc(0,0,r*.82,0,7);g.clip();g.drawImage(im,-r*.82,-r*.82,r*1.64,r*1.64);g.restore()}
+  g.strokeStyle="#ffd23f";g.lineWidth=r*.12;g.beginPath();g.arc(0,0,r*.86,0,7);g.stroke();if(item){g.font=`${r*1.1}px sans-serif`;g.textAlign="center";g.fillText(item,r*.9,r*.9)}g.restore()}
+// --- layar besar ---
+function mkDraw(){const cv=$("mkCv");const M=MK;if(!cv||!M)return;const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);if(!W||!H)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const g=cv.getContext("2d");g.setTransform(1,0,0,1,0,0);g.fillStyle="#0b0f1e";g.fillRect(0,0,W,H);
+  let st,o;if(M.phase==="replay"&&M.hist.length){const k=Math.min(M.hist.length-1,Math.floor((performance.now()-M.rp.t)/160)),h=M.hist[k];st={lv:M.mission,x:h.p[0],y:h.p[1],cx:h.c[0],cy:h.c[1],car:h.car,open:h.open,alert:false};o={cat:true,bawa:M.players.find(p=>M.roles[p]==="bawa")};
+      mkRender(g,W,H,st,o);g.fillStyle="rgba(255,255,255,.08)";g.fillRect(0,0,W,H);const evs=M.hist.slice(Math.max(0,k-12),k+1).flatMap(x=>x.ev||[]).slice(-2);g.font=`800 ${Math.round(H*.045)}px "Baloo 2",sans-serif`;g.textAlign="center";
+      evs.forEach((e,i)=>{const tw=g.measureText(e).width+40*dpr,bx=W/2-tw/2,by=H*.08+i*H*.08;g.fillStyle="#fff";g.strokeStyle="#1d1a12";g.lineWidth=4*dpr;g.beginPath();g.roundRect(bx,by,tw,H*.065,16*dpr);g.fill();g.stroke();g.fillStyle="#1d1a12";g.fillText(e,W/2,by+H*.047)});
+      g.fillStyle="#e5484d";g.font=`800 ${Math.round(H*.04)}px "Baloo 2",sans-serif`;g.textAlign="left";g.fillText("● TAYANGAN ULANG (lambat)",20*dpr,H-20*dpr);return}
+  const v=M.vis,a=.25;v.x+=(M.pos[0]-v.x)*a;v.y+=(M.pos[1]-v.y)*a;v.cx+=(M.cat.x-v.cx)*.2;v.cy+=(M.cat.y-v.cy)*.2;
+  st={lv:M.mission,x:v.x,y:v.y,cx:v.cx,cy:v.cy,car:M.car,open:M.open&&performance.now()-M.open.at<700?M.open.c:null,alert:!!M.cat.alert};
+  const sh=M.shakeT&&performance.now()-M.shakeT<500?(Math.random()-.5)*12*dpr:0;g.translate(sh,0);
+  mkRender(g,W,H,st,{fog:true,bawa:M.players.find(p=>M.roles[p]==="bawa")});
+  if(M.phase==="brief"){g.setTransform(1,0,0,1,0,0);g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,0,W,H);g.fillStyle="#ffd23f";g.textAlign="center";g.font=`800 ${Math.round(H*.08)}px "Baloo 2",sans-serif`;g.fillText(`Misi ${M.mission+1}: ${MKL[M.mission].name}`,W/2,H*.38);
+    g.fillStyle="#fff";g.font=`700 ${Math.round(H*.04)}px Nunito,sans-serif`;g.fillText(MKL[M.mission].goalTxt,W/2,H*.48);g.font=`800 ${Math.round(H*.12)}px "Baloo 2",sans-serif`;g.fillStyle="#ffd23f";g.fillText(M.brief>0?M.brief:"Mulai!",W/2,H*.7);
+    g.font=`700 ${Math.round(H*.032)}px Nunito,sans-serif`;g.fillStyle="#cfe0ea";g.fillText("Cek peranmu di HP… dan jangan percaya siapa pun 🤫",W/2,H*.82)}}
+function mkHud(){const M=MK;if(!M)return;const L1=MKL[M.mission];
+  $("mkInfo").innerHTML=`<b>Misi ${M.mission+1}/${MKL.length} · ${esc(L1.name)}</b><span>${L1.icon} ${esc(L1.goalTxt)}</span>`;
+  $("mkTeam").innerHTML=M.players.map(p=>{const r=MKR[M.roles[p]],voted=M.phase==="vote"&&M.votes[p];return`<li style="--c:${col(p)}">${av(p)}<div><b>${esc(nm(p))}</b><small>${r.ic} ${r.n}${voted?" · sudah memilih":""}</small></div><em>${M.pts[p]}</em></li>`}).join("");
+  const box=$("mkStat");
+  if(M.phase==="vote"){const left=Math.max(0,Math.ceil((M.voteEnd-performance.now())/1000));box.innerHTML=`<div class="mkbig">${M.end.ok?"🏆 Misi berhasil!":"💀 Misi gagal!"}</div><p>${esc(M.end.why)}</p><div class="mkvote">🗳️ Siapa Biang Kerok-nya? Pilih di HP… <b>${left}</b></div>`}
+  else if(M.phase==="result"){const R=M.res;box.innerHTML=`<div class="mkbig">👑 Biang Kerok: ${R.biang?esc(nm(R.biang)):"seri, tidak ada"}</div>
+    <div class="mkreveal">🕵️ Pengkhianat sebenarnya: <b style="color:${col(M.traitor)}">${esc(nm(M.traitor))}</b><br>${R.caught?"Ketahuan! Tim dapat bonus poin 🎉":"Lolos tanpa ketahuan! 😈"}</div>
+    <div class="mkcrown">${M.players.map(p=>`<span class="${p===R.biang?"crowned":""}">${p===R.biang?"<i>👑</i>":""}${av(p)}<small>${esc(nm(p))} · ${R.cnt[p]||0} suara</small></span>`).join("")}</div>
+    <button class="btn" id="mkNextB" style="margin-top:12px">${M.mission>=MKL.length-1?"Lihat juara":"Misi berikutnya ➜"}</button>`}
+  else if(M.phase==="replay")box.innerHTML=`<div class="mkbig">${M.end.ok?"🏆 Misi berhasil!":"💀 Misi gagal!"}</div><p>${esc(M.end.why)}</p><p class="muted2">Lihat tayangan ulang — siapa yang salah?</p>`;
+  else box.innerHTML=`<div class="mkmeters"><div><small>Waktu</small><b id="mkTl">${Math.ceil(M.tl)}</b></div><div style="flex:1"><small>Kebisingan ${M.cat.alert?"· KUCING MENGEJAR!":""}</small><span class="mknoise"><i id="mkNz" style="width:${Math.min(100,M.noise)}%"></i></span></div></div>
+    ${M.chaos?`<div class="mkchaos">${MKCH[M.chaos.k]}</div>`:""}<ul class="mkfeed">${M.feed.map(f=>`<li>${f.ic} ${esc(f.t)}</li>`).join("")}</ul>`;}
+setInterval(()=>{if(MK&&MK.phase==="play"){const t=$("mkTl"),n=$("mkNz");if(t)t.textContent=Math.ceil(MK.tl);if(n){n.style.width=Math.min(100,MK.noise)+"%";n.parentNode.classList.toggle("hot",MK.noise>70)}if(!t)mkHud();if(MK.feed[0]&&MK.feed[0].at>(MK._fa||0)){MK._fa=MK.feed[0].at;mkHud()}}},300);
+document.addEventListener("click",e=>{if(e.target.closest("#mkNextB"))mkNext()});
+$("mkExit").onclick=()=>modal(`<h2>Keluar ke lobi?</h2><p>Misi Kacau ini akan diakhiri.</p><div class="row"><button class="btn" data-a="lobby">Ya, ke lobi</button><button class="btn alt" data-a="close">Batal</button></div>`);
+// --- HP pemain ---
+const CK={};
+function ctlKacau(m){if(!C.seat)return;
+  if(m.t==="mkr"){Object.assign(CK,{lv:m.lv,role:m.role,traitor:m.traitor,sniff:m.sniff,team:m.team,st:null,sab:false,phase:"brief"});const r=MKR[m.role];
+    ctl(`<div class="msg pop mkrole"><div class="badge">Misi ${m.lv+1} · ${esc(MKL[m.lv].name)}</div><div style="font-size:64px">${r.ic}</div><h2>Kamu ${r.n}</h2><p>${r.d}</p>
+      ${m.sniff?`<p class="mksniff" style="--c:${MKC[m.sniff][1]}">👃 Kamu mencium bau ${MKL[m.lv].item} dari lemari <b>${MKC[m.sniff][0].toUpperCase()}</b>! Rahasiakan… atau kasih tahu tim.</p>`:""}
+      ${m.traitor?`<p class="mktraitor">🤫 RAHASIA: kamu <b>pengkhianat</b>! Diam-diam gagalkan misi tanpa ketahuan. Kamu punya 1 sabotase.</p>`:`<p class="muted2">Hati-hati, salah satu temanmu mungkin pengkhianat…</p>`}
+      <small style="color:#a9c4d3">Tim: ${m.team.map(t=>`${esc(t.n)} (${MKR[t.r].n})`).join(" · ")}</small></div>`);try{navigator.vibrate&&navigator.vibrate(m.traitor?[80,60,80,60,200]:120)}catch(e){}return}
+  if(m.t==="mks"){CK.st=m;if(m.ph==="play"&&CK.phase!=="play"){CK.phase="play";ctlMkPlay()}else if(CK.phase==="play")ctlMkUpd();return}
+  if(m.t==="mkbuzz"){if(CK.role==="bawa")try{navigator.vibrate&&navigator.vibrate(m.d<=1?[200]:[40,60,40])}catch(e){}const w=$("mkWarn");if(w){w.textContent=m.d<=1?"😱 Ada yang bernapas di dekatmu!":"…ada suara langkah di dekatmu";w.classList.add("on");clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove("on"),900)}return}
+  if(m.t==="mkend"){CK.phase="end";ctlMsg(m.ok?"Misi berhasil! 🏆":"Misi gagal! 💀",esc(m.why)+"<br>Lihat tayangan ulang di layar besar…");return}
+  if(m.t==="mkvote"){CK.phase="vote";ctl(`<div class="msg pop"><div style="font-size:54px">🗳️</div><h2>Siapa Biang Kerok-nya?</h2><p>Tunjuk siapa yang paling bikin kacau… atau yang kamu curigai pengkhianat!</p><div class="lks">${m.cands.filter(c=>c.s!==C.seat).map(c=>`<button class="lk mkvt" data-v="${c.s}" style="--c:${col(c.s)}"><b style="font-size:22px">${esc(c.n)}</b><small>${esc(c.r)}</small></button>`).join("")}</div></div>`);return}
+  if(m.t==="mkres"){CK.phase="res";const me=m.biang===C.seat;ctlMsg(me?"👑 Kamu Biang Kerok-nya!":m.biang?`👑 ${esc(m.bn)} Biang Kerok!`:"Tidak ada Biang Kerok",`Pengkhianatnya: <b>${esc(m.tn)}</b> — ${m.caught?"ketahuan!":"lolos! 😈"}<br>Poinmu: ${m.pts[C.seat]||0}`);if(me)try{navigator.vibrate&&navigator.vibrate([100,50,100,50,300])}catch(e){}return}
+  if(m.t==="mkover"){const pos=m.rank.indexOf(C.seat)+1;ctlMsg(pos===1?"Kamu juara Misi Kacau! 🏆":`Peringkat #${pos}`,`Poin: ${m.pts[C.seat]||0} · 👑 Biang Kerok Sejati: ${esc(m.bkn)}`);return}}
+function ctlMkPlay(){const r=CK.role,sab=CK.traitor?`<div class="mksab" id="mkSab"><small>🤫 Sabotase (1×)</small><button data-k="berisik">📢 Bikin berisik</button><button data-k="mundur">🌀 Kacaukan arah</button></div>`:"";
+  if(r==="intai")ctl(`<div class="mkpl"><p class="mkhead">👀 Pengintai — arahkan Pembawa, awasi kucing!</p><canvas id="mkMap"></canvas><p class="mkline" id="mkLine"></p>${sab}</div>`);
+  else if(r==="buka")ctl(`<div class="mkpl"><p class="mkhead">🔑 Pembuka — buka saat dibilang!</p><div class="mkdoors" id="mkDoors"></div><p class="mkline" id="mkLine">Tunggu aba-aba Pengintai: “BUKA SEKARANG!”</p>${sab}</div>`);
+  else ctl(`<div class="mkpl mkdark"><p class="mkhead">🏃 Pembawa — layarmu gelap!</p><p class="mksniff sm" style="--c:${MKC[CK.sniff][1]}">👃 Bau ${MKL[CK.lv].item}: lemari <b>${MKC[CK.sniff][0].toUpperCase()}</b></p><p class="mkwarn" id="mkWarn"></p><p class="mkline" id="mkLine"></p>
+    <div class="dpad"><button data-d="U">▲</button><button data-d="L">◀</button><button data-d="R">▶</button><button data-d="D">▼</button></div>${sab}</div>`);
+  ctlMkUpd()}
+function ctlMkUpd(){const m=CK.st;if(!m)return;const ln=$("mkLine");
+  if(CK.role==="intai"){const cv=$("mkMap");if(cv){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth*dpr,H=cv.clientHeight*dpr;cv.width=W;cv.height=H;const g=cv.getContext("2d");
+      if(m.ch&&m.ch.k==="gelap"&&Math.random()>.15){g.fillStyle="#05060c";g.fillRect(0,0,W,H);g.fillStyle="#ffd23f";g.font=`800 ${H*.07}px "Baloo 2"`;g.textAlign="center";g.fillText("💡 LAMPU MATI!",W/2,H/2)}
+      else mkRender(g,W,H,{lv:m.lv,x:m.p[0],y:m.p[1],cx:m.c[0],cy:m.c[1],car:m.car,open:m.open,alert:m.alert},{cat:true,flip:m.ch&&m.ch.k==="balik"})}
+    if(ln)ln.textContent=`⏱ ${m.tl} dtk · 🔊 ${m.noise}%${m.alert?" · KUCING MENGEJAR!":""}${m.car?" · barang sudah dibawa!":""}`}
+  else if(CK.role==="buka"){const d=$("mkDoors");if(d){const lab="ABCD".split(""),sw=m.ch&&m.ch.k==="tukar";const key=lab.join("")+(sw?"x":"");if(d.dataset.k!==key){d.dataset.k=key;const vis=sw?shuf(lab):lab;
+      d.innerHTML=lab.map((c,i)=>{const show=vis[i];return`<button class="mkdoor" data-c="${c}" style="--c:${MKC[show][1]}">🚪<b>${MKC[show][0]}</b></button>`}).join("")}}
+    if(ln)ln.textContent=m.car?"✅ Barang sudah diambil! Jangan buka lemari lagi.":sw2(m)}
+  else{if(ln)ln.textContent=`⏱ ${m.tl} dtk${m.car?" · ✅ Kamu membawa barangnya! Cari jalan pulang":""}${m.ch&&m.ch.k==="licin"?" · 🧈 licin!":""}`}
+  const sb=$("mkSab");if(sb)sb.classList.toggle("used",!!CK.sab)}
+const sw2=m=>m.ch&&m.ch.k==="tukar"?"🔀 Tombol ketuker! Hati-hati…":"Tunggu aba-aba: “BUKA SEKARANG!”";
+$("ctlBody").addEventListener("pointerdown",e=>{const d=e.target.closest(".dpad button");if(d){e.preventDefault();NET.send({t:"mkmv",room:ROOM,id:PID,d:d.dataset.d});try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}d.classList.add("on");setTimeout(()=>d.classList.remove("on"),120)}});
+$("ctlBody").addEventListener("click",e=>{const o=e.target.closest(".mkdoor");if(o){NET.send({t:"mkop",room:ROOM,id:PID,c:o.dataset.c});o.classList.add("on");setTimeout(()=>o.classList.remove("on"),300);try{navigator.vibrate&&navigator.vibrate(30)}catch(err){}return}
+  const s=e.target.closest(".mksab button");if(s&&!CK.sab){CK.sab=true;NET.send({t:"mksab",room:ROOM,id:PID,k:s.dataset.k});$("mkSab").classList.add("used");return}
+  const v=e.target.closest(".mkvt");if(v){NET.send({t:"mkvt",room:ROOM,id:PID,v:+v.dataset.v});document.querySelectorAll(".mkvt").forEach(b=>b.classList.toggle("sel",b===v));SFX.tap()}});
+
 // ===== menu =====
 $("bHost").onclick=()=>{SFX.tap();startHost()};
 $("bLocal").onclick=()=>{SFX.tap();startLocal()};
 $("bJoin").onclick=()=>{SFX.tap();showMyFoto();$("jName").value=ls.get("misiNama","");$("jErr").textContent="";show("join");setTimeout(()=>($("jCode").value?$("jName"):$("jCode")).focus(),50)};
-$("bHow").onclick=()=>GAME==="adu"?modal(`<h2>Cara main Adu Dorong</h2><ol class="howto">
+$("bHow").onclick=()=>GAME==="kacau"?modal(`<h2>Cara main Misi Kacau</h2><ol class="howto">
+<li><b>Buat room</b> di laptop/TV, lalu <b>tepat 3 pemain</b> gabung dari HP (wajib foto wajah).</li>
+<li>Tiap misi, peran diacak dan muncul di HP: <b>👀 Pengintai</b> melihat seluruh dapur dan kucing; <b>🔑 Pembuka</b> memegang tombol 4 lemari tapi buta isinya; <b>🏃 Pembawa</b> layarnya gelap, tapi mencium bau barang di lemari mana.</li>
+<li>Pembawa harus berjalan ke depan lemari yang benar, Pembuka membuka lemari itu tepat waktu, lalu Pembawa membawa barangnya pulang — sambil menghindari kucing yang dilihat Pengintai.</li>
+<li>Salah buka lemari atau nabrak tembok = <b>berisik</b>. Kalau terlalu berisik, kucing bangun dan mengejar! Ada juga <b>kejadian kacau</b>: lampu mati, peta terbalik, tombol ketuker, lantai licin.</li>
+<li>🤫 Satu pemain diam-diam <b>pengkhianat</b> dengan 1 sabotase. Setelah misi, lihat <b>tayangan ulang lambat</b>, lalu voting <b>“Siapa Biang Kerok?”</b> — yang terpilih dapat mahkota 👑.</li>
+<li>3 misi: Dapur Keju, Kabur dari Got, Selamatkan Bayi Tikus. Poin terbanyak juara!</li></ol>
+<div class="row"><button class="btn" data-a="close">Mengerti</button></div>`):GAME==="adu"?modal(`<h2>Cara main Adu Dorong</h2><ol class="howto">
 <li><b>Buat room</b> di laptop/TV — arena tampil di layar besar. 2–10 pemain gabung dari HP (wajib foto wajah); HP jadi stik kontrol.</li>
 <li>Tombol: ◀ ▶ jalan, <b>Lompat</b>, <b>Dorong</b> (pukul/dorong ke depan), <b>Pegang</b> — tahan di dekat lawan untuk memegang, lepas untuk melempar.</li>
 <li>Kena dorong berkali-kali bikin <b>pusing</b> (bintang berputar) — tikus lemas sebentar dan mudah dilempar.</li>
@@ -1505,9 +1722,9 @@ $("bHow").onclick=()=>GAME==="adu"?modal(`<h2>Cara main Adu Dorong</h2><ol class
 <li>Tanpa HP? Pilih <b>Main di satu perangkat</b> (khusus 2 pemain): Pemain 1 tombol A S D F, Pemain 2 tombol J K L ;.</li></ol>
 <div class="row"><button class="btn" data-a="close">Mengerti</button></div>`);
 function drawTitle(){document.querySelectorAll(".gcard").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===GAME));
-  $("tTitle").innerHTML=({kuis:"Kuis Rebutan<small>2 – 10 Pemain</small>",ular:"Ular Tangga<small>2 – 10 Pemain</small>",ludo:"Ludo<small>2 – 4 Pemain</small>",adu:"Adu Dorong<small>2 – 10 Pemain</small>"})[GAME];
-  $("tTag").textContent=GAME==="adu"?"Tikus-tikus lentur saling dorong, pegang, dan lempar. Jatuhkan lawan dari arena — yang terakhir bertahan menang!":GAME==="ludo"?"Lempar dadu, keluarkan bidak dengan angka 6, makan bidak lawan, dan bawa keempat bidakmu pulang ke tengah.":GAME==="ular"?"Lempar dadu, naik tangga, dan hindari ular. Siapa yang sampai kotak 100 duluan, dia juaranya.":"Siapa paling cepat dan benar, dia yang dapat poin. Taklukkan 10 pulau dari Pantai Pemula sampai Pulau Juara.";
-  $("bLocal").textContent=({kuis:"Main di satu perangkat (2)",ular:"Main di satu perangkat (2–6)",ludo:"Main di satu perangkat (2–4)",adu:"Main di satu keyboard (2–4)"})[GAME]}
+  $("tTitle").innerHTML=({kuis:"Kuis Rebutan<small>2 – 10 Pemain</small>",ular:"Ular Tangga<small>2 – 10 Pemain</small>",ludo:"Ludo<small>2 – 4 Pemain</small>",adu:"Adu Dorong<small>2 – 10 Pemain</small>",kacau:"Misi Kacau<small>Tim 3 Pemain</small>"})[GAME];
+  $("tTag").textContent=GAME==="kacau"?"Tiga tikus, satu misi, satu pengkhianat. Saling teriak aba-aba, hindari kucing… lalu saling menyalahkan!":GAME==="adu"?"Tikus-tikus lentur saling dorong, pegang, dan lempar. Jatuhkan lawan dari arena — yang terakhir bertahan menang!":GAME==="ludo"?"Lempar dadu, keluarkan bidak dengan angka 6, makan bidak lawan, dan bawa keempat bidakmu pulang ke tengah.":GAME==="ular"?"Lempar dadu, naik tangga, dan hindari ular. Siapa yang sampai kotak 100 duluan, dia juaranya.":"Siapa paling cepat dan benar, dia yang dapat poin. Taklukkan 10 pulau dari Pantai Pemula sampai Pulau Juara.";
+  $("bLocal").textContent=({kuis:"Main di satu perangkat (2)",ular:"Main di satu perangkat (2–6)",ludo:"Main di satu perangkat (2–4)",adu:"Main di satu keyboard (2–4)",kacau:""})[GAME];$("bLocal").classList.toggle("hide",GAME==="kacau")}
 document.querySelector(".gpick").addEventListener("click",e=>{const b=e.target.closest(".gcard");if(!b)return;GAME=b.dataset.g;ls.set("misiGame",GAME);SFX.tap();drawTitle()});
 drawTitle();
 const qs=new URLSearchParams(location.search).get("kode");
