@@ -266,7 +266,7 @@ body.fs #s-ludo.on{display:grid;place-items:center;min-height:100vh;min-height:1
 .mkchaos{margin:10px 0;padding:8px 12px;border-radius:12px;background:#1d1a12;color:var(--sun);font-weight:900;animation:pop .3s}
 .mkfeed{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.mkfeed li{background:#fff;border-radius:12px;padding:6px 10px;font-weight:700;color:var(--ink);font-size:14px;box-shadow:0 2px 0 var(--line)}.mkfeed li:first-child{background:#fff3c4}
 .mkvote{margin-top:10px;font:800 20px "Baloo 2";color:var(--ink)}.mkreveal{margin:10px 0;padding:10px;border-radius:12px;background:#1d1a12;color:#fff;font-weight:800}
-.mkcrown{display:flex;gap:10px;justify-content:center;margin-top:8px}.mkcrown span{display:grid;justify-items:center;position:relative;color:var(--ink)}.mkcrown .av{width:60px;height:66px}.mkcrown small{font-weight:800;font-size:12px}
+.mkcrown{display:flex;gap:10px;justify-content:center;margin-top:18px}.mkcrown>span{max-width:32%;text-align:center}.mkcrown span{display:grid;justify-items:center;position:relative;color:var(--ink)}.mkcrown .av{width:60px;height:66px}.mkcrown small{font-weight:800;font-size:12px}
 .mkcrown i{position:absolute;top:-22px;font-size:30px;font-style:normal;animation:pop .5s}.mkcrown .crowned .av{transform:scale(1.15)}
 .muted2{color:#a9c4d3;font-weight:700}
 @media(max-width:900px){.mklay{grid-template-columns:minmax(0,1fr);height:auto}#mkCv{height:60vh}}
@@ -283,6 +283,13 @@ body.fs #s-ludo.on{display:grid;place-items:center;min-height:100vh;min-height:1
 .mksab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(229,72,77,.15);border:2px dashed rgba(229,72,77,.6);border-radius:14px;padding:6px}.mksab small{width:100%;text-align:center;color:#ffd0d4;font-weight:800}
 .mksab button{background:#e5484d;color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;min-height:44px}.mksab.used{opacity:.35;pointer-events:none}
 .mkvt.sel{outline:5px solid #fff;outline-offset:2px}
+.mkhero{position:relative;display:inline-block;height:var(--h);flex:none;line-height:0}.mkhero>img:first-child{height:100%;width:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.mkface{position:absolute;right:-4px;bottom:2px;width:calc(var(--h)*.34);height:calc(var(--h)*.34);border-radius:50%;object-fit:cover;border:2px solid var(--c);background:#ddd}
+.mkteam li{align-items:center}.mkteam .mkhero{margin:-6px 0}
+.mkrolehero{position:relative;display:inline-block;margin:0 auto}.mkrolehero>span:last-child{position:absolute;right:-18px;top:0;font-size:44px}
+.lk .mkhero{margin:0 auto 4px}.mkcrown .mkhero{margin-top:6px}.podav .mkhero{display:block;margin:0 auto}
+.mktrailer{position:relative;border-radius:16px;overflow:hidden;margin:0 0 10px;background:#000;max-height:340px;display:grid;place-items:center}
+.mktrailer video{width:100%;max-height:340px;object-fit:cover;display:block}.mktrailer .ghost{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;border-color:rgba(255,255,255,.5)}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 .hide{display:none!important}
 </style>
@@ -325,7 +332,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
         <button class="gcard" data-g="ular"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="6" fill="#9fdcb4"/><path d="M14 38 34 10M20 40 40 12" stroke="#a8682c" stroke-width="3.5"/><path d="M12 14q10 4 6 12t10 12" stroke="#e8434f" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b>Ular Tangga</b><small>Lempar dadu, awas ular!</small></button>
         <button class="gcard" data-g="ludo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="18" height="18" rx="3" fill="#e8434f"/><rect x="26" y="4" width="18" height="18" rx="3" fill="#1fb86a"/><rect x="26" y="26" width="18" height="18" rx="3" fill="#e9a800"/><rect x="4" y="26" width="18" height="18" rx="3" fill="#2f7fe0"/><circle cx="24" cy="24" r="7" fill="#fff"/></svg><b>Ludo</b><small>Bawa 4 bidak pulang</small></button>
         <button class="gcard" data-g="adu"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="34" width="40" height="8" rx="2" fill="#6d7a88"/><circle cx="16" cy="16" r="7" fill="#9aa3ad"/><path d="M16 23v8M16 31l-5 3M16 31l5 3M16 25l10-4" stroke="#9aa3ad" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="20" r="7" fill="#ff7a2f"/><path d="M34 27l4 6M34 27l-6 4" stroke="#ff7a2f" stroke-width="4" stroke-linecap="round"/><path d="M26 16l4-3M27 21l5-1" stroke="#ffd23f" stroke-width="2.5" stroke-linecap="round"/></svg><b>Adu Dorong</b><small>Dorong lawan jatuh!</small></button>
-        <button class="gcard" data-g="kacau"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="6" width="40" height="36" rx="6" fill="#e8d6b0"/><rect x="8" y="10" width="10" height="12" rx="2" fill="#2f7fe0"/><rect x="30" y="10" width="10" height="12" rx="2" fill="#e8434f"/><circle cx="16" cy="33" r="5" fill="#9aa3ad"/><circle cx="24" cy="33" r="5" fill="#9aa3ad"/><circle cx="32" cy="33" r="5" fill="#9aa3ad"/><text x="38" y="30" font-size="12">😼</text></svg><b>Misi Kacau</b><small>3 tikus, 1 pengkhianat</small></button>
+        <button class="gcard" data-g="kacau"><img src="kacau/idle.webp" alt="" style="height:46px;width:auto"><b>Misi Kacau</b><small>3 tikus, 1 pengkhianat</small></button>
       </div>
       <div class="menu" style="margin:0 auto">
         <button class="btn" id="bHost">Buat room &amp; kode join</button>
@@ -369,6 +376,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
       </div>
       <div id="kacauOpts" class="hide">
         <div class="h3">Misi Kacau</div>
+        <div class="mktrailer"><video id="mkTrailer" src="kacau/trailer.mp4" autoplay muted loop playsinline preload="metadata"></video><button class="ghost" id="mkTrSnd" type="button">🔇 Nyalakan suara</button></div>
         <p class="muted" style="margin:0 0 8px">Game tim <b>tepat 3 pemain</b> lewat HP. Tiap misi peran diacak: <b>👀 Pengintai</b> (satu-satunya yang melihat kucing), <b>🔑 Pembuka</b> (pegang tombol lemari tapi tidak tahu isinya), <b>🏃 Pembawa</b> (layar gelap, cuma tahu bau barangnya). Kalian harus saling teriak aba-aba!</p>
         <p class="muted" style="margin:0">🤫 Satu dari kalian diam-diam <b>pengkhianat</b>. Ada kejadian kacau tiba-tiba, kucing yang makin dekat, tayangan ulang lambat, lalu voting <b>“Siapa Biang Kerok?”</b> 👑. 3 misi: Dapur Keju, Kabur dari Got, Selamatkan Bayi Tikus.</p>
       </div>
@@ -1565,7 +1573,7 @@ function mkStep(){const M=MK;if(!M||M.phase!=="play")return;const lv=M.mission,n
   if(Math.round(M.tl*10)%2===0)mkSync()}
 function mkChaos(k,dur){MK.chaos={k,until:performance.now()+(dur||(k==="tukar"?10000:7000)),map:k==="tukar"?shuf(["A","B","C","D"]):null};mkFeedPush("⚡",MKCH[k]);[300,500,300].forEach((f,i)=>tone(f,.12,"square",.07,i*.1));MK.shakeT=performance.now();mkSync(true)}
 function mkMove(d){const M=MK;if(!M||M.phase!=="play")return;const now=performance.now();if(now-M.lastMove<140)return;M.lastMove=now;const lv=M.mission;
-  if(M.chaos&&M.chaos.k==="mundur")d={U:"D",D:"U",L:"R",R:"L"}[d];const v={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]}[d];if(!v)return;
+  if(M.chaos&&M.chaos.k==="mundur")d={U:"D",D:"U",L:"R",R:"L"}[d];const v={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]}[d];if(!v)return;if(v[0])M.face=v[0];
   const steps=M.chaos&&M.chaos.k==="licin"?2:1;for(let i=0;i<steps;i++){const nx=M.pos[0]+v[0],ny=M.pos[1]+v[1];if(mkWall(lv,nx,ny)){mkNoise(6,i?null:"Pembawa nabrak tembok! Duk!");break}M.pos=[nx,ny];tone(700,.03,"triangle",.05)}
   const ex=mkFind(lv,MKL[lv].exit);if(M.car&&M.pos[0]===ex[0]&&M.pos[1]===ex[1])mkEnd(true,`${MKL[lv].icon} ${MKL[lv].item} berhasil dibawa pulang!`)}
 function mkOpen(c){const M=MK;if(!M||M.phase!=="play"||!"ABCD".includes(c))return;const lv=M.mission;if(M.chaos&&M.chaos.k==="tukar")c=M.chaos.map["ABCD".indexOf(c)];
@@ -1586,7 +1594,7 @@ function mkResult(){const M=MK;M.phase="result";const cnt={};Object.values(M.vot
 function mkNext(){if(!MK)return;if(MK.mission>=MKL.length-1){mkOver();return}MK.mission++;mkMission()}
 function mkOver(){const M=MK;M.phase="over";const rk=M.players.slice().sort((a,b)=>M.pts[b]-M.pts[a]);const bk=M.players.slice().sort((a,b)=>M.crowns[b]-M.crowns[a])[0];
   bcast({t:"mkover",rank:rk,names:Object.fromEntries(rk.map(p=>[p,nm(p)])),pts:M.pts,bk,bkn:nm(bk)});SFX.win();confetti(220);
-  modal(`<h2>Misi Kacau selesai!</h2><p>Tim berhasil ${M.stars} dari ${MKL.length} misi.</p><div class="podium">${rk.slice(0,3).map((q,i)=>`<div class="pod${i===0?" top":""}" style="--c:${col(q)};order:${[1,0,2][i]};min-height:${[120,96,84][i]}px"><div style="font-weight:900;font-size:13px">#${i+1}</div><span class="podav">${av(q)}</span><b>${esc(nm(q))}</b><span>${M.pts[q]}</span></div>`).join("")}</div>
+  modal(`<h2>Misi Kacau selesai!</h2><p>Tim berhasil ${M.stars} dari ${MKL.length} misi.</p><div class="podium">${rk.slice(0,3).map((q,i)=>`<div class="pod${i===0?" top":""}" style="--c:${col(q)};order:${[1,0,2][i]};min-height:${[120,96,84][i]}px"><div style="font-weight:900;font-size:13px">#${i+1}</div><span class="podav">${mkImg(i===0?"happy":"idle",q,90)}</span><b>${esc(nm(q))}</b><span>${M.pts[q]}</span></div>`).join("")}</div>
   <p>👑 Biang Kerok Sejati: <b>${esc(nm(bk))}</b> (${M.crowns[bk]}× disalahkan)</p><div class="row"><button class="btn" data-a="mkAgain">Main lagi</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`)}
 function stopKacau(){cancelAnimationFrame(mkRaf);clearInterval(mkTick);MK=null}
 function mkSync(force){if(!MK)return;const M=MK;bcast({t:"mks",p:M.pos,c:[M.cat.x,M.cat.y],car:M.car,tl:Math.ceil(M.tl),noise:Math.round(M.noise),ch:M.chaos?{k:M.chaos.k,map:M.chaos.map}:null,alert:!!M.cat.alert,ph:M.phase,lv:M.mission,open:M.open&&performance.now()-M.open.at<700?M.open.c:null});if(force)mkHud()}
@@ -1607,56 +1615,79 @@ function mkRender(g,W,H,st,o){const lv=st.lv,gr=mkGrid(lv),R=gr.length,C=gr[0].l
     if(ch==="H"||ch==="E"){g.fillStyle="#2b1a12";g.beginPath();g.ellipse(X+cs/2,Y+cs*.62,cs*.34,cs*.28,0,Math.PI,0);g.fill();g.fillRect(X+cs*.16,Y+cs*.62,cs*.68,cs*.2);g.save();if(o.flip){g.translate(X+cs/2,0);g.scale(-1,1);g.translate(-(X+cs/2),0)}g.fillStyle="#fff";g.font=`800 ${cs*.2}px "Baloo 2",sans-serif`;g.textAlign="center";g.fillText(ch==="E"?"PINTU":"LUBANG",X+cs/2,Y+cs*.3);g.restore()}}
   const mx=(st.x+.5)*cs,my=(st.y+.5)*cs;
   if(o.cat){const cx=(st.cx+.5)*cs,cy=(st.cy+.5)*cs;g.fillStyle=st.alert?"rgba(229,72,77,.22)":"rgba(255,200,60,.18)";g.beginPath();g.arc(cx,cy,cs*1.5,0,7);g.fill();mkCat(g,cx,cy,cs*.42,st.alert)}
-  mkMouse(g,mx,my,cs*.36,o.bawa,st.car?MKL[lv].icon:null,o.flip);
+  mkHero(g,mx,my,cs,o.bawa,mkPose(st,o),st.car?MKL[lv].icon:null,(o.face||1)*(o.flip?-1:1));
   if(o.fog){g.restore();g.save();const fx=ox+(o.flip?cs*C-mx:mx),fy=oy+my,rg=g.createRadialGradient(fx,fy,cs*.6,fx,fy,cs*1.9);rg.addColorStop(0,"rgba(6,8,18,0)");rg.addColorStop(1,"rgba(6,8,18,.93)");g.fillStyle=rg;g.fillRect(0,0,W,H)}
   g.restore()}
 function mkCat(g,x,y,r,alert){g.save();g.translate(x,y);g.fillStyle=alert?"#e5484d":"#f08c2e";g.beginPath();g.moveTo(-r*.85,-r*.3);g.lineTo(-r*.6,-r*1.15);g.lineTo(-r*.15,-r*.6);g.lineTo(r*.15,-r*.6);g.lineTo(r*.6,-r*1.15);g.lineTo(r*.85,-r*.3);g.closePath();g.fill();
   g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.ellipse(-r*.38,-r*.1,r*.22,r*.28,0,0,7);g.ellipse(r*.38,-r*.1,r*.22,r*.28,0,0,7);g.fill();g.fillStyle="#1d1a12";g.beginPath();g.ellipse(-r*.38,-r*.05,r*.08,r*.2,0,0,7);g.ellipse(r*.38,-r*.05,r*.08,r*.2,0,0,7);g.fill();
   g.fillStyle="#f4a7b9";g.beginPath();g.arc(0,r*.25,r*.1,0,7);g.fill();g.strokeStyle="#1d1a12";g.lineWidth=1.5;g.beginPath();[-1,1].forEach(s=>{g.moveTo(s*r*.2,r*.32);g.lineTo(s*r*1.1,r*.2);g.moveTo(s*r*.2,r*.4);g.lineTo(s*r*1.1,r*.5)});g.stroke();g.restore()}
+// ===== karakter tikus petualang (dari video user) =====
+const MKSP=["idle","sly","walk1","walk2","walk3","happy","happy2","scared","scared2","worried"],MKS={};MKSP.forEach(k=>{const im=new Image();im.src="kacau/"+k+".webp";im.onload=()=>{if(MK)mkHud()};MKS[k]=im});
+const mkTC={};
+function hexHue(h){const n=parseInt(h.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return 0;let H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return(H*60+360)%360}
+function mkTint(k,p){const color=col(p),key=k+color;if(mkTC[key])return mkTC[key];const im=MKS[k];if(!im||!im.complete||!im.naturalWidth)return null;
+  const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext("2d");g.drawImage(im,0,0);
+  try{const d=g.getImageData(0,0,c.width,c.height),a=d.data,th=hexHue(color)/360;
+    for(let i=0;i<a.length;i+=4){if(a[i+3]<20)continue;const r=a[i]/255,gg=a[i+1]/255,b=a[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,dd=mx-mn;if(dd<.06)continue;
+      const sat=dd/(1-Math.abs(2*l-1));let h=mx===r?((gg-b)/dd)%6:mx===gg?(b-r)/dd+2:(r-gg)/dd+4;h=(h*60+360)%360;
+      if(h>62&&h<170&&sat>.16&&l>.08&&l<.85){const S=Math.max(sat,.6),L=Math.min(.62,l*1.08),q=L<.5?L*(1+S):L+S-L*S,pp=2*L-q,f=t=>{t=(t+1)%1;return t<1/6?pp+(q-pp)*6*t:t<.5?q:t<2/3?pp+(q-pp)*(2/3-t)*6:pp};a[i]=f(th+1/3)*255;a[i+1]=f(th)*255;a[i+2]=f(th-1/3)*255}}
+    g.putImageData(d,0,0)}catch(e){}
+  c._url=null;mkTC[key]=c;return c}
+function mkImg(k,p,h,cls=""){const c=mkTint(k,p);let src="kacau/"+k+".webp";if(c){try{c._url=c._url||c.toDataURL("image/webp",.85);src=c._url}catch(e){}}
+  const f=fotoOf(p);return`<span class="mkhero ${cls}" style="--h:${h}px;--c:${col(p)}"><img src="${src}" alt="">${f?`<img class="mkface" src="${f}" alt="">`:""}</span>`}
+function mkPose(st,o){if(o.end)return o.end==="ok"?(Math.floor(performance.now()/300)%2?"happy":"happy2"):(Math.floor(performance.now()/260)%2?"scared":"scared2");
+  const d=st.cx!=null?Math.abs(st.cx-st.x)+Math.abs(st.cy-st.y):9;if(st.alert||d<=2)return Math.floor(performance.now()/220)%2?"scared":"scared2";
+  if(o.moving)return["walk1","walk2","walk3","walk2"][Math.floor(performance.now()/130)%4];if(st.noise>70)return"worried";return"idle"}
+function mkHero(g,x,y,cs,p,pose,item,face){const c=mkTint(pose,p)||MKS[pose];if(!c||!(c.width||c.naturalWidth)){mkMouse(g,x,y,cs*.36,p,item,false);return}
+  const H=cs*1.45,W=H*(c.width||c.naturalWidth)/(c.height||c.naturalHeight);g.save();g.translate(x,y+cs*.45);if(face<0)g.scale(-1,1);
+  g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(0,0,W*.38,cs*.09,0,0,7);g.fill();g.drawImage(c,-W/2,-H,W,H);g.restore();
+  if(item){g.font=`${cs*.42}px sans-serif`;g.textAlign="center";g.fillText(item,x+cs*.42,y+cs*.15)}}
 function mkMouse(g,x,y,r,p,item,flip){g.save();g.translate(x,y);if(flip)g.scale(-1,1);g.fillStyle="#9aa3ad";[[-.7,-.75],[.7,-.75]].forEach(([a,b])=>{g.beginPath();g.arc(a*r,b*r,r*.45,0,7);g.fill()});g.fillStyle="#f4a7b9";[[-.7,-.75],[.7,-.75]].forEach(([a,b])=>{g.beginPath();g.arc(a*r,b*r,r*.25,0,7);g.fill()});
   g.fillStyle="#9aa3ad";g.beginPath();g.arc(0,0,r,0,7);g.fill();const im=p?faceImg(p):null;if(im&&im.complete&&im.naturalWidth){g.save();g.beginPath();g.arc(0,0,r*.82,0,7);g.clip();g.drawImage(im,-r*.82,-r*.82,r*1.64,r*1.64);g.restore()}
   g.strokeStyle="#ffd23f";g.lineWidth=r*.12;g.beginPath();g.arc(0,0,r*.86,0,7);g.stroke();if(item){g.font=`${r*1.1}px sans-serif`;g.textAlign="center";g.fillText(item,r*.9,r*.9)}g.restore()}
 // --- layar besar ---
 function mkDraw(){const cv=$("mkCv");const M=MK;if(!cv||!M)return;const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);if(!W||!H)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   const g=cv.getContext("2d");g.setTransform(1,0,0,1,0,0);g.fillStyle="#0b0f1e";g.fillRect(0,0,W,H);
-  let st,o;if(M.phase==="replay"&&M.hist.length){const k=Math.min(M.hist.length-1,Math.floor((performance.now()-M.rp.t)/160)),h=M.hist[k];st={lv:M.mission,x:h.p[0],y:h.p[1],cx:h.c[0],cy:h.c[1],car:h.car,open:h.open,alert:false};o={cat:true,bawa:M.players.find(p=>M.roles[p]==="bawa")};
+  let st,o;if(M.phase==="replay"&&M.hist.length){const k=Math.min(M.hist.length-1,Math.floor((performance.now()-M.rp.t)/160)),h=M.hist[k];const hp=M.hist[Math.max(0,k-1)];st={lv:M.mission,x:h.p[0],y:h.p[1],cx:h.c[0],cy:h.c[1],car:h.car,open:h.open,alert:false};o={cat:true,bawa:M.players.find(p=>M.roles[p]==="bawa"),moving:hp.p[0]!==h.p[0]||hp.p[1]!==h.p[1],face:h.p[0]<hp.p[0]?-1:1,end:k>=M.hist.length-1?(M.end.ok?"ok":"fail"):null};
       mkRender(g,W,H,st,o);g.fillStyle="rgba(255,255,255,.08)";g.fillRect(0,0,W,H);const evs=M.hist.slice(Math.max(0,k-12),k+1).flatMap(x=>x.ev||[]).slice(-2);g.font=`800 ${Math.round(H*.045)}px "Baloo 2",sans-serif`;g.textAlign="center";
       evs.forEach((e,i)=>{const tw=g.measureText(e).width+40*dpr,bx=W/2-tw/2,by=H*.08+i*H*.08;g.fillStyle="#fff";g.strokeStyle="#1d1a12";g.lineWidth=4*dpr;g.beginPath();g.roundRect(bx,by,tw,H*.065,16*dpr);g.fill();g.stroke();g.fillStyle="#1d1a12";g.fillText(e,W/2,by+H*.047)});
       g.fillStyle="#e5484d";g.font=`800 ${Math.round(H*.04)}px "Baloo 2",sans-serif`;g.textAlign="left";g.fillText("● TAYANGAN ULANG (lambat)",20*dpr,H-20*dpr);return}
   const v=M.vis,a=.25;v.x+=(M.pos[0]-v.x)*a;v.y+=(M.pos[1]-v.y)*a;v.cx+=(M.cat.x-v.cx)*.2;v.cy+=(M.cat.y-v.cy)*.2;
-  st={lv:M.mission,x:v.x,y:v.y,cx:v.cx,cy:v.cy,car:M.car,open:M.open&&performance.now()-M.open.at<700?M.open.c:null,alert:!!M.cat.alert};
+  st={lv:M.mission,x:v.x,y:v.y,cx:M.cat.x,cy:M.cat.y,car:M.car,open:M.open&&performance.now()-M.open.at<700?M.open.c:null,alert:!!M.cat.alert,noise:M.noise};
   const sh=M.shakeT&&performance.now()-M.shakeT<500?(Math.random()-.5)*12*dpr:0;g.translate(sh,0);
-  mkRender(g,W,H,st,{fog:true,bawa:M.players.find(p=>M.roles[p]==="bawa")});
-  if(M.phase==="brief"){g.setTransform(1,0,0,1,0,0);g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,0,W,H);g.fillStyle="#ffd23f";g.textAlign="center";g.font=`800 ${Math.round(H*.08)}px "Baloo 2",sans-serif`;g.fillText(`Misi ${M.mission+1}: ${MKL[M.mission].name}`,W/2,H*.38);
-    g.fillStyle="#fff";g.font=`700 ${Math.round(H*.04)}px Nunito,sans-serif`;g.fillText(MKL[M.mission].goalTxt,W/2,H*.48);g.font=`800 ${Math.round(H*.12)}px "Baloo 2",sans-serif`;g.fillStyle="#ffd23f";g.fillText(M.brief>0?M.brief:"Mulai!",W/2,H*.7);
-    g.font=`700 ${Math.round(H*.032)}px Nunito,sans-serif`;g.fillStyle="#cfe0ea";g.fillText("Cek peranmu di HP… dan jangan percaya siapa pun 🤫",W/2,H*.82)}}
+  const fog={fog:true,bawa:M.players.find(p=>M.roles[p]==="bawa"),moving:performance.now()-M.lastMove<330,face:M.face||1,end:M.phase==="result"||M.phase==="vote"?(M.end&&M.end.ok?"ok":"fail"):null};mkRender(g,W,H,{...st,cx:M.cat.x,cy:M.cat.y},fog);
+  if(M.phase==="brief"){g.setTransform(1,0,0,1,0,0);g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,0,W,H);g.fillStyle="#ffd23f";g.textAlign="center";g.font=`800 ${Math.round(H*.08)}px "Baloo 2",sans-serif`;g.fillText(`Misi ${M.mission+1}: ${MKL[M.mission].name}`,W/2,H*.36);
+    g.fillStyle="#fff";g.font=`700 ${Math.round(H*.04)}px Nunito,sans-serif`;g.fillText(MKL[M.mission].goalTxt,W/2,H*.46);g.font=`800 ${Math.round(H*.1)}px "Baloo 2",sans-serif`;g.fillStyle="#ffd23f";g.fillText(M.brief>0?M.brief:"Mulai!",W/2,H*.2);
+    g.font=`700 ${Math.round(H*.032)}px Nunito,sans-serif`;g.fillStyle="#cfe0ea";g.fillText("Cek peranmu di HP… dan jangan percaya siapa pun 🤫",W/2,H*.93);
+    M.players.forEach((p,i)=>{const c=mkTint(i===1?"idle":i===0?"walk3":"happy",p);if(!c)return;const hh=H*.26,ww=hh*c.width/c.height,x=W/2+(i-1)*W*.2;g.drawImage(c,x-ww/2,H*.6,ww,hh);g.font=`800 ${Math.round(H*.03)}px "Baloo 2",sans-serif`;g.fillStyle=col(p);g.fillText(nm(p),x,H*.89)})}}
 function mkHud(){const M=MK;if(!M)return;const L1=MKL[M.mission];
   $("mkInfo").innerHTML=`<b>Misi ${M.mission+1}/${MKL.length} · ${esc(L1.name)}</b><span>${L1.icon} ${esc(L1.goalTxt)}</span>`;
-  $("mkTeam").innerHTML=M.players.map(p=>{const r=MKR[M.roles[p]],voted=M.phase==="vote"&&M.votes[p];return`<li style="--c:${col(p)}">${av(p)}<div><b>${esc(nm(p))}</b><small>${r.ic} ${r.n}${voted?" · sudah memilih":""}</small></div><em>${M.pts[p]}</em></li>`}).join("");
+  $("mkTeam").innerHTML=M.players.map(p=>{const r=MKR[M.roles[p]],voted=M.phase==="vote"&&M.votes[p];return`<li style="--c:${col(p)}">${mkImg(M.phase==="result"&&M.res&&M.res.biang===p?"worried":M.roles[p]==="bawa"?"walk3":"idle",p,52)}<div><b>${esc(nm(p))}</b><small>${r.ic} ${r.n}${voted?" · sudah memilih":""}</small></div><em>${M.pts[p]}</em></li>`}).join("");
   const box=$("mkStat");
   if(M.phase==="vote"){const left=Math.max(0,Math.ceil((M.voteEnd-performance.now())/1000));box.innerHTML=`<div class="mkbig">${M.end.ok?"🏆 Misi berhasil!":"💀 Misi gagal!"}</div><p>${esc(M.end.why)}</p><div class="mkvote">🗳️ Siapa Biang Kerok-nya? Pilih di HP… <b>${left}</b></div>`}
   else if(M.phase==="result"){const R=M.res;box.innerHTML=`<div class="mkbig">👑 Biang Kerok: ${R.biang?esc(nm(R.biang)):"seri, tidak ada"}</div>
     <div class="mkreveal">🕵️ Pengkhianat sebenarnya: <b style="color:${col(M.traitor)}">${esc(nm(M.traitor))}</b><br>${R.caught?"Ketahuan! Tim dapat bonus poin 🎉":"Lolos tanpa ketahuan! 😈"}</div>
-    <div class="mkcrown">${M.players.map(p=>`<span class="${p===R.biang?"crowned":""}">${p===R.biang?"<i>👑</i>":""}${av(p)}<small>${esc(nm(p))} · ${R.cnt[p]||0} suara</small></span>`).join("")}</div>
+    <div class="mkcrown">${M.players.map(p=>`<span class="${p===R.biang?"crowned":""}">${p===R.biang?"<i>👑</i>":""}${mkImg(p===R.biang?"worried":M.end.ok?"happy":"scared",p,72)}<small>${esc(nm(p))} · ${R.cnt[p]||0} suara</small></span>`).join("")}</div>
     <button class="btn" id="mkNextB" style="margin-top:12px">${M.mission>=MKL.length-1?"Lihat juara":"Misi berikutnya ➜"}</button>`}
   else if(M.phase==="replay")box.innerHTML=`<div class="mkbig">${M.end.ok?"🏆 Misi berhasil!":"💀 Misi gagal!"}</div><p>${esc(M.end.why)}</p><p class="muted2">Lihat tayangan ulang — siapa yang salah?</p>`;
   else box.innerHTML=`<div class="mkmeters"><div><small>Waktu</small><b id="mkTl">${Math.ceil(M.tl)}</b></div><div style="flex:1"><small>Kebisingan ${M.cat.alert?"· KUCING MENGEJAR!":""}</small><span class="mknoise"><i id="mkNz" style="width:${Math.min(100,M.noise)}%"></i></span></div></div>
     ${M.chaos?`<div class="mkchaos">${MKCH[M.chaos.k]}</div>`:""}<ul class="mkfeed">${M.feed.map(f=>`<li>${f.ic} ${esc(f.t)}</li>`).join("")}</ul>`;}
 setInterval(()=>{if(MK&&MK.phase==="play"){const t=$("mkTl"),n=$("mkNz");if(t)t.textContent=Math.ceil(MK.tl);if(n){n.style.width=Math.min(100,MK.noise)+"%";n.parentNode.classList.toggle("hot",MK.noise>70)}if(!t)mkHud();if(MK.feed[0]&&MK.feed[0].at>(MK._fa||0)){MK._fa=MK.feed[0].at;mkHud()}}},300);
 document.addEventListener("click",e=>{if(e.target.closest("#mkNextB"))mkNext()});
+$("mkTrSnd").onclick=()=>{const v=$("mkTrailer");v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play().catch(()=>{})}$("mkTrSnd").textContent=v.muted?"🔇 Nyalakan suara":"🔊 Matikan suara"};
 $("mkExit").onclick=()=>modal(`<h2>Keluar ke lobi?</h2><p>Misi Kacau ini akan diakhiri.</p><div class="row"><button class="btn" data-a="lobby">Ya, ke lobi</button><button class="btn alt" data-a="close">Batal</button></div>`);
 // --- HP pemain ---
 const CK={};
 function ctlKacau(m){if(!C.seat)return;
   if(m.t==="mkr"){Object.assign(CK,{lv:m.lv,role:m.role,traitor:m.traitor,sniff:m.sniff,team:m.team,st:null,sab:false,phase:"brief"});const r=MKR[m.role];
-    ctl(`<div class="msg pop mkrole"><div class="badge">Misi ${m.lv+1} · ${esc(MKL[m.lv].name)}</div><div style="font-size:64px">${r.ic}</div><h2>Kamu ${r.n}</h2><p>${r.d}</p>
+    ctl(`<div class="msg pop mkrole"><div class="badge">Misi ${m.lv+1} · ${esc(MKL[m.lv].name)}</div><div class="mkrolehero">${mkImg(m.traitor?"sly":m.role==="bawa"?"walk3":m.role==="intai"?"idle":"happy",C.seat,170)}<span>${r.ic}</span></div><h2>Kamu ${r.n}</h2><p>${r.d}</p>
       ${m.sniff?`<p class="mksniff" style="--c:${MKC[m.sniff][1]}">👃 Kamu mencium bau ${MKL[m.lv].item} dari lemari <b>${MKC[m.sniff][0].toUpperCase()}</b>! Rahasiakan… atau kasih tahu tim.</p>`:""}
       ${m.traitor?`<p class="mktraitor">🤫 RAHASIA: kamu <b>pengkhianat</b>! Diam-diam gagalkan misi tanpa ketahuan. Kamu punya 1 sabotase.</p>`:`<p class="muted2">Hati-hati, salah satu temanmu mungkin pengkhianat…</p>`}
       <small style="color:#a9c4d3">Tim: ${m.team.map(t=>`${esc(t.n)} (${MKR[t.r].n})`).join(" · ")}</small></div>`);try{navigator.vibrate&&navigator.vibrate(m.traitor?[80,60,80,60,200]:120)}catch(e){}return}
   if(m.t==="mks"){CK.st=m;if(m.ph==="play"&&CK.phase!=="play"){CK.phase="play";ctlMkPlay()}else if(CK.phase==="play")ctlMkUpd();return}
   if(m.t==="mkbuzz"){if(CK.role==="bawa")try{navigator.vibrate&&navigator.vibrate(m.d<=1?[200]:[40,60,40])}catch(e){}const w=$("mkWarn");if(w){w.textContent=m.d<=1?"😱 Ada yang bernapas di dekatmu!":"…ada suara langkah di dekatmu";w.classList.add("on");clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove("on"),900)}return}
   if(m.t==="mkend"){CK.phase="end";ctlMsg(m.ok?"Misi berhasil! 🏆":"Misi gagal! 💀",esc(m.why)+"<br>Lihat tayangan ulang di layar besar…");return}
-  if(m.t==="mkvote"){CK.phase="vote";ctl(`<div class="msg pop"><div style="font-size:54px">🗳️</div><h2>Siapa Biang Kerok-nya?</h2><p>Tunjuk siapa yang paling bikin kacau… atau yang kamu curigai pengkhianat!</p><div class="lks">${m.cands.filter(c=>c.s!==C.seat).map(c=>`<button class="lk mkvt" data-v="${c.s}" style="--c:${col(c.s)}"><b style="font-size:22px">${esc(c.n)}</b><small>${esc(c.r)}</small></button>`).join("")}</div></div>`);return}
+  if(m.t==="mkvote"){CK.phase="vote";ctl(`<div class="msg pop"><div style="font-size:54px">🗳️</div><h2>Siapa Biang Kerok-nya?</h2><p>Tunjuk siapa yang paling bikin kacau… atau yang kamu curigai pengkhianat!</p><div class="lks">${m.cands.filter(c=>c.s!==C.seat).map(c=>`<button class="lk mkvt" data-v="${c.s}" style="--c:${col(c.s)}">${mkImg("worried",c.s,70)}<b style="font-size:20px">${esc(c.n)}</b><small>${esc(c.r)}</small></button>`).join("")}</div></div>`);return}
   if(m.t==="mkres"){CK.phase="res";const me=m.biang===C.seat;ctlMsg(me?"👑 Kamu Biang Kerok-nya!":m.biang?`👑 ${esc(m.bn)} Biang Kerok!`:"Tidak ada Biang Kerok",`Pengkhianatnya: <b>${esc(m.tn)}</b> — ${m.caught?"ketahuan!":"lolos! 😈"}<br>Poinmu: ${m.pts[C.seat]||0}`);if(me)try{navigator.vibrate&&navigator.vibrate([100,50,100,50,300])}catch(e){}return}
   if(m.t==="mkover"){const pos=m.rank.indexOf(C.seat)+1;ctlMsg(pos===1?"Kamu juara Misi Kacau! 🏆":`Peringkat #${pos}`,`Poin: ${m.pts[C.seat]||0} · 👑 Biang Kerok Sejati: ${esc(m.bkn)}`);return}}
 function ctlMkPlay(){const r=CK.role,sab=CK.traitor?`<div class="mksab" id="mkSab"><small>🤫 Sabotase (1×)</small><button data-k="berisik">📢 Bikin berisik</button><button data-k="mundur">🌀 Kacaukan arah</button></div>`:"";
@@ -1668,7 +1699,8 @@ function ctlMkPlay(){const r=CK.role,sab=CK.traitor?`<div class="mksab" id="mkSa
 function ctlMkUpd(){const m=CK.st;if(!m)return;const ln=$("mkLine");
   if(CK.role==="intai"){const cv=$("mkMap");if(cv){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth*dpr,H=cv.clientHeight*dpr;cv.width=W;cv.height=H;const g=cv.getContext("2d");
       if(m.ch&&m.ch.k==="gelap"&&Math.random()>.15){g.fillStyle="#05060c";g.fillRect(0,0,W,H);g.fillStyle="#ffd23f";g.font=`800 ${H*.07}px "Baloo 2"`;g.textAlign="center";g.fillText("💡 LAMPU MATI!",W/2,H/2)}
-      else mkRender(g,W,H,{lv:m.lv,x:m.p[0],y:m.p[1],cx:m.c[0],cy:m.c[1],car:m.car,open:m.open,alert:m.alert},{cat:true,flip:m.ch&&m.ch.k==="balik"})}
+      else{const lp=CK.lp||m.p,mv=lp[0]!==m.p[0]||lp[1]!==m.p[1];if(mv){CK.mvAt=performance.now();if(lp[0]!==m.p[0])CK.face=m.p[0]>lp[0]?1:-1}CK.lp=m.p;
+        mkRender(g,W,H,{lv:m.lv,x:m.p[0],y:m.p[1],cx:m.c[0],cy:m.c[1],car:m.car,open:m.open,alert:m.alert,noise:m.noise},{cat:true,flip:m.ch&&m.ch.k==="balik",bawa:(CK.team.find(t=>t.r==="bawa")||{}).s,moving:performance.now()-(CK.mvAt||0)<400,face:CK.face||1})}}
     if(ln)ln.textContent=`⏱ ${m.tl} dtk · 🔊 ${m.noise}%${m.alert?" · KUCING MENGEJAR!":""}${m.car?" · barang sudah dibawa!":""}`}
   else if(CK.role==="buka"){const d=$("mkDoors");if(d){const lab="ABCD".split(""),sw=m.ch&&m.ch.k==="tukar";const key=lab.join("")+(sw?"x":"");if(d.dataset.k!==key){d.dataset.k=key;const vis=sw?shuf(lab):lab;
       d.innerHTML=lab.map((c,i)=>{const show=vis[i];return`<button class="mkdoor" data-c="${c}" style="--c:${MKC[show][1]}">🚪<b>${MKC[show][0]}</b></button>`}).join("")}}
