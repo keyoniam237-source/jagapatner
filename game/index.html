@@ -160,6 +160,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .pod b{display:block;font:800 18px "Baloo 2";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pod span{font:800 40px "Baloo 2"}
 .pod.top{padding-top:26px;box-shadow:0 0 0 4px var(--sun)}
+.hidq .ans{position:relative;pointer-events:none}.hidq .ans>*{opacity:0}.hidq .ans::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:800 34px/1 "Baloo 2";color:rgba(255,255,255,.85)}
+.flipin{animation:flipin .45s cubic-bezier(.2,1.4,.4,1) both}@keyframes flipin{0%{transform:rotateX(90deg) scale(.9);opacity:.3}100%{transform:none;opacity:1}}
 .qcnt{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9999;pointer-events:none;font:800 clamp(110px,26vw,240px)/1 "Baloo 2";color:#fff;text-shadow:0 10px 0 #b3261e,0 0 40px rgba(229,72,77,.8);opacity:0}
 .qcnt.on{opacity:1;animation:cntp .9s ease-out forwards}@keyframes cntp{0%{transform:translate(-50%,-50%) scale(1.8);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(.8);opacity:0}}
 .qcnt.dumb{color:#ffd23f;font-size:clamp(56px,13vw,130px);text-shadow:0 8px 0 #7a1d1d;animation:dumbp 2.6s ease-out forwards;white-space:nowrap}@keyframes dumbp{0%{transform:translate(-50%,-50%) scale(.3) rotate(-12deg);opacity:0}15%{transform:translate(-50%,-50%) scale(1.15) rotate(4deg);opacity:1}25%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}85%{opacity:1}100%{opacity:0}}
@@ -749,13 +751,13 @@ function talk(parts,L,keep,onDone){if(!TTS_OK||tts==="off")return;if(!keep)hush(
 const langNow=en=>tts==="en"?"en":tts==="id"?"id":en?"en":"id";
 const fixId=t=>String(t).replace(/_{2,}/g," titik-titik ").replace(/…/g,"").replace(/\+/g," tambah ").replace(/×/g," kali ").replace(/−/g," kurang ").replace(/ : /g," dibagi ").replace(/²/g," kuadrat").replace(/%/g," persen").replace(/=/g," sama dengan berapa").replace(/₂/g,"2").replace(/°C/g," derajat Celsius").replace(/km\/detik/g,"kilometer per detik").replace(/"/g,"");
 const fixEn=t=>String(t).replace(/_{2,}/g," blank ").replace(/…/g,"").replace(/"/g,"");
-function speak(cur,enFlag,n,last,onDone){if(!cur)return;const L=langNow(enFlag??isEn(cur)),f=L==="en"?fixEn:fixId,o=cur.opts.map(f),parts=[];
+function speak(cur,enFlag,n,last,onDone,qOnly){if(!cur)return;const L=langNow(enFlag??isEn(cur)),f=L==="en"?fixEn:fixId,o=cur.opts.map(f),parts=[];
   if(n)parts.push(L==="en"?{t:pick(last?["Final question!","Last one, focus!"]:[`Question ${n}!`,`Here comes question ${n}!`,`Question number ${n}!`]),r:1.08,p:1.22,w:260}
                           :{t:pick(last?["Soal terakhir! Fokus ya!","Ini dia, soal terakhir!"]:[`Soal nomor ${n}!`,`Pertanyaan ke-${n}!`,`Ini dia, soal ${n}!`]),r:1.08,p:1.22,w:260});
   let q=f(cur.q).trim();const ask=!/[?.!]$/.test(q);
   parts.push({t:q+(ask?(L==="en"?"?":"…"):""),r:.94,p:1.02,w:420});
-  parts.push({t:L==="en"?"Is it":"Pilihannya",r:1,p:1.08,w:160});
-  o.forEach((x,i)=>parts.push({t:(i===o.length-1?(L==="en"?"or, ":"atau, "):"")+x+(i===o.length-1?"?":","),r:.95,p:i===o.length-1?1.15:1.05,w:240}));
+  if(!qOnly)parts.push({t:L==="en"?"Is it":"Pilihannya",r:1,p:1.08,w:160});
+  if(!qOnly)o.forEach((x,i)=>parts.push({t:(i===o.length-1?(L==="en"?"or, ":"atau, "):"")+x+(i===o.length-1?"?":","),r:.95,p:i===o.length-1?1.15:1.05,w:240}));
   talk(parts,L,false,onDone)}
 function announce(kind,d={}){const L=tts==="en"?"en":"id",E=L==="en";let P=[];
   if(kind==="win")P=[{t:E?pick(["Yes!","Brilliant!","Amazing!"]):pick(["Yeay!","Mantap!","Luar biasa!","Hebat!"]),r:1.12,p:1.35,w:120},{t:E?`${d.name} is the fastest! One point!`:pick([`${d.name} paling cepat! Satu poin!`,`${d.name} menyambar poinnya!`,`Poin untuk ${d.name}!`]),r:1.08,p:1.25}];
@@ -968,7 +970,7 @@ function hostMsg(m){if(ROLE!=="host"||!m||m.room!==ROOM)return;
   else if(m.t==="lcol"&&GAME==="ludo"&&!L){const c=m.c===null?null:+m.c;if(c===null||(c>=0&&c<4&&!active().some(q=>q!==s&&P[q].lc===c))){P[s].lc=c;SFX.tap();drawSeats()}sendLcols()}
   else if(m.t==="leave"){if(G){P[s].on=false;P[s].last=0;hud()}else{P[s].id=null;P[s].on=false}drawSeats()}
 }
-function qMsg(s){return{t:"q",room:ROOM,qid:G.qid,l:G.l,n:G.i+1,cat:CATS[G.cur.cat],q:G.cur.q,opts:G.cur.opts,en:isEn(G.cur),left:Math.max(0,G.t),gone:G.gone,locked:s in G.picks}}
+function qMsg(s){return{t:"q",room:ROOM,qid:G.qid,l:G.l,n:G.i+1,cat:CATS[G.cur.cat],q:G.cur.q,opts:G.cur.opts,en:isEn(G.cur),left:G.open?Math.max(0,G.t):0,open:!!G.open,gone:G.gone,locked:s in G.picks}}
 function syncPlayer(s){if(GAME==="kacau"&&MK&&MK.players.includes(s)){const M=MK;NET.send({t:"mkr",room:ROOM,to:P[s].id,lv:M.mission,role:M.roles[s],traitor:s===M.traitor,sniff:M.roles[s]==="bawa"?M.target:null,team:M.players.map(q=>({s:q,n:nm(q),r:M.roles[q]}))});setTimeout(()=>mkSync(),300);return}
   if(GAME==="adu"&&AD){NET.send({t:"ad",room:ROOM,to:P[s].id,phase:AD.phase,msg:AD.msg,score:AD.score,alive:AD.ch?Object.fromEntries(Object.values(AD.ch).map(c=>[c.p,c.alive])):{},map:AD.map?AD.map.name:""});return}
   if(GAME==="ludo"&&L){NET.send({t:"lt",room:ROOM,to:P[s].id,...ldState()});return}
@@ -1014,25 +1016,31 @@ function nextQ(){
   $("catTxt").textContent=CATS[G.cur.cat];$("qTxt").textContent=G.cur.q;$("qcard").classList.remove("pop");void $("qcard").offsetWidth;$("qcard").classList.add("pop");
   if(ROLE==="local")[1,2].forEach(p=>$("o"+p).innerHTML=G.cur.opts.map((o,j)=>`<button class="ans o${j}" data-p="${p}" data-j="${j}">${shape(j)}<span>${esc(o)}</span><span class="k">${KEYS[p][j].toUpperCase()}</span></button>`).join(""));
   else $("grid").innerHTML=G.cur.opts.map((o,j)=>`<div class="ans o${j}">${shape(j)}<span>${esc(o)}</span></div>`).join("");
-  if(ROLE==="host")active().forEach(syncPlayer);hud();G.hold=0;readQ(G.i+1,G.i===Q_PER-1);
+  if(ROLE==="host")active().forEach(syncPlayer);G.open=false;optBoxes().forEach(b=>b.classList.add("hidq"));hud();readQ(G.i+1,G.i===Q_PER-1);
 }
 function outOfQ(){clearInterval(tick);G.phase="end";hush();bcast({t:"wait",txt:"Semua soal di kategori ini sudah pernah keluar. Menunggu host…"});
   modal(`<h2>Soal habis</h2><p>Semua soal di kategori yang dipilih sudah pernah ditanyakan di perangkat ini, jadi tidak ada yang diulang. Pilih kategori lain (Matematika selalu membuat soal baru), atau reset riwayat soal di lobi.</p><div class="row"><button class="btn" data-a="lobby">Ke lobi</button></div>`)}
 // alur jawab: soal dibacakan, lalu hitungan 1-2-3, setelah "tiga" waktu habis
 function ringShow(t,p,red){$("ringT").textContent=t;$("ringC").setAttribute("stroke-dashoffset",175.9*(1-p));$("ringC").setAttribute("stroke",red?"#e5484d":"#ffd23f")}
-function readQ(n,last){clearInterval(tick);const tok=++G.cdTok||(G.cdTok=1),qid=G.qid;ringShow("🔊",1,false);bcast({t:"cnt",qid,n:0});
-  let fired=false;const after=()=>{if(fired)return;fired=true;if(!G||G.phase!=="ask"||G.qid!==qid||G.cdTok!==tok)return;const h=G.hold||0;G.hold=0;startCount(h)};
-  const c=G.cur,len=(c.q+c.opts.join(" ")).length;
-  if(TTS_OK&&tts!=="off"){setTimeout(()=>{if(G&&G.phase==="ask"&&G.qid===qid)speak(c,undefined,n,last,after)},250);setTimeout(after,Math.min(40000,6000+len*120))}
-  else setTimeout(after,Math.min(9000,1800+len*45))}
+function readQ(n,last){clearInterval(tick);const tok=G.cdTok=(G.cdTok||0)+1,qid=G.qid;ringShow("🔊",1,false);bcast({t:"cnt",qid,n:0});
+  let fired=false;const after=()=>{if(fired)return;fired=true;if(!G||G.phase!=="ask"||G.qid!==qid||G.cdTok!==tok)return;startCount(0)};
+  const c=G.cur,len=c.q.length;
+  if(TTS_OK&&tts!=="off"){setTimeout(()=>{if(G&&G.phase==="ask"&&G.qid===qid)speak(c,undefined,n,last,after,true)},250);setTimeout(after,Math.min(30000,5000+len*120))}
+  else setTimeout(after,Math.min(7000,1500+len*45))}
+function optBoxes(){return ROLE==="local"?[$("o1"),$("o2")]:[$("grid")]}
 function startCount(delay){const tok=G.cdTok=(G.cdTok||0)+1,qid=G.qid,ok=()=>G&&G.phase==="ask"&&G.qid===qid&&G.cdTok===tok;
   if(delay){let w=delay/1000;ringShow(Math.ceil(w),1,false);const iv=setInterval(()=>{if(!ok()){clearInterval(iv);return}w-=.1;ringShow(Math.max(0,Math.ceil(w)),Math.max(0,w/(delay/1000)),false);if(w<=0)clearInterval(iv)},100)}
   setTimeout(function step(n){if(!ok())return;
-    if(n>3){reveal(0);return}
+    if(n>3){openQ();return}
     const L=langNow(isEn(G.cur)),E=L==="en",word=E?["One!","Two!","Three!"][n-1]:["Satu!","Dua!","Tiga!"][n-1];
     ringShow(n,1-n/3,true);const o=$("qCnt");o.className="qcnt";void o.offsetWidth;o.textContent=n;o.className="qcnt on";
     SFX.tick();if(n===3)tone(1200,.12,"square",.06);talk([{t:word,r:1.15,p:1.2}],L);bcast({t:"cnt",qid,n});
     setTimeout(()=>step(n+1),1100)},delay,1)}
+function openQ(){if(!G||G.phase!=="ask"||G.open)return;G.open=true;G.t=G.tMax=dur(G.l);G.t0=performance.now();
+  optBoxes().forEach(b=>{b.classList.remove("hidq");[...b.children].forEach((x,j)=>{x.classList.remove("flipin");void x.offsetWidth;x.style.animationDelay=j*70+"ms";x.classList.add("flipin")})});
+  SFX.go();bcast({t:"cnt",qid:G.qid,n:4,left:G.t});hud();runTimer();
+  const L=langNow(isEn(G.cur)),f=L==="en"?fixEn:fixId,o=G.cur.opts.map(f);
+  talk([{t:L==="en"?"Choose!":"Pilih!",r:1.15,p:1.3,w:150},...o.map((x,i)=>({t:(i===o.length-1?(L==="en"?"or ":"atau "):"")+x+(i===o.length-1?"?":","),r:1.05,p:1.05,w:120}))],L)}
 function dumbShow(){const o=$("qCnt");o.className="qcnt";void o.offsetWidth;o.textContent="Bodoh kalian! 🤪";o.className="qcnt dumb"}
 function runTimer(){clearInterval(tick);let last=Math.ceil(G.t);
   tick=setInterval(()=>{if(!G||G.phase!=="ask"){clearInterval(tick);return}G.t-=.1;const p=Math.max(0,G.t/G.tMax);
@@ -1040,7 +1048,7 @@ function runTimer(){clearInterval(tick);let last=Math.ceil(G.t);
     if(s!==last){last=s;if(s<=5&&s>0)SFX.tick()}
     if(G.t<=0){clearInterval(tick);reveal(0)}},100)}
 function choose(p,j){
-  if(!G||G.phase!=="ask"||p in G.picks||G.gone.includes(j))return;
+  if(!G||G.phase!=="ask"||!G.open||p in G.picks||G.gone.includes(j))return;
   G.picks[p]=j;const ok=G.cur.opts.indexOf(G.cur.a),ms=performance.now()-G.t0;
   if(ROLE==="local"){const kids=[...$("o"+p).children];kids.forEach(x=>x.disabled=true);kids[j].classList.add("pick")}
   if(j===ok){G.ms=ms;reveal(p);return}
@@ -1075,13 +1083,13 @@ function endLevel(){
   else if(win)modal(`<h2>Pulau ${l} ditaklukkan!</h2><div class="stars">${"★".repeat(r)}${"☆".repeat(3-r)}</div>${pod}<p>${who}. Tim menjawab benar ${G.good} dari ${Q_PER} soal. Pulau ${l+1} · ${LV[l]} kini terbuka.</p><div class="row"><button class="btn" data-a="next">Lanjut level ${l+1}</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`);
   else modal(`<h2>Misi belum berhasil</h2>${pod}<p>${G.hearts<=0?"Nyawa tim habis.":`Tim menjawab benar ${G.good}, target ${target(l)}.`} ${who}. Baca soal dengan teliti — jawaban salah mengunci giliranmu.</p><div class="row"><button class="btn" data-a="retry">Coba lagi</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`);
 }
-$("hRead").onclick=()=>{if(G&&G.cur&&G.phase==="ask"){$("qCnt").className="qcnt";readQ(0,false)}};
-$("h50").onclick=()=>{if(!G||G.phase!=="ask"||!G.c50)return;G.c50--;const ok=G.cur.opts.indexOf(G.cur.a),picked=Object.values(G.picks);
+$("hRead").onclick=()=>{if(!G||!G.cur||G.phase!=="ask")return;if(G.open)speak(G.cur);else{$("qCnt").className="qcnt";readQ(0,false)}};
+$("h50").onclick=()=>{if(G&&!G.open){toast("Tunggu pilihan jawaban muncul");return}if(!G||G.phase!=="ask"||!G.c50)return;G.c50--;const ok=G.cur.opts.indexOf(G.cur.a),picked=Object.values(G.picks);
   let cand=[0,1,2,3].filter(j=>j!==ok&&!picked.includes(j));if(cand.length<2)cand=[0,1,2,3].filter(j=>j!==ok);
   G.gone=shuf(cand).slice(0,2);
   const hideIn=box=>G.gone.forEach(j=>box.children[j]&&box.children[j].classList.add("gone"));
   if(ROLE==="local")[1,2].forEach(p=>hideIn($("o"+p)));else hideIn($("grid"));bcast({t:"gone",qid:G.qid,gone:G.gone});SFX.tap();hud()};
-$("hTime").onclick=()=>{if(!G||G.phase!=="ask"||!G.cTime)return;G.cTime--;if(/^[123]$/.test($("ringT").textContent)){$("qCnt").className="qcnt";startCount(10000)}else G.hold=(G.hold||0)+10000;toast("+10 detik");SFX.tap();hud()};
+$("hTime").onclick=()=>{if(!G||G.phase!=="ask"||!G.cTime)return;if(!G.open){toast("Tunggu pilihan jawaban muncul");return}G.cTime--;G.t+=10;G.tMax=Math.max(G.tMax,G.t);bcast({t:"time",qid:G.qid,left:G.t});toast("+10 detik");SFX.tap();hud()};
 $("bPause").onclick=()=>{if(!G)return;hush();const was=G.phase;if(was==="ask")clearInterval(tick);bcast({t:"pause"});
   modal(`<h2>Jeda</h2><p>Permainan dihentikan sementara.</p><div class="row"><button class="btn" data-a="resume" data-was="${was}">Lanjutkan</button><button class="btn alt" data-a="lobby">Keluar ke lobi</button></div>`)};
 $("modal").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;closeModal();SFX.tap();
@@ -1150,7 +1158,10 @@ function playerMsg(m){if(ROLE!=="player"||!m||m.room!==ROOM)return;if(m.to&&m.to
   else if(m.t==="lock"&&m.seat===C.seat&&m.qid===C.qid){clearInterval(C.timer);ctlMsg("Salah!","Kamu terkunci di soal ini. Tunggu lawan…");SFX.bad()}
   else if(m.t==="gone"&&m.qid===C.qid)m.gone.forEach(j=>{const b=document.querySelector(`#ctlBody .ans[data-j="${j}"]`);if(b)b.classList.add("gone")});
   else if(m.t==="time"&&m.qid===C.qid){C.deadline=performance.now()+m.left*1000;C.dur=Math.max(C.dur,m.left)}
-  else if(m.t==="cnt"&&m.qid===C.qid){const e=$("cCnt"),b=$("cBar");if(m.n){C.dur=3;C.deadline=performance.now()+(4-m.n)*1100;if(e){e.textContent=m.n;e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}try{navigator.vibrate&&navigator.vibrate(m.n===3?120:40)}catch(x){}}else{C.dur=1;C.deadline=performance.now()+9e8;if(e)e.textContent=""}}
+  else if(m.t==="cnt"&&m.qid===C.qid){const e=$("cCnt"),g=document.querySelector("#ctlBody .cgrid");
+    if(m.n===4){C.q.open=true;C.dur=m.left;C.deadline=performance.now()+m.left*1000;if(e)e.textContent="";if(g){g.classList.remove("hidq");[...g.children].forEach((x,j)=>{x.style.animationDelay=j*70+"ms";x.classList.add("flipin")})}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(x){}}
+    else if(m.n){C.dur=1;C.deadline=performance.now()+9e8;if(e){e.textContent=m.n;e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}try{navigator.vibrate&&navigator.vibrate(m.n===3?120:40)}catch(x){}}
+    else{C.dur=1;C.deadline=performance.now()+9e8;if(g)g.classList.add("hidq");if(e)e.textContent=""}}
   else if(m.t==="rev"&&m.qid===C.qid){C.pts=m.tot[C.seat]||0;$("mePts").textContent=C.pts;
     if(m.w===C.seat){ctlMsg("Tercepat! +1","Jawabanmu benar dan paling cepat.",`<div class="badge">★ ${m.sc[C.seat]} poin di level ini</div>`);SFX.good();confetti(60)}
     else if(m.w)ctlMsg("Kalah cepat",esc(m.wn)+" lebih cepat. Jawaban benar: "+esc(m.a));else ctlMsg("Bodoh kalian! 🤪","Tidak ada yang benar. Jawaban benar: "+esc(m.a))}
@@ -1161,13 +1172,13 @@ function playerMsg(m){if(ROLE!=="player"||!m||m.room!==ROOM)return;if(m.to&&m.to
   else if(m.t==="bye"){ctlMsg(m.to?"Keluar dari room":"Room ditutup",m.to?"Host mengeluarkanmu dari room.":"Host keluar dari permainan.","");clearInterval(hb);NET.close();ROLE=null}
 }
 function showQ(m){
-  C.q=m;C.qid=m.qid;C.sent=false;C.dur=m.left;C.deadline=performance.now()+m.left*1000;
+  C.q=m;C.qid=m.qid;C.sent=false;C.dur=m.open?m.left:1;C.deadline=performance.now()+(m.open?m.left*1000:9e8);
   if(m.locked){ctlMsg("Terkunci","Tunggu soal berikutnya.");return}
   ctl(`<div class="cq pop"><div style="font-size:13px;font-weight:900;color:#a9c4d3">SOAL ${m.n} · ${esc(m.cat)} ${TTS_OK?`<button id="cRead" aria-label="Bacakan soal" style="margin-left:6px;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.12)">🔊</button>`:""}</div>${esc(m.q)}</div><b class="ccnt" id="cCnt"></b><div class="tbar"><i id="cBar"></i></div>
-   <div class="cgrid">${m.opts.map((o,j)=>`<button class="ans o${j}${(m.gone||[]).includes(j)?" gone":""}" data-j="${j}">${shape(j)}<span>${esc(o)}</span></button>`).join("")}</div>`);
+   <div class="cgrid${m.open?"":" hidq"}">${m.opts.map((o,j)=>`<button class="ans o${j}${(m.gone||[]).includes(j)?" gone":""}" data-j="${j}">${shape(j)}<span>${esc(o)}</span></button>`).join("")}</div>`);
   clearInterval(C.timer);C.timer=setInterval(()=>{const left=(C.deadline-performance.now())/1000,b=$("cBar");if(b)b.style.width=Math.max(0,left/C.dur*100)+"%";if(left<=0)clearInterval(C.timer)},100);
 }
-$("ctlBody").addEventListener("click",e=>{if(e.target.closest("#cRead")){const t=tts;if(tts==="off")tts="auto";speak({cat:"",q:C.q.q,opts:C.q.opts},C.q.en);tts=t;return}const b=e.target.closest(".ans");if(!b||C.sent||ROLE!=="player")return;C.sent=true;const j=+b.dataset.j;
+$("ctlBody").addEventListener("click",e=>{if(e.target.closest("#cRead")){const t=tts;if(tts==="off")tts="auto";speak({cat:"",q:C.q.q,opts:C.q.opts},C.q.en);tts=t;return}const b=e.target.closest(".ans");if(!b||C.sent||ROLE!=="player"||!C.q.open)return;C.sent=true;const j=+b.dataset.j;
   NET.send({t:"ans",room:ROOM,id:PID,qid:C.qid,j});if(navigator.vibrate)try{navigator.vibrate(30)}catch(err){}SFX.tap();
   document.querySelectorAll("#ctlBody .ans").forEach((x,i)=>{x.disabled=true;if(i!==j)x.classList.add("dim")});
   setTimeout(()=>{if(C.sent&&document.querySelector("#ctlBody .ans"))ctlMsg("Terkirim!","Menunggu hasil…",`<div class="ans o${j}" style="width:120px;margin:0 auto;justify-content:center">${shape(j)}</div>`)},250)});
@@ -1826,7 +1837,7 @@ $("bHow").onclick=()=>GAME==="kacau"?modal(`<h2>Cara main Misi Kacau</h2><ol cla
 <li>Soal muncul di layar arena. <b>Siapa paling cepat menjawab dan benar</b> mendapat 1 poin.</li>
 <li>Jawaban salah membuatmu <b>terkunci</b> di soal itu — lawan masih bisa merebut poinnya.</li>
 <li>Tim harus mencapai <b>target soal benar</b> per level untuk membuka pulau berikutnya. Kalau tidak ada yang benar, nyawa tim berkurang.</li>
-<li>Soal dibacakan dulu, lalu dihitung <b>1… 2… 3…</b> — lewat hitungan ketiga, waktu habis!</li>
+<li>Soal dibacakan dulu, lalu dihitung <b>1… 2… 3…</b> — setelah itu <b>pilihan jawaban baru muncul</b> dan pemain berebut memilih.</li>
 <li>Setiap soal <b>dibacakan otomatis</b> — atur bahasanya (Indonesia/Inggris) di lobi, atau tekan 🔊 untuk mendengar ulang.</li>
 <li>Soal yang sudah pernah keluar <b>tidak akan ditanyakan lagi</b> di perangkat host. Riwayatnya bisa direset di lobi.</li>
 <li>Tanpa HP? Pilih <b>Main di satu perangkat</b> (khusus 2 pemain): Pemain 1 tombol A S D F, Pemain 2 tombol J K L ;.</li></ol>
