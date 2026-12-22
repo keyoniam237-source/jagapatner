@@ -178,7 +178,12 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .gcard[aria-pressed=true]{border-color:var(--sun);background:rgba(255,210,63,.16)}
 .ulay{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
 @media(max-width:900px){.ulay{grid-template-columns:minmax(0,1fr)}}
-.ubwrap{background:#0f4a69;border-radius:22px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.3);max-width:min(100%,calc((100vh - 120px) * .93));margin:0 auto;width:100%}
+.ulmaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:0 0 14px}
+.ulmap{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:16px;color:#fff;text-align:left;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:inset 0 0 0 4px var(--f);position:relative;transition:transform .15s}
+.ulmap b{font:800 17px/1.1 "Baloo 2";color:#1d1a12;text-shadow:0 1px 0 rgba(255,255,255,.6)}.ulmap small{color:#1d1a12;font-weight:700;opacity:.8}.ulmap .ume{font-size:30px}
+.ulmap.sel{transform:translateY(-3px);box-shadow:inset 0 0 0 4px var(--f),0 0 0 4px #ffd23f,0 10px 22px rgba(0,0,0,.3)}.ulmap.sel::after{content:"✓";position:absolute;right:10px;top:8px;background:#ffd23f;color:#1d1a12;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:900}
+.ushake{animation:ushk .35s}.ushake2{animation:ushk2 .6s}@keyframes ushk{0%,100%{transform:none}25%{transform:translate(-5px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}@keyframes ushk2{0%,100%{transform:none}10%{transform:translate(-12px,6px) rotate(-1deg)}25%{transform:translate(12px,-6px) rotate(1deg)}40%{transform:translate(-9px,4px)}55%{transform:translate(8px,-4px)}70%{transform:translate(-5px,2px)}85%{transform:translate(3px,-1px)}}
+.ubwrap{transition:background .4s;background:#0f4a69;border-radius:22px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.3);max-width:min(100%,calc((100vh - 120px) * .93));margin:0 auto;width:100%}
 .ubwrap svg{display:block;width:100%;height:auto}
 .uside{display:grid;gap:12px}
 .uturn{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.25);border-radius:18px;padding:10px 14px;border-left:8px solid var(--c)}
@@ -254,6 +259,29 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 @media(prefers-reduced-motion:no-preference){.lcenter.go::before{animation:rot 6s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}}
 .lfsturn{display:none;position:absolute;left:3%;top:3%;z-index:3;align-items:center;gap:8px;background:rgba(10,24,36,.85);color:#fff;border-radius:999px;padding:4px 14px 4px 4px;border:3px solid var(--c);font:800 16px "Baloo 2";box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .lfsturn .av{width:34px;height:34px}.lfsturn small{display:block;font:800 11px Nunito;color:#a9c4d3}
+.lwx{position:fixed;inset:0;pointer-events:none;z-index:0;display:none;overflow:hidden}#s-ludo>.hud,#s-ludo>.ulay{position:relative;z-index:1}#s-ludo.on .lwx{display:block}
+.lwx>*{position:absolute;inset:0;opacity:0;transition:opacity 2.4s ease}
+.wwarm{background:linear-gradient(180deg,rgba(255,190,90,.16),rgba(255,220,150,.05) 60%,transparent)}
+.wsun .wglow{position:absolute;right:-12vmax;top:-12vmax;width:42vmax;height:42vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,250,220,.9),rgba(255,220,120,.45) 18%,rgba(255,200,90,.15) 40%,transparent 68%)}
+.wsun .wrays{position:absolute;right:-60vmax;top:-60vmax;width:120vmax;height:120vmax;background:repeating-conic-gradient(from 0deg,rgba(255,240,190,.13) 0deg 4deg,transparent 4deg 11deg,rgba(255,240,190,.07) 11deg 14deg,transparent 14deg 22deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%);filter:blur(3px);animation:wray 90s linear infinite}
+@keyframes wray{to{transform:rotate(360deg)}}
+.wbow{background:radial-gradient(circle at 50% 115%,transparent 52%,rgba(255,0,0,.16) 53.5%,rgba(255,150,0,.16) 55%,rgba(255,240,0,.15) 56.5%,rgba(0,200,80,.14) 58%,rgba(0,140,255,.14) 59.5%,rgba(120,60,255,.13) 61%,transparent 62.5%);filter:blur(2px)}
+.wdark{background:radial-gradient(ellipse 60% 70% at 40% 50%,rgba(8,12,24,.25),rgba(8,12,24,.85) 75%)}
+.wcl{-webkit-mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.85) 30%,rgba(0,0,0,.35) 60%,transparent 85%);mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.85) 30%,rgba(0,0,0,.35) 60%,transparent 85%)}
+.wcl>div{position:absolute;left:0;top:0;width:200%;height:100%;background-repeat:repeat-x;background-position:0 0;will-change:transform}
+.wcl1{background-size:50% 70%;opacity:.8;animation:wdrift 140s linear infinite}
+.wcl2{background-size:50% 100%;animation:wdrift 80s linear infinite}
+@keyframes wdrift{to{transform:translateX(-50%)}}
+.wcl.lit>div{filter:brightness(2.6) contrast(1.1)}
+.wbolt{transition:none}
+.wmist{background:linear-gradient(0deg,rgba(60,75,100,.45),rgba(60,75,100,.1) 22%,transparent 40%)}
+.wvig{background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.55) 100%)}
+#lRain{width:100%;height:100%;opacity:1}
+.wtop{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;display:none;background:radial-gradient(ellipse at var(--fx,50%) 0%,#f4f7ff,rgba(215,228,255,.85) 45%,rgba(190,205,255,.55))}#s-ludo.on .wtop{display:block}
+.wxrow{position:relative;z-index:1;text-align:center;margin:-4px 0 10px}body.fs .wxrow{position:fixed;left:10px;bottom:10px;margin:0;z-index:6}body.fs .wxb{white-space:normal;text-align:left;font-size:13px;max-width:max(150px,calc((100vw - 100vh) / 2 - 10px))}@media(orientation:portrait){body.fs .wxb{max-width:none}}
+.wxb{display:none;pointer-events:none;padding:7px 16px;border-radius:999px;font:800 15px/1.2 "Baloo 2",Nunito,sans-serif;color:#fff;background:rgba(15,25,45,.72);box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;transition:background 1s}
+#s-ludo.on .wxb{display:inline-block}.wxb.sun{background:rgba(230,150,20,.85)}.wxb.storm{background:rgba(40,30,70,.85);animation:wxp 1.6s ease-in-out infinite}@keyframes wxp{50%{box-shadow:0 0 0 6px rgba(160,180,255,.25)}}
+#lWrap{transition:filter 2.4s ease}
 body.fs #s-ludo{max-width:none;padding:8px}body.fs #s-ludo .uside,body.fs #s-ludo .hud h2,body.fs #s-ludo .hud .sndBtn{display:none}
 body.fs #s-ludo .hud{position:fixed;top:8px;right:10px;z-index:5;margin:0}body.fs #s-ludo .ulay{display:block}
 body.fs #s-ludo .ubwrap{max-width:none;width:min(calc(100vw - 16px),calc(100vh - 16px));width:min(calc(100vw - 16px),calc(100dvh - 16px));margin:0 auto;border-radius:16px}
@@ -368,7 +396,9 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
     <div class="card">
       <div id="ularOpts" class="hide">
         <div class="h3">Ular Tangga</div>
-        <p class="muted" style="margin:0 0 10px">Papan 100 kotak dengan 9 tangga dan 10 ular. Pemain bergiliran melempar dadu; yang pertama sampai kotak 100 menang.</p>
+        <p class="muted" style="margin:0 0 10px">Papan 100 kotak berisi tangga dan ular. Pemain bergiliran melempar dadu; yang pertama sampai kotak 100 menang.</p>
+        <div class="h3" style="font-size:18px">Pilih peta</div>
+        <div class="ulmaps" id="ulMaps"></div>
         <div class="h3" style="font-size:18px">Aturan</div>
         <div class="chips" id="ulRules"></div>
       </div>
@@ -436,7 +466,10 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 
 <!-- LUDO -->
 <section class="scr" id="s-ludo">
+  <div class="lwx" id="lWx" aria-hidden="true"><div class="wwarm"></div><div class="wsun"><div class="wrays"></div><div class="wglow"></div></div><div class="wbow"></div><div class="wdark"></div><div class="wcl"><div class="wcl1"></div><div class="wcl2"></div></div><div class="wbolt"></div><canvas id="lRain"></canvas><div class="wmist"></div><div class="wvig"></div></div>
   <div class="hud"><h2>Ludo</h2><span class="sp" style="margin-left:auto"></span><button class="icon sndBtn" aria-label="Suara"><svg><use href="#ic-snd"/></svg></button><button class="icon fullBtn" aria-label="Layar penuh"><svg><use href="#ic-full"/></svg></button><button class="ghost" id="lExit">Ke lobi</button></div>
+  <div class="wtop" id="lWxTop" aria-hidden="true"></div>
+  <div class="wxrow"><div class="wxb" id="lWxB" role="status"></div></div>
   <div class="ulay">
     <div class="ubwrap lwrap" id="lWrap"><svg id="lbSvg" viewBox="-10 -10 1020 1020" aria-label="Papan ludo"></svg><div class="lcenter" id="lCenter" role="button" tabindex="0" aria-label="Lempar dadu"><div class="dbox" id="lDie"></div></div><div class="lfsturn" id="lFsTurn"></div></div>
     <div class="uside">
@@ -1213,9 +1246,20 @@ function roll3d(box,v){return new Promise(res=>{if(!box.querySelector(".cube"))b
     if(t<1)requestAnimationFrame(f);else{c.style.transform=`rotateX(${nx}deg) rotateY(${ny}deg)`;knock(.12);res()}};
   knock(.25);requestAnimationFrame(f)})}
 // ===== ULAR TANGGA =====
-const UL={lad:{1:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100},snk:{16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78}};
-const SNC=["#2e9b5b","#e8434f","#a35cff","#e0a100","#14b8c4","#ff5fa2"];
-const ROWC=["#ffd76a","#ffb86b","#9fdcb4","#8fcdf2","#f6a9be"];
+const ULMAPS={
+ klasik:{nm:"Taman Klasik",em:"🌼",lv:"Sedang",lad:{1:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100},snk:{16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78},
+   row:["#ffd76a","#ffb86b","#9fdcb4","#8fcdf2","#f6a9be"],alt:"#fff7e3",frame:"#0f4a69",deco:["🌼","🌷","🦋","🐞"],snc:["#2e9b5b","#e8434f","#a35cff","#e0a100","#14b8c4","#ff5fa2"],rail:["#a8682c","#d99a55"]},
+ hutan:{nm:"Hutan Rimba",em:"🌴",lv:"Mudah",lad:{3:22,8:30,20:41,27:56,50:69,57:77,72:92},snk:{17:4,33:12,45:25,62:43,74:53,88:67,97:79},
+   row:["#a7d98a","#c9e6a0","#8cc97a","#d8eab0","#b5d98f"],alt:"#eef6dc",frame:"#1f4d2b",deco:["🌴","🌿","🍄","🦜","🌳","🐒"],snc:["#6b4423","#c0392b","#7d4f9e","#e67e22","#1e6b3a","#d4a017"],rail:["#7a4b22","#b07a3c"]},
+ pantai:{nm:"Pantai Tropis",em:"🏖️",lv:"Sedang",lad:{2:23,6:45,15:34,39:58,46:85,63:81,70:90},snk:{29:9,37:18,54:31,66:48,76:57,89:68,94:72,99:80},
+   row:["#ffe3a3","#9ee0f0","#ffd6a5","#7fd3e8","#fff0c2"],alt:"#fffaf0",frame:"#0b6c8f",deco:["🐚","🦀","🌊","⛱️","🐠","🐢"],snc:["#1e88a8","#ff6f61","#7b5cff","#00b894","#fd9644","#e84393"],rail:["#c98a4b","#f0c27b"]},
+ salju:{nm:"Gunung Salju",em:"⛄",lv:"Sedang",lad:{5:25,10:29,22:58,32:51,44:65,59:78,73:96},snk:{19:3,36:17,48:28,67:47,83:61,91:71,95:77},
+   row:["#dff3ff","#c4e6fb","#eaf6ff","#b8dcf5","#f2fbff"],alt:"#ffffff",frame:"#2b5f8a",deco:["❄️","⛄","🐧","🏔️","🌨️"],snc:["#3867d6","#8854d0","#20bf6b","#eb3b5a","#0fb9b1","#4b6584"],rail:["#5d7a96","#a9c4dd"]},
+ api:{nm:"Gunung Api",em:"🌋",lv:"Sulit",lad:{4:16,13:35,40:60,52:72,77:94},snk:{18:2,26:7,38:14,46:24,55:33,64:42,69:50,79:58,86:66,93:71,98:76,99:62},
+   row:["#ffb199","#ff9a76","#ffcf87","#f7a072","#ffc4a8"],alt:"#ffe9d6",frame:"#4a1410",deco:["🌋","🔥","🪨","💀","🌶️"],snc:["#2d2d2d","#c0392b","#6d214f","#e17055","#8e44ad","#3d3d3d"],rail:["#4a2a1a","#8a5a3a"]}};
+let ulMap=ls.get("ulMap","klasik");if(!ULMAPS[ulMap]&&ulMap!=="acak")ulMap="klasik";
+let UL=ULMAPS.klasik,SNC=UL.snc,ROWC=UL.row;
+function ulUseMap(k){UL=ULMAPS[k]||ULMAPS.klasik;SNC=UL.snc;ROWC=UL.row}
 let U=null,ulOpt=ls.get("ulOpt",{six:true,exact:true}),ulN=Math.min(6,Math.max(2,ls.get("ulN",2))),ulNames=ls.get("ulNames",["Biru","Oranye","Hijau","Merah","Ungu","Kuning"]);
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1225,20 +1269,45 @@ function snakeD(h,t){const[a,b]=[XY(h),XY(t)],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.h
   return"M"+pts.map(p=>p.join(" ")).join(" L")}
 function ulBoard(){
   let nums="",h=`<defs><filter id="tsh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity=".35"/></filter></defs>`;
-  for(let n=1;n<=100;n++){const[x,y]=XY(n),r=Math.floor((n-1)/10),fill=n===100?"#ffd23f":(n%2?ROWC[r%5]:"#fff7e3");
+  const busy=new Set([...Object.keys(UL.lad),...Object.values(UL.lad),...Object.keys(UL.snk),...Object.values(UL.snk)].map(Number));let deco="",sd=7;
+  for(let n=1;n<=100;n++){const[x,y]=XY(n),r=Math.floor((n-1)/10),fill=n===100?"#ffd23f":(n%2?ROWC[r%5]:UL.alt);sd=(sd*9301+49297)%233280;if(n>1&&n<100&&!busy.has(n)&&sd%7===0)deco+=`<text x="${x+22}" y="${y+40}" text-anchor="middle" font-size="40" opacity=".5">${UL.deco[sd%UL.deco.length]}</text>`;
     h+=`<rect x="${x-50}" y="${y-50}" width="100" height="100" fill="${fill}" stroke="rgba(29,26,18,.12)"/>`;nums+=`<text x="${x-42}" y="${y-24}" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="24" fill="#1d1a12" stroke="rgba(255,247,227,.9)" stroke-width="5" paint-order="stroke">${n}</text>`}
-  h+=`<text x="950" y="62" text-anchor="middle" font-size="40">🏁</text>`;
+  h+=deco+`<text x="950" y="62" text-anchor="middle" font-size="40">🏁</text>`;
   h+=`<rect x="0" y="1010" width="1000" height="70" rx="18" fill="rgba(255,255,255,.12)"/><text x="160" y="1056" font-family="Baloo 2" font-weight="800" font-size="30" fill="#fff">MULAI</text>`;
   for(const a in UL.lad){const[x1,y1]=XY(+a),[x2,y2]=XY(UL.lad[a]),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L*16,ny=dx/L*16;
     let g=`<g opacity=".95"><line x1="${x1+nx+4}" y1="${y1+ny+6}" x2="${x2+nx+4}" y2="${y2+ny+6}" stroke="rgba(0,0,0,.25)" stroke-width="9"/><line x1="${x1-nx+4}" y1="${y1-ny+6}" x2="${x2-nx+4}" y2="${y2-ny+6}" stroke="rgba(0,0,0,.25)" stroke-width="9"/>`;
-    for(let s=22;s<L-10;s+=40){const k=s/L,cx=x1+dx*k,cy=y1+dy*k;g+=`<line x1="${cx+nx}" y1="${cy+ny}" x2="${cx-nx}" y2="${cy-ny}" stroke="#d99a55" stroke-width="7" stroke-linecap="round"/>`}
-    g+=`<line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}" stroke="#a8682c" stroke-width="9" stroke-linecap="round"/><line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}" stroke="#a8682c" stroke-width="9" stroke-linecap="round"/></g>`;h+=g}
+    for(let s=22;s<L-10;s+=40){const k=s/L,cx=x1+dx*k,cy=y1+dy*k;g+=`<line x1="${cx+nx}" y1="${cy+ny}" x2="${cx-nx}" y2="${cy-ny}" stroke="${UL.rail[1]}" stroke-width="7" stroke-linecap="round"/>`}
+    g+=`<line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}" stroke="${UL.rail[0]}" stroke-width="9" stroke-linecap="round"/><line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}" stroke="${UL.rail[0]}" stroke-width="9" stroke-linecap="round"/></g>`;h+=g}
   Object.keys(UL.snk).forEach((hd,i)=>{const d=snakeD(+hd,UL.snk[hd]),c=SNC[i%SNC.length],[hx,hy]=XY(+hd),[tx,ty]=XY(UL.snk[hd]),ang=Math.atan2(hy-ty,hx-tx);
     h+=`<path d="${d}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="28" stroke-linecap="round" transform="translate(4 6)"/><path id="sn${hd}" d="${d}" fill="none" stroke="${c}" stroke-width="24" stroke-linecap="round"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="8" stroke-dasharray="6 16" stroke-linecap="round"/>
     <g transform="translate(${hx} ${hy}) rotate(${(ang*180/Math.PI).toFixed(0)})"><path d="M20 0 L36 -5 M36 -5 L42 -10 M36 -5 L42 0" stroke="#e5484d" stroke-width="3" fill="none"/><ellipse rx="24" ry="19" fill="${c}" stroke="rgba(0,0,0,.2)" stroke-width="2"/><circle cx="8" cy="-8" r="6" fill="#fff"/><circle cx="8" cy="8" r="6" fill="#fff"/><circle cx="10" cy="-8" r="3" fill="#111"/><circle cx="10" cy="8" r="3" fill="#111"/></g>`});
   h+=`<g opacity=".92">${nums}</g>`;
-  h+=`<g id="utoks">${ulPlayers().map(p=>`<g class="tok" id="tk${p}" filter="url(#tsh)"><ellipse class="tring" cy="34" rx="40" ry="13" fill="none" stroke="#ffd23f" stroke-width="6" opacity="0"/><g transform="translate(-39 -50) scale(1.3)">${mouseInner(col(p),fotoOf(p),"bt"+p)}</g></g>`).join("")}</g>`;
-  $("ubSvg").innerHTML=h}
+  h+=`<g id="utoks">${ulPlayers().map(p=>`<g class="tok" id="tk${p}" filter="url(#tsh)"><ellipse class="tring" cy="34" rx="40" ry="13" fill="none" stroke="#ffd23f" stroke-width="6" opacity="0"/><g class="tsq"><g transform="translate(-39 -50) scale(1.3)">${mouseInner(col(p),fotoOf(p),"bt"+p)}</g></g><g class="tbadge"></g></g>`).join("")}</g><g id="ufx" pointer-events="none"></g>`;
+  $("ubSvg").innerHTML=h;$("ubSvg").parentNode.style.background=UL.frame}
+// ===== efek ular tangga =====
+const UFX=[];let ufxOn=false;
+function ufxLoop(){const L=$("ufx");if(!L||!UFX.length){ufxOn=false;UFX.length=0;return}const now=performance.now();
+  for(let i=UFX.length-1;i>=0;i--){const q=UFX[i],k=(now-q.t0)/q.life;if(k>=1){q.el.remove();UFX.splice(i,1);continue}
+    const t=(now-q.t0)/1000;const x=q.x+q.vx*t,y=q.y+q.vy*t+.5*q.g*t*t,sc=q.s0+(q.s1-q.s0)*k;
+    q.el.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(q.rot*t).toFixed(0)}) scale(${sc.toFixed(2)})`);q.el.setAttribute("opacity",(q.o*(k<.7?1:1-(k-.7)/.3)).toFixed(2))}
+  requestAnimationFrame(ufxLoop)}
+function ufxAdd(svg,o){const L=$("ufx");if(!L||RM)return;const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.innerHTML=svg;g.setAttribute("opacity","0");L.appendChild(g);
+  UFX.push({el:g,t0:performance.now(),x:o.x,y:o.y,vx:o.vx||0,vy:o.vy||0,g:o.g||0,life:o.life||700,s0:o.s0??1,s1:o.s1??1,rot:o.rot||0,o:o.o??1});if(!ufxOn){ufxOn=true;requestAnimationFrame(ufxLoop)}}
+function dust(x,y,n=6,c="#fff"){for(let i=0;i<n;i++){const a=Math.PI+Math.random()*Math.PI;ufxAdd(`<circle r="${4+Math.random()*5}" fill="${c}"/>`,{x:x+(Math.random()-.5)*20,y:y+30,vx:Math.cos(a)*90,vy:Math.sin(a)*60,g:120,life:450+Math.random()*200,s0:1,s1:.3,o:.75})}}
+function sparks(x,y,n,c,chars){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=80+Math.random()*160;const ch=chars?chars[i%chars.length]:null;
+  ufxAdd(ch?`<text text-anchor="middle" dominant-baseline="middle" font-size="${26+Math.random()*16}">${ch}</text>`:`<path d="M0-9 L2.5-2.5 9 0 2.5 2.5 0 9-2.5 2.5-9 0-2.5-2.5Z" fill="${c}"/>`,{x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,g:220,life:700+Math.random()*400,s0:1.2,s1:.2,rot:(Math.random()-.5)*600})}}
+function floatTxt(x,y,t,c){ufxAdd(`<text text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="56" fill="${c}" stroke="#fff" stroke-width="9" paint-order="stroke">${t}</text>`,{x,y:y-50,vy:-70,life:1300,s0:.6,s1:1.15})}
+function ring(x,y,c){ufxAdd(`<circle r="30" fill="none" stroke="${c}" stroke-width="8"/>`,{x,y,life:550,s0:.4,s1:2.4,o:.9})}
+function sq(p,sx,sy,rot=0){const t=$("tk"+p);const g=t&&t.querySelector(".tsq");if(g)g.setAttribute("transform",`translate(0 34) rotate(${rot.toFixed(0)}) scale(${sx.toFixed(2)} ${sy.toFixed(2)}) translate(0 -34)`)}
+async function squash(p){if(RM)return;const s=[[1.25,.75],[.9,1.12],[1.05,.95],[1,1]];for(const[a,b]of s){sq(p,a,b);await sleep(55)}}
+function boardShake(big){const w=$("ubSvg").parentNode;w.classList.remove("ushake","ushake2");void w.offsetWidth;w.classList.add(big?"ushake2":"ushake")}
+function redFlash(){ufxAdd(`<rect x="-10" y="-10" width="1020" height="1100" fill="#e5484d"/>`,{x:0,y:0,life:450,o:.35})}
+function sadTrombone(){[[392,.32],[370,.32],[349,.32],[330,.9]].forEach(([f,d],i)=>tone(f,d,"sawtooth",.07,i*.36))}
+function ulLoseFx(){ulPlayers().filter(p=>p!==U.win).forEach((p,i)=>{const t=$("tk"+p);if(!t)return;t.style.filter="grayscale(.85) brightness(.85)";
+    const [x,y0]=XY(U.pos[p]),y=Math.max(y0,120);setTimeout(()=>{floatTxt(x,y-30,"😭","#555");for(let k=0;k<10;k++)setTimeout(()=>ufxAdd(`<path d="M0-8 Q5 0 0 6 Q-5 0 0-8Z" fill="#4aa3ff"/>`,{x:x+(Math.random()-.5)*50,y:y-70,vy:260,life:420}),k*90);
+      ufxAdd(`<text text-anchor="middle" font-size="64">🌧️</text>`,{x,y:y-80,life:1600,s0:.8,s1:1})},300+i*180)});
+  const w=$("tk"+U.win);if(w){w.querySelector(".tbadge").innerHTML=`<text x="30" y="-30" text-anchor="middle" font-size="44" transform="rotate(20)">👑</text>`;const[x,y]=XY(100);sparks(x,y,18,"#ffd23f");sparks(x,y,8,null,["⭐","✨","🎉"])}
+  setTimeout(sadTrombone,500)}
 const ulPlayers=()=>U?Object.keys(U.pos).map(Number).sort((a,b)=>a-b):[];
 function setTok(p,x,y){const g=$("tk"+p);if(g)g.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`)}
 function ulPlace(){if(!U)return;const groups={};ulPlayers().forEach(p=>{if(!U.anim[p])(groups[U.pos[p]]=groups[U.pos[p]]||[]).push(p)});
@@ -1247,11 +1316,16 @@ function ulPlace(){if(!U)return;const groups={};ulPlayers().forEach(p=>{if(!U.an
   const cur=$("tk"+U.turn);if(cur)cur.parentNode.appendChild(cur)}
 function tween(p,a,b,ms,hop){return new Promise(res=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;setTok(p,a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e-(hop?Math.sin(Math.PI*k)*hop:0));k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
 async function walk(p,from,to){if(from===to)return;const d=to>from?1:-1;U.anim[p]=true;const cur=$("tk"+p);if(cur)cur.parentNode.appendChild(cur);
-  for(let c=from;c!==to;c+=d){await tween(p,XY(c),XY(c+d),RM?50:190,28);tone(500+Math.min(c+d,100)*5,.05,"triangle",.08)}U.anim[p]=false}
-async function climb(p,a,b){U.anim[p]=true;[0,4,7,12].forEach((s,i)=>tone(523*2**(s/12),.16,"triangle",.13,i*.12));await tween(p,XY(a),XY(b),RM?200:950,0);U.anim[p]=false}
+  for(let c=from;c!==to;c+=d){const b=XY(c+d);await tween(p,XY(c),b,RM?50:190,32);tone(500+Math.min(c+d,100)*5,.05,"triangle",.08);
+    dust(b[0],b[1],3);ufxAdd(`<circle r="7" fill="${col(p)}"/>`,{x:b[0],y:b[1]+26,life:600,s0:1,s1:.2,o:.7});squash(p)}
+  const e=XY(to);ring(e[0],e[1]+20,col(p));dust(e[0],e[1],7);U.anim[p]=false}
+async function climb(p,a,b){U.anim[p]=true;[0,4,7,12].forEach((s,i)=>tone(523*2**(s/12),.16,"triangle",.13,i*.12));const A=XY(a),B=XY(b);floatTxt(A[0],A[1],"Naik! ⬆","#1f9d55");
+  const iv=setInterval(()=>{const t=$("tk"+p);if(!t)return;const m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(t.getAttribute("transform")||"");if(m)ufxAdd(`<path d="M0-9 L2.5-2.5 9 0 2.5 2.5 0 9-2.5 2.5-9 0-2.5-2.5Z" fill="#ffd23f"/>`,{x:+m[1]+(Math.random()-.5)*40,y:+m[2]+(Math.random()-.5)*30,vy:40,life:600,s0:1.4,s1:.2,rot:300})},45);
+  await tween(p,A,B,RM?200:950,0);clearInterval(iv);sparks(B[0],B[1],14,"#ffd23f");sparks(B[0],B[1],4,null,["✨","⭐"]);ring(B[0],B[1]+20,"#1f9d55");squash(p);U.anim[p]=false}
 async function slither(p,h){const path=$("sn"+h);U.anim[p]=true;[784,659,523,392,330].forEach((f,i)=>tone(f,.18,"sawtooth",.05,i*.14));
-  if(path&&path.getTotalLength){const L=path.getTotalLength();await new Promise(res=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/(RM?250:1200)),pt=path.getPointAtLength(L*k);setTok(p,pt.x,pt.y);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
-  else await tween(p,XY(h),XY(UL.snk[h]),900,0);U.anim[p]=false}
+  {const[x,y]=XY(h);boardShake(true);redFlash();floatTxt(x,y,"Aduh! 🐍","#e5484d");sparks(x,y,8,null,["💥","😱"]);try{navigator.vibrate&&navigator.vibrate([80,40,160])}catch(e){}tone(140,.25,"square",.09);await sleep(RM?0:380)}
+  if(path&&path.getTotalLength){const L=path.getTotalLength();await new Promise(res=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/(RM?250:1300)),pt=path.getPointAtLength(L*k);setTok(p,pt.x,pt.y);sq(p,1-.25*Math.sin(Math.PI*k),1-.25*Math.sin(Math.PI*k),k*720);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+  else await tween(p,XY(h),XY(UL.snk[h]),900,0);sq(p,1,1,0);{const[x,y]=XY(UL.snk[h]);boardShake(false);sparks(x,y-30,5,null,["💫","⭐"]);dust(x,y,8,"#c9b59a")}U.anim[p]=false}
 const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
 const dieHTML=v=>Array.from({length:9},(_,i)=>`<i style="opacity:${PIPS[v].includes(i+1)?1:0}"></i>`).join("");
 async function diceAnim(v){await roll3d($("uDie"),v)}
@@ -1260,7 +1334,7 @@ function nextTurn(){const ps=ulPlayers().filter(p=>ROLE!=="host"||P[p].on);if(!p
 async function ulRoll(p){if(!U||U.busy||U.win||U.turn!==p)return;U.busy=true;ulPanel();const v=rnd(1,6);U.dice=v;
   bcast({t:"ut",...ulState(),busy:true,rolling:true});await diceAnim(v);
   const from=U.pos[p];let to=from+v,txt=`${nm(p)} dapat ${v}`;
-  if(to>100){if(ulOpt.exact){const back=200-to;await walk(p,from,100);await sleep(120);await walk(p,100,back);to=back;txt+=` — kelebihan, mundur ke ${to}`}else{await walk(p,from,100);to=100}}
+  if(to>100){if(ulOpt.exact){const back=200-to;await walk(p,from,100);{const[x,y]=XY(100);floatTxt(x,y,"Mantul!","#a35cff")}await sleep(120);await walk(p,100,back);to=back;txt+=` — kelebihan, mundur ke ${to}`}else{await walk(p,from,100);to=100}}
   else{await walk(p,from,to);txt+=` → ${to}`}
   U.pos[p]=to;
   if(UL.lad[to]){await sleep(150);await climb(p,to,UL.lad[to]);txt+=` · Tangga! naik ke ${UL.lad[to]}`;to=UL.lad[to];confetti(30)}
@@ -1273,8 +1347,10 @@ async function ulRoll(p){if(!U||U.busy||U.win||U.turn!==p)return;U.busy=true;ulP
 function toastU(t){const e=$("uToast");e.textContent=t;e.classList.add("on");clearTimeout(toastU.t);toastU.t=setTimeout(()=>e.classList.remove("on"),1600)}
 function ulRank(){return ulPlayers().slice().sort((a,b)=>U.pos[b]-U.pos[a]||a-b)}
 function ulWin(){SFX.win();confetti(240);const rk=ulRank();
-  bcast({t:"utwin",win:U.win,wn:nm(U.win),rank:rk,pos:U.pos});
-  modal(`<h2>${esc(nm(U.win))} menang!</h2><div class="stars">🏁</div><div class="podium">${rk.slice(0,3).map((p,i)=>`<div class="pod${i===0?" top":""}" style="--c:${col(p)};order:${[1,0,2][i]};min-height:${[120,96,84][i]}px"><div style="font-weight:900;font-size:13px">#${i+1}</div><span class="podav">${av(p)}</span><b>${esc(nm(p))}</b><span>${U.pos[p]}</span></div>`).join("")}</div>${rk.length>3?`<ol class="rank" start="4">${rk.slice(3).map(p=>`<li><span style="color:${col(p)}">●</span> ${esc(nm(p))}<b>kotak ${U.pos[p]}</b></li>`).join("")}</ol>`:""}<p>Angka di podium = kotak terakhir.</p><div class="row"><button class="btn" data-a="ulAgain">Main lagi</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`)}
+  bcast({t:"utwin",win:U.win,wn:nm(U.win),rank:rk,pos:U.pos});ulLoseFx();
+  setTimeout(()=>{if(U&&U.win)ulWinModal(rk)},2600)}
+function ulWinModal(rk){
+  modal(`<h2>${esc(nm(U.win))} menang!</h2><div class="stars">🏁</div><div class="podium">${rk.slice(0,3).map((p,i)=>`<div class="pod${i===0?" top":""}" style="--c:${col(p)};order:${[1,0,2][i]};min-height:${[120,96,84][i]}px"><div style="font-weight:900;font-size:13px">#${i+1}</div><span class="podav">${av(p)}</span><b>${esc(nm(p))}</b><span>${U.pos[p]}</span></div>`).join("")}</div>${rk.length>3?`<ol class="rank" start="4">${rk.slice(3).map(p=>`<li><span style="color:${col(p)}">●</span> ${esc(nm(p))}<b>kotak ${U.pos[p]}</b></li>`).join("")}</ol>`:""}${rk.length>1?`<p style="font-weight:800">😭 Kalah: ${rk.filter(p=>p!==U.win).map(p=>esc(nm(p))).join(", ")}</p>`:""}<p>Angka di podium = kotak terakhir.</p><div class="row"><button class="btn" data-a="ulAgain">Main lagi</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`)}
 function ulState(){return{turn:U.turn,tn:nm(U.turn),pos:U.pos,dice:U.dice,last:U.lastTxt||"",win:U.win,busy:U.busy}}
 function ulSync(){bcast({t:"ut",...ulState()})}
 function ulPanel(){if(!U)return;const t=U.turn;if(ROLE==="local")SHK.cb=!U.busy&&!U.win?()=>$("uRoll").click():null;
@@ -1285,17 +1361,19 @@ function ulPanel(){if(!U)return;const t=U.turn;if(ROLE==="local")SHK.cb=!U.busy&
   $("uHint").textContent=U.win?"Permainan selesai":ROLE==="host"?(U.busy?"Dadu bergulir…":`${nm(t)} melempar dari HP-nya (kocok HP)`):(U.busy?"Dadu bergulir…":SHK.ok?"Kocok perangkat, ketuk tombol, atau tekan Spasi":"Ketuk tombol atau tekan Spasi");
   $("uList").innerHTML=ulPlayers().map(p=>`<li style="--c:${col(p)}" class="${p===t&&!U.win?"cur":""}${ROLE==="host"&&!P[p].on?" off":""}">${av(p)}<b>${esc(nm(p))}</b><span class="ubar"><i style="width:${U.pos[p]}%"></i></span><em>${U.pos[p]||"–"}</em></li>`).join("");
   $("uLog").innerHTML=U.log.map(l=>`<li>${esc(l)}</li>`).join("")}
-function startUlar(){const pos={};active().forEach(p=>pos[p]=0);U={pos,turn:active()[0],busy:false,win:0,dice:1,log:[],anim:{},lastTxt:""};
-  show("ular");ulBoard();$("uDie").innerHTML=die3d(1);ulPlace();ulPanel();ulSync();ulLog("Permainan dimulai. Siapa yang sampai kotak 100 duluan menang!");ulPanel();SFX.go()}
+function startUlar(){const pos={};active().forEach(p=>pos[p]=0);const mk=ulMap==="acak"?pick(Object.keys(ULMAPS)):ulMap;ulUseMap(mk);U={pos,turn:active()[0],busy:false,win:0,dice:1,log:[],anim:{},lastTxt:"",map:mk};
+  show("ular");ulBoard();$("uDie").innerHTML=die3d(1);ulPlace();ulPanel();ulSync();ulLog(`Peta ${UL.em} ${UL.nm}. Siapa yang sampai kotak 100 duluan menang!`);ulPanel();SFX.go()}
 $("uRoll").onclick=()=>{if(U&&!U.busy&&!U.win)ulRoll(U.turn)};
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&U&&ROLE==="local"&&$("s-ular").classList.contains("on")&&!$("modal").classList.contains("on")){e.preventDefault();$("uRoll").click()}});
 $("uExit").onclick=()=>modal(`<h2>Keluar ke lobi?</h2><p>Permainan ular tangga ini akan diakhiri.</p><div class="row"><button class="btn" data-a="lobby">Ya, ke lobi</button><button class="btn alt" data-a="close">Batal</button></div>`);
 // pengaturan lobi ular
-function drawUlOpts(){$("ulRules").innerHTML=[["six","Dapat 6 = lempar lagi"],["exact","Harus pas di 100 (kelebihan memantul mundur)"]].map(([k,v])=>`<button class="chip" data-u="${k}" aria-pressed="${!!ulOpt[k]}">${v}</button>`).join("")}
+function drawUlMaps(){$("ulMaps").innerHTML=Object.entries(ULMAPS).map(([k,m])=>`<button class="ulmap${ulMap===k?" sel":""}" data-m="${k}" style="--f:${m.frame};--a:${m.row[0]};--b:${m.row[3]}"><span class="ume">${m.em}</span><b>${m.nm}</b><small>${m.lv} · ${Object.keys(m.lad).length} tangga · ${Object.keys(m.snk).length} ular</small></button>`).join("")+`<button class="ulmap${ulMap==="acak"?" sel":""}" data-m="acak" style="--f:#333;--a:#bbb;--b:#777"><span class="ume">🎲</span><b>Acak</b><small>Peta dipilih acak</small></button>`}
+$("ulMaps").addEventListener("click",e=>{const b=e.target.closest(".ulmap");if(!b)return;ulMap=b.dataset.m;ls.set("ulMap",ulMap);SFX.tap();drawUlMaps()});
+function drawUlOpts(){drawUlMaps();$("ulRules").innerHTML=[["six","Dapat 6 = lempar lagi"],["exact","Harus pas di 100 (kelebihan memantul mundur)"]].map(([k,v])=>`<button class="chip" data-u="${k}" aria-pressed="${!!ulOpt[k]}">${v}</button>`).join("")}
 $("ulRules").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;ulOpt[b.dataset.u]=!ulOpt[b.dataset.u];ls.set("ulOpt",ulOpt);SFX.tap();drawUlOpts()});
 // kontroler HP untuk ular tangga
 function ctlUlar(m){if(!C.seat)return;C.lastM=m;C.lastF=ctlUlar;const me=m.pos?m.pos[C.seat]:0;
-  if(m.t==="utwin"){const pos=m.rank.indexOf(C.seat)+1;ctlMsg(m.win===C.seat?"Kamu menang! 🏁":esc(m.wn)+" menang!",`Peringkatmu #${pos} · kotak ${m.pos[C.seat]||0}`,"");if(m.win===C.seat){SFX.win();confetti()}return}
+  if(m.t==="utwin"){const pos=m.rank.indexOf(C.seat)+1;const wn=m.win===C.seat;ctlMsg(wn?"Kamu menang! 🏁":"Kamu kalah 😭",(wn?"":esc(m.wn)+" menang. ")+`Peringkatmu #${pos} · kotak ${m.pos[C.seat]||0}`,"");if(wn){SFX.win();confetti()}else{sadTrombone();try{navigator.vibrate&&navigator.vibrate([200,80,200,80,500])}catch(e){}const b=$("ctlBody");if(b){b.classList.remove("ushake2");void b.offsetWidth;b.classList.add("ushake2")}}return}
   $("mePts").textContent=me||0;
   const last=m.last?`<p style="font-size:15px;color:#cfe0ea">${esc(m.last)}</p>`:"";
   if(m.turn===C.seat&&!m.busy)ctl(`<div class="msg pop"><div class="badge">Kotak ${me||0}</div><h2>Giliranmu!</h2>${last}${shakeUI()}<button class="btn" id="cRoll" style="font-size:22px;min-height:84px;width:min(320px,80vw);margin:10px auto 0"><span class="die sm">${dieHTML(m.dice||6)}</span>${SHK.ok?"atau ketuk di sini":"Lempar dadu"}</button></div>`),armShake();
@@ -1370,10 +1448,10 @@ function ldState(){return{turn:L.turn,tn:nm(L.turn),phase:L.busy?"busy":L.phase,
 function ldSync(rolling){bcast({t:"lt",...ldState(),...(rolling?{phase:"busy",rolling:true}:{})})}
 function ldAll(){ldPlace();ldPanel();ldSync()}
 // efek petir saat memakan bidak lawan
-function thunder(){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*1.6,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let last=0;
+function thunder(vol=.9,lp=900,len=1.6){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*len,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let last=0;
   for(let i=0;i<n;i++){const t=i/ac.sampleRate,env=t<.04?t/.04:Math.exp(-(t-.04)*2.6)*(1+.6*Math.sin(t*9));last=last*.96+(Math.random()*2-1)*.04;d[i]=(last*6+(t<.15?(Math.random()*2-1)*.5:0))*env}
-  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type="lowpass";f.frequency.value=900;g.gain.value=.9;src.connect(f);f.connect(g);g.connect(ac.destination);src.start()}catch(e){}}
-async function zap(x,y){const sv=$("lbSvg");if(!sv)return;const ns="http://www.w3.org/2000/svg";
+  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type="lowpass";f.frequency.value=lp;g.gain.value=vol;src.connect(f);f.connect(g);g.connect(ac.destination);src.start()}catch(e){}}
+async function zap(x,y){const sv=$("lbSvg");if(!sv)return;wxZap();wxTop([[.55,60],[.08,50],[.45,60],[0,70],[.25,90],[0,0]],x/10);const ns="http://www.w3.org/2000/svg";
   const bolt=(x0,y0,x1,y1,j)=>{let pts=[[x0,y0]];const n=9;for(let i=1;i<n;i++){const t=i/n;pts.push([x0+(x1-x0)*t+(Math.random()-.5)*j,y0+(y1-y0)*t+(Math.random()-.5)*j*.3])}pts.push([x1,y1]);return"M"+pts.map(p=>p[0].toFixed(0)+" "+p[1].toFixed(0)).join(" L")};
   const g=document.createElementNS(ns,"g");g.setAttribute("pointer-events","none");
   const x0=x+(Math.random()-.5)*260,main=bolt(x0,-10,x,y,110);
@@ -1401,12 +1479,66 @@ function ldPanel(){if(!L)return;const t=L.turn;
 function ldWin(){SFX.win();confetti(240);const rk=L.done.slice();
   bcast({t:"ltwin",rank:rk,wn:nm(rk[0]),win:rk[0]});
   modal(`<h2>${esc(nm(rk[0]))} juara Ludo!</h2><div class="podium">${rk.slice(0,3).map((p,i)=>`<div class="pod${i===0?" top":""}" style="--c:${ldCol(p)};order:${[1,0,2][i]};min-height:${[120,96,84][i]}px"><div style="font-weight:900;font-size:13px">#${i+1}</div><span class="podav">${ldAv(p)}</span><b>${esc(nm(p))}</b></div>`).join("")}</div>${rk.length>3?`<ol class="rank" start="4">${rk.slice(3).map(p=>`<li><span style="color:${ldCol(p)}">●</span> ${esc(nm(p))}</li>`).join("")}</ol>`:""}<div class="row"><button class="btn" data-a="ldAgain">Main lagi</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`)}
+// ===== cuaca ludo: cerah 30 dtk setelah petir, lalu pelan-pelan mendung gelap & hujan sampai ada bidak dimakan =====
+const WX={iv:0,raf:0,d:0,drops:[],spl:[],flashAt:0,snd:null,tex:null,t0:0};
+// tekstur awan asli dari noise fraktal (sekali buat, bisa disambung tanpa putus)
+function wxTex(){if(WX.tex)return WX.tex;WX.tex=new Promise(res=>{const mk=(seed,bf,cm)=>new Promise(ok=>{const sv=`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="400"><filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${bf}" numOctaves="6" seed="${seed}" stitchTiles="stitch"/><feColorMatrix values="${cm}"/></filter><rect width="1024" height="400" filter="url(#f)"/></svg>`;
+    const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=1024;c.height=400;c.getContext("2d").drawImage(im,0,0);ok(c.toDataURL("image/png"))}catch(e){ok("")}};im.onerror=()=>ok("");im.src="data:image/svg+xml,"+encodeURIComponent(sv)});
+  Promise.all([mk(4,"0.0045 0.009","0.55 0 0 0 0.02  0.55 0 0 0 0.05  0.6 0 0 0 0.1  3.2 0 0 0 -1.25"),mk(9,"0.006 0.013","0.35 0 0 0 0.03  0.37 0 0 0 0.04  0.42 0 0 0 0.07  3.6 0 0 0 -1.3")]).then(([a,b])=>{
+    const s1=document.querySelector("#lWx .wcl1"),s2=document.querySelector("#lWx .wcl2");if(s1&&a)s1.style.backgroundImage=`url(${a})`;if(s2&&b)s2.style.backgroundImage=`url(${b})`;res()})});return WX.tex}
+function wxLevel(){if(!L||!L.zapAt)return 0;const t=(performance.now()-L.zapAt)/1000;return t<30?0:Math.min(1,(t-30)/45)}
+function wxApply(){const d=WX.d,q=(c,o)=>{const e=document.querySelector("#lWx ."+c);if(e)e.style.opacity=o.toFixed(2)};
+  q("wsun",Math.max(0,1-d*1.8));q("wwarm",Math.max(0,1-d*2));q("wcl",Math.min(1,d*1.35));q("wdark",d*.85);q("wvig",d*.8);q("wmist",Math.max(0,(d-.8)*3));
+  
+  wxSound();const b=$("lWxB");if(!b||!L)return;const t=(performance.now()-L.zapAt)/1000;
+  if(WX.msgUntil>performance.now())return;
+  b.className="wxb"+(d===0?" sun":d>.85?" storm":"");
+  b.textContent=L.over?"🌈 Selesai":d===0?`☀️ Cerah · ${Math.max(1,Math.ceil(30-t))} dtk`:d<.4?"⛅ Langit mulai mendung…":d<.8?"🌥️ Mendung — menunggu petir…":"⛈️ Hujan badai! Siapa yang makan bidak?"}
+// suara hujan & angin (noise yang disaring), makin deras makin keras
+function wxSound(){const k=Math.max(0,(WX.d-.6)/.4);if(!sound||!k){if(WX.snd){const n=ac.currentTime;WX.snd.g.gain.setTargetAtTime(0,n,.6);WX.snd.w.gain.setTargetAtTime(0,n,.6)}return}
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(!WX.snd){const len=ac.sampleRate*3,b=ac.createBuffer(1,len,ac.sampleRate),dd=b.getChannelData(0);let p=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;p=.97*p+.03*w;dd[i]=w*.6+p*2}
+      const mk=(type,f,Q)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=type==="lowpass"?.6:1;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=Q;const g=ac.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start();return{s,g}};
+      const rn=mk("bandpass",1800,.4),wd=mk("lowpass",380,.7);WX.snd={g:rn.g,w:wd.g,src:[rn.s,wd.s]}}
+    const n=ac.currentTime;WX.snd.g.gain.setTargetAtTime(Math.max(0,(WX.d-.8)/.2)*.16,n,1.2);WX.snd.w.gain.setTargetAtTime(k*.08,n,1.5)}catch(e){}}
+function wxSoundOff(){if(!WX.snd)return;try{WX.snd.src.forEach(s=>s.stop())}catch(e){}WX.snd=null}
+// kilat jauh di balik awan + guntur yang datang terlambat
+function wxFar(){WX.flashAt=performance.now();const cl=document.querySelector("#lWx .wcl"),bo=document.querySelector("#lWx .wbolt");const x=10+Math.random()*80,y=5+Math.random()*20;
+  bo.style.background=`radial-gradient(ellipse 40% 30% at ${x}% ${y}%,rgba(225,235,255,.55),rgba(190,205,255,.15) 50%,transparent 75%)`;
+  wxTop([[.22,70],[0,80],[.14,40],[0,0]],x);[[1,70],[0,80],[.6,40],[0,120],[.35,60],[0,0]].reduce((p,[o,ms])=>p.then(()=>{bo.style.opacity=o;cl.classList.toggle("lit",o>.3);return sleep(ms)}),Promise.resolve());
+  setTimeout(()=>thunder(.25+WX.d*.2,380,3.2),700+Math.random()*1600)}
+function wxTick(){if(!L||!$("s-ludo").classList.contains("on")){wxStop();return}
+  const nd=L.over?0:wxLevel();if(WX.d===0&&nd>0)thunder(.08,260,2.5);WX.d=nd;wxApply();
+  if(WX.d>.55&&!RM&&performance.now()-WX.flashAt>(16000-WX.d*9000)&&Math.random()<.05)wxFar();
+  if(WX.d>.78&&!WX.raf&&!RM)wxRain()}
+// hujan berlapis (jauh-dekat), terbawa angin, dengan cipratan di permukaan
+function wxRain(){const c=$("lRain"),x=c.getContext("2d");let last=performance.now();
+  const f=now=>{if(!L||WX.d<=.78||!$("s-ludo").classList.contains("on")){x.clearRect(0,0,c.width,c.height);WX.raf=0;WX.drops=[];WX.spl=[];return}
+    const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}x.setTransform(dpr,0,0,dpr,0,0);
+    const dt=Math.min(.05,(now-last)/1000);last=now;const k=Math.min(1,(WX.d-.78)/.22),wind=-.22-.12*Math.sin(now/4000),want=Math.floor(60+k*420);
+    while(WX.drops.length<want){const z=Math.random();WX.drops.push({x:Math.random()*W*1.3,y:Math.random()*-H,z,v:(650+z*900),l:8+z*26,end:H*(.35+Math.random()*.65)})}if(WX.drops.length>want)WX.drops.length=want;
+    x.clearRect(0,0,W,H);x.lineCap="round";
+    for(const lay of[0,1,2]){x.beginPath();x.lineWidth=.6+lay*.7;x.strokeStyle=`rgba(${190+lay*20},${205+lay*15},240,${((.12+lay*.12)*(.5+k*.5)).toFixed(2)})`;
+      for(const p of WX.drops){if(Math.floor(p.z*3)!==lay)continue;p.y+=p.v*dt;p.x+=p.v*dt*wind;
+        if(p.y>p.end){if(p.z>.45&&Math.random()<.7)WX.spl.push({x:p.x,y:p.end,t:0,z:p.z});p.y=-20-Math.random()*80;p.x=Math.random()*W*1.3;p.end=H*(.35+Math.random()*.65)}
+        x.moveTo(p.x,p.y);x.lineTo(p.x-p.l*wind,p.y-p.l)}x.stroke()}
+    x.lineWidth=1;for(let i=WX.spl.length-1;i>=0;i--){const s=WX.spl[i];s.t+=dt;if(s.t>.28){WX.spl.splice(i,1);continue}const q=s.t/.28,rr=(2+s.z*7)*q;
+      x.strokeStyle=`rgba(215,228,250,${(.55*(1-q)).toFixed(2)})`;x.beginPath();x.ellipse(s.x,s.y,rr,rr*.35,0,0,Math.PI*2);x.stroke();
+      x.fillStyle=`rgba(215,228,250,${(.6*(1-q)).toFixed(2)})`;for(const a of[-1,1]){x.beginPath();x.arc(s.x+a*rr*.8,s.y-Math.sin(q*Math.PI)*(4+s.z*7),.9+s.z*.8,0,7);x.fill()}}
+    if(WX.spl.length>300)WX.spl.splice(0,WX.spl.length-300);
+    WX.raf=requestAnimationFrame(f)};WX.raf=requestAnimationFrame(f)}
+function wxTop(seq,fx){const t=$("lWxTop");if(!t||RM)return Promise.resolve();t.style.setProperty("--fx",(fx??50)+"%");return seq.reduce((p,[o,ms])=>p.then(()=>{t.style.opacity=o;return sleep(ms)}),Promise.resolve())}
+function wxStart(){wxStop();wxTex();if(L)L.zapAt=performance.now();WX.d=0;WX.drops=[];WX.spl=[];WX.msgUntil=0;wxApply();WX.iv=setInterval(wxTick,250)}
+function wxStop(){clearInterval(WX.iv);WX.iv=0;cancelAnimationFrame(WX.raf);WX.raf=0;WX.d=0;wxSoundOff();const c=$("lRain");if(c)c.getContext("2d").clearRect(0,0,c.width,c.height);
+  document.querySelectorAll("#lWx>*").forEach(e=>e.style.opacity="");const w=$("lWrap");if(w)w.style.filter=""}
+function wxZap(){if(!L)return;const was=WX.d;L.zapAt=performance.now();if(was>.3){const bow=document.querySelector("#lWx .wbow");setTimeout(()=>{if(bow){bow.style.opacity=1;setTimeout(()=>bow.style.opacity=0,7000)}},1800);
+    WX.msgUntil=performance.now()+4000;setTimeout(()=>{const b=$("lWxB");if(b&&L&&!L.over){b.textContent="🌤️ Petir menyambar! Langit cerah lagi";b.className="wxb sun"}},700)}
+  setTimeout(()=>{WX.d=0;wxApply()},900)}
 function startLudo(){const ps=active().slice(0,4),ci={},tok={},used=new Set();
   ps.forEach(p=>{const c=ldChosen(p);if(c!=null&&!used.has(c)){ci[p]=c;used.add(c)}});
   const pref=ps.length===2?[0,2,1,3]:[0,1,2,3];ps.forEach(p=>{if(ci[p]==null){const c=pref.find(x=>!used.has(x));ci[p]=c;used.add(c)}tok[p]=[-1,-1,-1,-1]});
   ps.sort((a,b)=>ci[a]-ci[b]);
   L={players:ps,ci,tok,turn:ps[0],phase:"roll",dice:6,legal:[],sixes:0,done:[],log:[],busy:false,over:false,anim:null,last:""};
-  show("ludo");ldBoard();$("lDie").innerHTML=die3d(6);ldLog("Permainan dimulai. Dapat 6 untuk mengeluarkan bidak dari markas!");ldAll();SFX.go()}
+  show("ludo");ldBoard();wxStart();$("lDie").innerHTML=die3d(6);ldLog("Permainan dimulai. Dapat 6 untuk mengeluarkan bidak dari markas!");ldAll();SFX.go()}
 $("lRoll").onclick=()=>{if(L)ldRoll(L.turn)};
 $("lCenter").addEventListener("click",()=>{if(L&&ROLE!=="player"&&L.phase==="roll"&&!L.busy)ldRoll(L.turn)});
 $("lCenter").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("lCenter").click()}});
