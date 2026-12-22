@@ -735,7 +735,14 @@ document.addEventListener("click",e=>{
 });
 
 // ===== layar =====
-function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));window.scrollTo(0,0)}
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));window.scrollTo(0,0);quietFor(id)}
+// hentikan semua suara/putaran yang bukan milik layar yang sedang tampil
+function quietFor(id){try{const v=document.getElementById("mkTrailer");if(v){if(id==="lobby"&&GAME==="kacau"){v.muted=true;v.play().catch(()=>{})}else{v.pause();v.muted=true}const b=document.getElementById("mkTrSnd");if(b)b.textContent="🔇 Nyalakan suara"}}catch(e){}
+  try{if(id!=="play"){hush();clearInterval(tick)}}catch(e){}
+  try{if(id!=="adu"&&AD)stopAdu()}catch(e){}
+  try{if(id!=="kacau"&&MK)stopKacau()}catch(e){}
+  try{if(id!=="ctl")padStop()}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){const v=document.getElementById("mkTrailer");if(v){v.pause();v.muted=true}}});
 function modal(h){$("box").innerHTML=h;$("modal").classList.add("on");const b=$("box").querySelector("button");if(b)b.focus()}
 function closeModal(){$("modal").classList.remove("on")}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1600)}
@@ -858,7 +865,7 @@ async function startHost(){
   catch(e){setNet("Tidak bisa terhubung",true)}
   clearInterval(hb);hb=setInterval(()=>{const now=Date.now();let ch=false;active().forEach(p=>{const on=now-P[p].last<13000;if(on!==P[p].on){P[p].on=on;ch=true}});if(ch){drawSeats();if(G)hud();if(U)ulPanel();if(L)ldPanel();if(AD)aduHud()}},2000);
 }
-function lobbyFor(){$("bReset").classList.toggle("hide",GAME!=="kuis");$("kuisOpts").classList.toggle("hide",GAME!=="kuis");$("ularOpts").classList.toggle("hide",GAME!=="ular");$("ludoOpts").classList.toggle("hide",GAME!=="ludo");$("aduOpts").classList.toggle("hide",GAME!=="adu");$("kacauOpts").classList.toggle("hide",GAME!=="kacau");$("ulCount").classList.toggle("hide",ROLE!=="local"||GAME==="kuis");
+function lobbyFor(){quietFor("lobby");$("bReset").classList.toggle("hide",GAME!=="kuis");$("kuisOpts").classList.toggle("hide",GAME!=="kuis");$("ularOpts").classList.toggle("hide",GAME!=="ular");$("ludoOpts").classList.toggle("hide",GAME!=="ludo");$("aduOpts").classList.toggle("hide",GAME!=="adu");$("kacauOpts").classList.toggle("hide",GAME!=="kacau");$("ulCount").classList.toggle("hide",ROLE!=="local"||GAME==="kuis");
   $("lobbyTitle").textContent=({kuis:"Kuis Rebutan",ular:"Ular Tangga",ludo:"Ludo",adu:"Adu Dorong",kacau:"Misi Kacau"})[GAME]+(ROLE==="local"?" · satu perangkat":" · lobi room");if(GAME==="ular")drawUlOpts();$("bStart").textContent=({kuis:"Mulai kuis",ular:"Mulai ular tangga",ludo:"Mulai ludo",adu:"Mulai adu dorong",kacau:"Mulai misi"})[GAME]}
 function setNet(t,warn){$("netBadge").classList.toggle("test",!!warn);$("netBadge").lastElementChild.textContent=t}
 $("bCopy").onclick=()=>{const l=location.origin+location.pathname+"?kode="+ROOM;try{navigator.clipboard.writeText(l).then(()=>toastLobby("Link disalin"),()=>toastLobby("Salin manual: "+l))}catch(e){}};
