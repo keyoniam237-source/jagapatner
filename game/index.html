@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3a53">
-<meta name="description" content="Patner Game — kuis rebutan dan ular tangga untuk 2 sampai 10 pemain. Buat room, bagikan kode join, dan adu cepat menjawab soal pengetahuan umum, alam, bangsa & negara, matematika, bahasa Inggris, dan teka-teki.">
+<meta name="description" content="Patner Game — kuis rebutan dan ular tangga untuk 2 sampai 10 pemain. Buat room, bagikan kode join, dan adu cepat menjawab soal pengetahuan umum, alam, bangsa & negara, matematika, bahasa Inggris, teka-teki, dan teka-teki artis.">
 <title>Patner Game · Kuis, Ular Tangga, Ludo, Adu Dorong & Misi Kacau</title>
 <link rel="icon" href="/jaga-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -160,6 +160,10 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .pod b{display:block;font:800 18px "Baloo 2";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pod span{font:800 40px "Baloo 2"}
 .pod.top{padding-top:26px;box-shadow:0 0 0 4px var(--sun)}
+.qcnt{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9999;pointer-events:none;font:800 clamp(110px,26vw,240px)/1 "Baloo 2";color:#fff;text-shadow:0 10px 0 #b3261e,0 0 40px rgba(229,72,77,.8);opacity:0}
+.qcnt.on{opacity:1;animation:cntp .9s ease-out forwards}@keyframes cntp{0%{transform:translate(-50%,-50%) scale(1.8);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(.8);opacity:0}}
+.qcnt.dumb{color:#ffd23f;font-size:clamp(56px,13vw,130px);text-shadow:0 8px 0 #7a1d1d;animation:dumbp 2.6s ease-out forwards;white-space:nowrap}@keyframes dumbp{0%{transform:translate(-50%,-50%) scale(.3) rotate(-12deg);opacity:0}15%{transform:translate(-50%,-50%) scale(1.15) rotate(4deg);opacity:1}25%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}85%{opacity:1}100%{opacity:0}}
+.ccnt{display:block;text-align:center;font:800 64px/1 "Baloo 2";color:#ff6b6b;min-height:0}
 #intro .big{font:800 clamp(90px,22vw,200px)/1 "Baloo 2";color:var(--sun);text-shadow:0 8px 0 #b07c00}
 #intro h2{font-size:clamp(34px,6vw,64px)}
 #intro p{font-size:20px;color:#d8e7ef}
@@ -479,6 +483,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 </section>
 
 <div class="ov" id="modal"><div class="card box pop" id="box"></div></div>
+<div class="qcnt" id="qCnt"></div>
 <div class="ov" id="intro"><div style="text-align:center"><p id="inLv" style="font-weight:900;letter-spacing:1px;margin:0"></p><h2 id="inName"></h2><p id="inGoal"></p><div class="big" id="inNum"></div></div></div>
 <canvas id="fx"></canvas>
 
@@ -488,7 +493,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 {
 const SB_URL="https://flwajaadllviewenerya.supabase.co",SB_KEY="sb_publishable_1zd0fWLLIKEIABemgeyj6g_3rZssbCq";
 const LV=["Pantai Pemula","Teluk Angka","Hutan Tropis","Lembah Sungai","Gunung Api","Selat Badai","Kota Pelabuhan","Gua Kristal","Puncak Awan","Pulau Juara"];
-const CATS={umum:"Pengetahuan Umum",alam:"Alam",bangsa:"Bangsa & Negara",mat:"Matematika",ing:"Bahasa Inggris",teka:"Teka-teki"};
+const CATS={umum:"Pengetahuan Umum",alam:"Alam",bangsa:"Bangsa & Negara",mat:"Matematika",ing:"Bahasa Inggris",teka:"Teka-teki",artis:"Teka-teki Artis"};
 const Q_PER=6,HEARTS=3,KEYS={1:["a","s","d","f"],2:["j","k","l",";"]};
 const BANK={
 umum:[
@@ -564,6 +569,55 @@ bangsa:[
 [3,"Peristiwa Rengasdengklok terjadi pada tanggal…","16 Agustus 1945","15 Agustus 1945","17 Agustus 1945","18 Agustus 1945"],
 [3,"ASEAN didirikan tahun 1967 di kota…","Bangkok","Jakarta","Kuala Lumpur","Manila"],
 [3,"UUD 1945 disahkan oleh PPKI pada tanggal…","18 Agustus 1945","17 Agustus 1945","1 Juni 1945","22 Juni 1945"]],
+artis:[
+[1, "Siapa aku? Penyanyi yang dijuluki Raja Dangdut, terkenal dengan lagu 'Begadang'.", "Rhoma Irama", "Meggy Z", "Mansyur S", "Caca Handika"],
+[1, "Siapa aku? Penyanyi dangdut yang terkenal dengan goyang ngebor.", "Inul Daratista", "Dewi Perssik", "Zaskia Gotik", "Ayu Ting Ting"],
+[1, "Siapa aku? Penyanyi dangdut asal Depok dengan lagu 'Alamat Palsu'.", "Ayu Ting Ting", "Siti Badriah", "Via Vallen", "Iis Dahlia"],
+[1, "Siapa aku? Pesulap botak yang terkenal dengan mantra 'prok prok prok'.", "Pak Tarno", "Limbad", "Deddy Corbuzier", "Demian"],
+[1, "Siapa aku? Pesulap yang hampir tidak pernah bicara dan terkenal dengan aksi kebal.", "Limbad", "Pak Tarno", "Romy Rafael", "Joe Sandy"],
+[1, "Grup lawak legendaris yang beranggotakan Dono, Kasino, dan Indro adalah…", "Warkop DKI", "Srimulat", "Bagito", "Patrio"],
+[1, "Siapa aku? Pelawak pembawa acara 'Empat Mata' dengan kalimat 'Kembali ke laptop!'", "Tukul Arwana", "Sule", "Andre Taulany", "Komeng"],
+[1, "Siapa aku? Presenter yang menikah dengan Nagita Slavina dan dijuluki Sultan Andara.", "Raffi Ahmad", "Baim Wong", "Ivan Gunawan", "Irfan Hakim"],
+[1, "Siapa aku? YouTuber yang terkenal dengan sapaan 'Ashiap!'", "Atta Halilintar", "Ria Ricis", "Baim Wong", "Raditya Dika"],
+[1, "Siapa aku? Penyanyi cilik yang menyanyikan 'Ojo Dibandingke' di Istana Merdeka tahun 2022.", "Farel Prayoga", "Andmesh", "Denny Caknan", "Happy Asmara"],
+[1, "Band asal Yogyakarta dengan vokalis Duta adalah…", "Sheila on 7", "NOAH", "Ungu", "Padi"],
+[1, "Siapa aku? Penyanyi yang menikah dengan aktor Hamish Daud.", "Raisa", "Isyana Sarasvati", "Rossa", "Tulus"],
+[1, "Siapa aku? Aktor pemeran Dilan dalam film 'Dilan 1990'.", "Iqbaal Ramadhan", "Jefri Nichol", "Angga Yunanda", "Reza Rahadian"],
+[1, "Siapa aku? Komedian dengan ciri khas 'Uhuy!' yang terpilih jadi anggota DPD pada 2024.", "Komeng", "Sule", "Parto", "Tukul Arwana"],
+[2, "Siapa aku? Penyanyi yang dijuluki Ratu Dangdut.", "Elvy Sukaesih", "Inul Daratista", "Iis Dahlia", "Ikke Nurjanah"],
+[2, "Siapa aku? Penyanyi dangdut yang terkenal dengan goyang itik.", "Zaskia Gotik", "Inul Daratista", "Dewi Perssik", "Cita Citata"],
+[2, "Siapa aku? Penyanyi dangdut dengan lagu 'Lagi Syantik'.", "Siti Badriah", "Ayu Ting Ting", "Via Vallen", "Nella Kharisma"],
+[2, "Siapa aku? Penyanyi koplo yang populer lewat lagu 'Sayang' tahun 2017.", "Via Vallen", "Nella Kharisma", "Happy Asmara", "Siti Badriah"],
+[2, "Siapa aku? Penyanyi campursari yang dijuluki 'The Godfather of Broken Heart'.", "Didi Kempot", "Denny Caknan", "Manthous", "Waljinah"],
+[2, "Tiga Diva Indonesia adalah Ruth Sahanaya, Titi DJ, dan…", "Krisdayanti", "Rossa", "Agnez Mo", "Bunga Citra Lestari"],
+[2, "Siapa aku? Penyanyi yang terkenal dengan lagu 'Tegar' dan 'Hijrah Cinta'.", "Rossa", "Krisdayanti", "Yuni Shara", "Bunga Citra Lestari"],
+[2, "Band yang dibentuk Ahmad Dhani di Surabaya adalah…", "Dewa 19", "Padi", "Gigi", "Slank"],
+[2, "Siapa aku? Penyanyi balada yang terkenal dengan lagu 'Oemar Bakri'.", "Iwan Fals", "Ebiet G. Ade", "Franky Sahilatua", "Doel Sumbang"],
+[2, "Siapa aku? Penyanyi balada dengan lagu 'Berita kepada Kawan'.", "Ebiet G. Ade", "Iwan Fals", "Broery Marantika", "Chrisye"],
+[2, "Siapa aku? Komedian OVJ asal Bandung yang bernama asli Entis Sutisna.", "Sule", "Andre Taulany", "Nunung", "Azis Gagap"],
+[2, "Siapa aku? Komedian yang terkenal dengan teriakan 'Mikir!'", "Cak Lontong", "Cak Kartolo", "Komeng", "Bolot"],
+[2, "Siapa aku? Aktor pemeran B.J. Habibie dalam film 'Habibie & Ainun'.", "Reza Rahadian", "Vino G. Bastian", "Lukman Sardi", "Tora Sudiro"],
+[2, "Siapa aku? Aktris pemeran Ainun dalam film 'Habibie & Ainun'.", "Bunga Citra Lestari", "Dian Sastrowardoyo", "Acha Septriasa", "Raline Shah"],
+[2, "Siapa aku? Aktor laga bintang film 'The Raid' yang juga main di Hollywood.", "Iko Uwais", "Joe Taslim", "Yayan Ruhian", "Cecep Arif Rahman"],
+[2, "Siapa aku? Aktor pemeran pendekar Wiro Sableng di film tahun 2018.", "Vino G. Bastian", "Iko Uwais", "Reza Rahadian", "Chicco Jerikho"],
+[2, "Siapa aku? Aktor pemeran Si Doel dalam 'Si Doel Anak Sekolahan'.", "Rano Karno", "Mandra", "Benyamin Sueb", "Dede Yusuf"],
+[2, "Siapa aku? Komika penulis buku 'Kambing Jantan'.", "Raditya Dika", "Ernest Prakasa", "Pandji Pragiwaksono", "Bintang Emon"],
+[2, "Lagu 'Laskar Pelangi' dipopulerkan oleh band…", "Nidji", "Letto", "D'Masiv", "Peterpan"],
+[2, "Siapa aku? Penyanyi lagu 'Cinta Luar Biasa' asal NTT.", "Andmesh Kamaleng", "Tulus", "Judika", "Glenn Fredly"],
+[3, "Siapa aku? Rapper Indonesia yang terkenal di Amerika lewat lagu 'Dat $tick'.", "Rich Brian", "Young Lex", "Iwa K", "Ramengvrl"],
+[3, "Siapa aku? Penyanyi bernama lengkap Nicole Zefanya yang dikenal dengan nama NIKI.", "NIKI", "Isyana Sarasvati", "Agnez Mo", "Anggun"],
+[3, "Lagu 'Lathi' yang viral ke seluruh dunia dibawakan oleh grup…", "Weird Genius", "Rich Brian", "Lyodra", "Hindia"],
+[3, "Siapa aku? Komika yang menyutradarai film 'Cek Toko Sebelah'.", "Ernest Prakasa", "Raditya Dika", "Soleh Solihun", "Arie Kriting"],
+[3, "Siapa aku? Pelawak Srimulat yang terkenal dengan ucapan 'Hil yang mustahal'.", "Asmuni", "Gepeng", "Basuki", "Tarzan"],
+[3, "Siapa aku? Raja komedi Betawi pemeran film 'Benyamin Biang Kerok'.", "Benyamin Sueb", "Bing Slamet", "Mandra", "Malih Tong Tong"],
+[3, "Siapa aku? Vokalis band Ungu yang pernah menjadi Wakil Wali Kota Palu.", "Pasha", "Ariel", "Charly", "Judika"],
+[3, "Band rock legendaris dengan vokalis Ahmad Albar adalah…", "God Bless", "Gigi", "Slank", "Power Metal"],
+[3, "Siapa aku? Vokalis pertama Dewa 19 yang kemudian solo dengan lagu 'Hampa'.", "Ari Lasso", "Once Mekel", "Armand Maulana", "Giring"],
+[3, "Lagu 'Sempurna' dipopulerkan oleh…", "Andra and the Backbone", "Gigi", "Padi", "Peterpan"],
+[3, "Siapa aku? Pencipta lagu keroncong legendaris 'Bengawan Solo'.", "Gesang", "Ismail Marzuki", "Waljinah", "Titiek Puspa"],
+[3, "Siapa aku? Penyanyi yang dikenal lewat lagu 'Burung Camar'.", "Vina Panduwinata", "Titi DJ", "Ruth Sahanaya", "Dewi Yull"],
+[3, "Lagu 'Rocker Juga Manusia' dipopulerkan oleh band…", "Seurieus", "Jamrud", "Boomerang", "Edane"],
+[3, "Siapa aku? Penyanyi cilik era 90-an dengan lagu 'Abang Tukang Bakso'.", "Melissa", "Joshua", "Tasya", "Sherina"]],
 teka:[
 [1,"Buah apa yang kulitnya berduri tajam dan baunya sangat menyengat?","Durian","Nangka","Salak","Rambutan"],
 [1,"Buah apa yang kuning, panjang, dan disukai monyet?","Pisang","Mangga","Pepaya","Belimbing"],
@@ -664,7 +718,7 @@ function snapFoto(file){return new Promise((res,rej)=>{if(!file||!/^image\//.tes
 const shape=j=>`<svg><use href="#sh${j}"/></svg>`;
 
 let save=ls.get("misiNusantara",{un:1,best:{}});if(!save.un)save={un:1,best:{}};
-let chosen=ls.get("misiKat2",Object.keys(CATS)).filter(k=>CATS[k]);if(!chosen.length)chosen=Object.keys(CATS);
+let chosen=ls.get("misiKat2",Object.keys(CATS)).filter(k=>CATS[k]);if(!chosen.length)chosen=Object.keys(CATS);{const kn=ls.get("misiKatKnown",["umum","alam","bangsa","mat","ing","teka"]);Object.keys(CATS).forEach(k=>{if(!kn.includes(k)&&!chosen.includes(k))chosen.push(k)});ls.set("misiKatKnown",Object.keys(CATS))}
 let selLv=Math.min(save.un,10),sound=ls.get("misiSuara",true);
 
 // ===== audio =====
@@ -686,8 +740,8 @@ const pick=a=>a[rnd(0,a.length-1)];
 let sid=0;
 function hush(){sid++;try{TTS_OK&&speechSynthesis.cancel()}catch(e){}}
 // parts: [{t, r(rate), p(pitch), w(jeda ms sesudahnya)}]
-function talk(parts,L,keep){if(!TTS_OK||tts==="off")return;if(!keep)hush();const my=sid,v=bestVoice(L);let i=0;
-  const next=()=>{if(my!==sid||i>=parts.length)return;const pt=parts[i++];if(!pt.t){setTimeout(next,pt.w||300);return}
+function talk(parts,L,keep,onDone){if(!TTS_OK||tts==="off")return;if(!keep)hush();const my=sid,v=bestVoice(L);let i=0;
+  const next=()=>{if(my!==sid)return;if(i>=parts.length){onDone&&onDone();return}const pt=parts[i++];if(!pt.t){setTimeout(next,pt.w||300);return}
     let done=false;const fin=()=>{if(done)return;done=true;setTimeout(next,pt.w??160)};
     try{const u=new SpeechSynthesisUtterance(pt.t);u.lang=L==="en"?"en-US":"id-ID";if(v)u.voice=v;u.rate=Math.min(1.6,(pt.r||1)*(L==="en"?.98:1));u.pitch=pt.p||1;u.volume=1;
       u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,pt.t.length*95/(pt.r||1)+2500)}catch(e){fin()}};
@@ -695,18 +749,17 @@ function talk(parts,L,keep){if(!TTS_OK||tts==="off")return;if(!keep)hush();const
 const langNow=en=>tts==="en"?"en":tts==="id"?"id":en?"en":"id";
 const fixId=t=>String(t).replace(/_{2,}/g," titik-titik ").replace(/…/g,"").replace(/\+/g," tambah ").replace(/×/g," kali ").replace(/−/g," kurang ").replace(/ : /g," dibagi ").replace(/²/g," kuadrat").replace(/%/g," persen").replace(/=/g," sama dengan berapa").replace(/₂/g,"2").replace(/°C/g," derajat Celsius").replace(/km\/detik/g,"kilometer per detik").replace(/"/g,"");
 const fixEn=t=>String(t).replace(/_{2,}/g," blank ").replace(/…/g,"").replace(/"/g,"");
-function speak(cur,enFlag,n,last){if(!cur)return;const L=langNow(enFlag??isEn(cur)),f=L==="en"?fixEn:fixId,o=cur.opts.map(f),parts=[];
+function speak(cur,enFlag,n,last,onDone){if(!cur)return;const L=langNow(enFlag??isEn(cur)),f=L==="en"?fixEn:fixId,o=cur.opts.map(f),parts=[];
   if(n)parts.push(L==="en"?{t:pick(last?["Final question!","Last one, focus!"]:[`Question ${n}!`,`Here comes question ${n}!`,`Question number ${n}!`]),r:1.08,p:1.22,w:260}
                           :{t:pick(last?["Soal terakhir! Fokus ya!","Ini dia, soal terakhir!"]:[`Soal nomor ${n}!`,`Pertanyaan ke-${n}!`,`Ini dia, soal ${n}!`]),r:1.08,p:1.22,w:260});
   let q=f(cur.q).trim();const ask=!/[?.!]$/.test(q);
   parts.push({t:q+(ask?(L==="en"?"?":"…"):""),r:.94,p:1.02,w:420});
   parts.push({t:L==="en"?"Is it":"Pilihannya",r:1,p:1.08,w:160});
   o.forEach((x,i)=>parts.push({t:(i===o.length-1?(L==="en"?"or, ":"atau, "):"")+x+(i===o.length-1?"?":","),r:.95,p:i===o.length-1?1.15:1.05,w:240}));
-  if(n)parts.push(L==="en"?{t:pick(["Who's the fastest?","Go go go!","Tap now!"]),r:1.12,p:1.28}:{t:pick(["Siapa paling cepat?","Ayo, jawab sekarang!","Cepat, siapa yang tahu?"]),r:1.12,p:1.28});
-  talk(parts,L)}
+  talk(parts,L,false,onDone)}
 function announce(kind,d={}){const L=tts==="en"?"en":"id",E=L==="en";let P=[];
   if(kind==="win")P=[{t:E?pick(["Yes!","Brilliant!","Amazing!"]):pick(["Yeay!","Mantap!","Luar biasa!","Hebat!"]),r:1.12,p:1.35,w:120},{t:E?`${d.name} is the fastest! One point!`:pick([`${d.name} paling cepat! Satu poin!`,`${d.name} menyambar poinnya!`,`Poin untuk ${d.name}!`]),r:1.08,p:1.25}];
-  else if(kind==="none")P=[{t:E?"Oh no…":"Yaah…",r:.85,p:.8,w:250},{t:E?"Nobody got it right.":"tidak ada yang benar.",r:.9,p:.85,w:300},{t:E?"The answer is…":"Jawabannya adalah…",r:.92,p:.95,w:350},{t:(E?fixEn:fixId)(d.a)+"!",r:.95,p:1.12}];
+  else if(kind==="none")P=[{t:E?"You're all dumb!":"Bodoh kalian!",r:.95,p:1.25,w:450},{t:E?"Nobody got it right.":"Tidak ada yang benar.",r:.92,p:.9,w:300},{t:E?"The answer is…":"Jawabannya adalah…",r:.92,p:.95,w:350},{t:(E?fixEn:fixId)(d.a)+"!",r:.95,p:1.12}];
   else if(kind==="intro")P=[{t:`Level ${d.l}!`,r:1.05,p:1.3,w:200},{t:d.name+"!",r:1,p:1.2,w:280},{t:E?"Get ready!":"Bersiap!",r:1.1,p:1.3}];
   else if(kind==="lvwin")P=[{t:E?"Congratulations!":"Selamat!",r:1.05,p:1.35,w:200},{t:E?`Island ${d.l} conquered!`:`Pulau ${d.l} berhasil ditaklukkan!`,r:1.02,p:1.2,w:300},...(d.w?[{t:E?`Level champion: ${d.w}!`:`Juara level ini… ${d.w}!`,r:1,p:1.25}]:[])];
   else if(kind==="lvlose")P=[{t:E?"Oh, so close…":"Aduh, sayang sekali…",r:.88,p:.85,w:250},{t:E?"The mission failed. Let's try again!":"misi belum berhasil. Ayo coba lagi!",r:.98,p:1.05}];
@@ -961,10 +1014,26 @@ function nextQ(){
   $("catTxt").textContent=CATS[G.cur.cat];$("qTxt").textContent=G.cur.q;$("qcard").classList.remove("pop");void $("qcard").offsetWidth;$("qcard").classList.add("pop");
   if(ROLE==="local")[1,2].forEach(p=>$("o"+p).innerHTML=G.cur.opts.map((o,j)=>`<button class="ans o${j}" data-p="${p}" data-j="${j}">${shape(j)}<span>${esc(o)}</span><span class="k">${KEYS[p][j].toUpperCase()}</span></button>`).join(""));
   else $("grid").innerHTML=G.cur.opts.map((o,j)=>`<div class="ans o${j}">${shape(j)}<span>${esc(o)}</span></div>`).join("");
-  if(ROLE==="host")active().forEach(syncPlayer);hud();runTimer();setTimeout(()=>{if(G&&G.phase==="ask")speak(G.cur,undefined,G.i+1,G.i===Q_PER-1)},250);
+  if(ROLE==="host")active().forEach(syncPlayer);hud();G.hold=0;readQ(G.i+1,G.i===Q_PER-1);
 }
 function outOfQ(){clearInterval(tick);G.phase="end";hush();bcast({t:"wait",txt:"Semua soal di kategori ini sudah pernah keluar. Menunggu host…"});
   modal(`<h2>Soal habis</h2><p>Semua soal di kategori yang dipilih sudah pernah ditanyakan di perangkat ini, jadi tidak ada yang diulang. Pilih kategori lain (Matematika selalu membuat soal baru), atau reset riwayat soal di lobi.</p><div class="row"><button class="btn" data-a="lobby">Ke lobi</button></div>`)}
+// alur jawab: soal dibacakan, lalu hitungan 1-2-3, setelah "tiga" waktu habis
+function ringShow(t,p,red){$("ringT").textContent=t;$("ringC").setAttribute("stroke-dashoffset",175.9*(1-p));$("ringC").setAttribute("stroke",red?"#e5484d":"#ffd23f")}
+function readQ(n,last){clearInterval(tick);const tok=++G.cdTok||(G.cdTok=1),qid=G.qid;ringShow("🔊",1,false);bcast({t:"cnt",qid,n:0});
+  let fired=false;const after=()=>{if(fired)return;fired=true;if(!G||G.phase!=="ask"||G.qid!==qid||G.cdTok!==tok)return;const h=G.hold||0;G.hold=0;startCount(h)};
+  const c=G.cur,len=(c.q+c.opts.join(" ")).length;
+  if(TTS_OK&&tts!=="off"){setTimeout(()=>{if(G&&G.phase==="ask"&&G.qid===qid)speak(c,undefined,n,last,after)},250);setTimeout(after,Math.min(40000,6000+len*120))}
+  else setTimeout(after,Math.min(9000,1800+len*45))}
+function startCount(delay){const tok=G.cdTok=(G.cdTok||0)+1,qid=G.qid,ok=()=>G&&G.phase==="ask"&&G.qid===qid&&G.cdTok===tok;
+  if(delay){let w=delay/1000;ringShow(Math.ceil(w),1,false);const iv=setInterval(()=>{if(!ok()){clearInterval(iv);return}w-=.1;ringShow(Math.max(0,Math.ceil(w)),Math.max(0,w/(delay/1000)),false);if(w<=0)clearInterval(iv)},100)}
+  setTimeout(function step(n){if(!ok())return;
+    if(n>3){reveal(0);return}
+    const L=langNow(isEn(G.cur)),E=L==="en",word=E?["One!","Two!","Three!"][n-1]:["Satu!","Dua!","Tiga!"][n-1];
+    ringShow(n,1-n/3,true);const o=$("qCnt");o.className="qcnt";void o.offsetWidth;o.textContent=n;o.className="qcnt on";
+    SFX.tick();if(n===3)tone(1200,.12,"square",.06);talk([{t:word,r:1.15,p:1.2}],L);bcast({t:"cnt",qid,n});
+    setTimeout(()=>step(n+1),1100)},delay,1)}
+function dumbShow(){const o=$("qCnt");o.className="qcnt";void o.offsetWidth;o.textContent="Bodoh kalian! 🤪";o.className="qcnt dumb"}
 function runTimer(){clearInterval(tick);let last=Math.ceil(G.t);
   tick=setInterval(()=>{if(!G||G.phase!=="ask"){clearInterval(tick);return}G.t-=.1;const p=Math.max(0,G.t/G.tMax);
     $("ringC").setAttribute("stroke-dashoffset",175.9*(1-p));$("ringC").setAttribute("stroke",G.t<5?"#e5484d":"#ffd23f");const s=Math.max(0,Math.ceil(G.t));$("ringT").textContent=s;
@@ -981,12 +1050,12 @@ function choose(p,j){
   if(!left.length){clearInterval(tick);setTimeout(()=>reveal(0),400)}
 }
 function reveal(w){
-  if(G.phase!=="ask")return;G.phase="reveal";clearInterval(tick);hush();
+  if(G.phase!=="ask")return;G.phase="reveal";clearInterval(tick);hush();G.cdTok=(G.cdTok||0)+1;$("qCnt").className="qcnt";
   const ok=G.cur.opts.indexOf(G.cur.a);
   const mark=box=>[...box.children].forEach((x,j)=>{x.disabled=true;x.classList.toggle("dim",j!==ok);x.classList.toggle("right",j===ok)});
   if(ROLE==="local")[1,2].forEach(p=>mark($("o"+p)));else mark($("grid"));
   if(w){G.sc[w]=(G.sc[w]||0)+1;G.tot[w]=(G.tot[w]||0)+1;G.good++;G.st[w]="win";toast(`${nm(w)} tercepat! +1 poin`);SFX.good();setTimeout(()=>announce("win",{name:nm(w)}),350)}
-  else{G.hearts--;toast("Tidak ada yang benar · nyawa −1");SFX.bad();setTimeout(()=>announce("none",{a:G.cur.a}),400)}
+  else{G.hearts--;toast("Bodoh kalian! Tidak ada yang benar · nyawa −1");SFX.bad();dumbShow();setTimeout(()=>announce("none",{a:G.cur.a}),400)}
   bcast({t:"rev",qid:G.qid,ok,w,wn:w?nm(w):"",sc:G.sc,tot:G.tot,a:G.cur.a});
   G.i++;hud();const dead=G.hearts<=0,done=G.i>=Q_PER;
   const go=()=>{if(!G||G.phase!=="reveal")return;if($("modal").classList.contains("on"))return setTimeout(go,400);if(dead||done)endLevel();else nextQ()};setTimeout(go,TTS_OK&&tts!=="off"?(w?3000:4200):2200)}
@@ -1006,13 +1075,13 @@ function endLevel(){
   else if(win)modal(`<h2>Pulau ${l} ditaklukkan!</h2><div class="stars">${"★".repeat(r)}${"☆".repeat(3-r)}</div>${pod}<p>${who}. Tim menjawab benar ${G.good} dari ${Q_PER} soal. Pulau ${l+1} · ${LV[l]} kini terbuka.</p><div class="row"><button class="btn" data-a="next">Lanjut level ${l+1}</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`);
   else modal(`<h2>Misi belum berhasil</h2>${pod}<p>${G.hearts<=0?"Nyawa tim habis.":`Tim menjawab benar ${G.good}, target ${target(l)}.`} ${who}. Baca soal dengan teliti — jawaban salah mengunci giliranmu.</p><div class="row"><button class="btn" data-a="retry">Coba lagi</button><button class="btn alt" data-a="lobby">Ke lobi</button></div>`);
 }
-$("hRead").onclick=()=>{if(G&&G.cur&&G.phase==="ask")speak(G.cur)};
+$("hRead").onclick=()=>{if(G&&G.cur&&G.phase==="ask"){$("qCnt").className="qcnt";readQ(0,false)}};
 $("h50").onclick=()=>{if(!G||G.phase!=="ask"||!G.c50)return;G.c50--;const ok=G.cur.opts.indexOf(G.cur.a),picked=Object.values(G.picks);
   let cand=[0,1,2,3].filter(j=>j!==ok&&!picked.includes(j));if(cand.length<2)cand=[0,1,2,3].filter(j=>j!==ok);
   G.gone=shuf(cand).slice(0,2);
   const hideIn=box=>G.gone.forEach(j=>box.children[j]&&box.children[j].classList.add("gone"));
   if(ROLE==="local")[1,2].forEach(p=>hideIn($("o"+p)));else hideIn($("grid"));bcast({t:"gone",qid:G.qid,gone:G.gone});SFX.tap();hud()};
-$("hTime").onclick=()=>{if(!G||G.phase!=="ask"||!G.cTime)return;G.cTime--;G.t+=10;G.tMax=Math.max(G.tMax,G.t);bcast({t:"time",qid:G.qid,left:G.t});toast("+10 detik");SFX.tap();hud()};
+$("hTime").onclick=()=>{if(!G||G.phase!=="ask"||!G.cTime)return;G.cTime--;if(/^[123]$/.test($("ringT").textContent)){$("qCnt").className="qcnt";startCount(10000)}else G.hold=(G.hold||0)+10000;toast("+10 detik");SFX.tap();hud()};
 $("bPause").onclick=()=>{if(!G)return;hush();const was=G.phase;if(was==="ask")clearInterval(tick);bcast({t:"pause"});
   modal(`<h2>Jeda</h2><p>Permainan dihentikan sementara.</p><div class="row"><button class="btn" data-a="resume" data-was="${was}">Lanjutkan</button><button class="btn alt" data-a="lobby">Keluar ke lobi</button></div>`)};
 $("modal").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;closeModal();SFX.tap();
@@ -1081,9 +1150,10 @@ function playerMsg(m){if(ROLE!=="player"||!m||m.room!==ROOM)return;if(m.to&&m.to
   else if(m.t==="lock"&&m.seat===C.seat&&m.qid===C.qid){clearInterval(C.timer);ctlMsg("Salah!","Kamu terkunci di soal ini. Tunggu lawan…");SFX.bad()}
   else if(m.t==="gone"&&m.qid===C.qid)m.gone.forEach(j=>{const b=document.querySelector(`#ctlBody .ans[data-j="${j}"]`);if(b)b.classList.add("gone")});
   else if(m.t==="time"&&m.qid===C.qid){C.deadline=performance.now()+m.left*1000;C.dur=Math.max(C.dur,m.left)}
+  else if(m.t==="cnt"&&m.qid===C.qid){const e=$("cCnt"),b=$("cBar");if(m.n){C.dur=3;C.deadline=performance.now()+(4-m.n)*1100;if(e){e.textContent=m.n;e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}try{navigator.vibrate&&navigator.vibrate(m.n===3?120:40)}catch(x){}}else{C.dur=1;C.deadline=performance.now()+9e8;if(e)e.textContent=""}}
   else if(m.t==="rev"&&m.qid===C.qid){C.pts=m.tot[C.seat]||0;$("mePts").textContent=C.pts;
     if(m.w===C.seat){ctlMsg("Tercepat! +1","Jawabanmu benar dan paling cepat.",`<div class="badge">★ ${m.sc[C.seat]} poin di level ini</div>`);SFX.good();confetti(60)}
-    else if(m.w)ctlMsg("Kalah cepat",esc(m.wn)+" lebih cepat. Jawaban benar: "+esc(m.a));else ctlMsg("Waktu habis","Jawaban benar: "+esc(m.a))}
+    else if(m.w)ctlMsg("Kalah cepat",esc(m.wn)+" lebih cepat. Jawaban benar: "+esc(m.a));else ctlMsg("Bodoh kalian! 🤪","Tidak ada yang benar. Jawaban benar: "+esc(m.a))}
   else if(m.t==="lvl"){C.pts=m.tot[C.seat]||0;$("mePts").textContent=C.pts;const me=m.sc[C.seat]||0,pos=m.rank.indexOf(C.seat)+1,tpos=m.trank.indexOf(C.seat)+1;
     const head=m.final?(m.cw===C.seat?"Kamu juara umum!":m.cw?esc(m.cwn)+" juara umum":"Juara seri!"):(m.lw===C.seat?"Kamu menang level ini!":m.lw?esc(m.lwn)+" menang level ini":"Skor teratas seri");
     ctlMsg(head,`Peringkat level: #${pos} dari ${m.n} (${me} poin) · Peringkat total: #${tpos} (${C.pts} poin). ${m.win?"Pulau ditaklukkan!":"Misi tim belum berhasil."}`,`<div class="badge">#${m.final?tpos:pos}</div>`);if(m.lw===C.seat||m.cw===C.seat){SFX.win();confetti()}}
@@ -1093,7 +1163,7 @@ function playerMsg(m){if(ROLE!=="player"||!m||m.room!==ROOM)return;if(m.to&&m.to
 function showQ(m){
   C.q=m;C.qid=m.qid;C.sent=false;C.dur=m.left;C.deadline=performance.now()+m.left*1000;
   if(m.locked){ctlMsg("Terkunci","Tunggu soal berikutnya.");return}
-  ctl(`<div class="cq pop"><div style="font-size:13px;font-weight:900;color:#a9c4d3">SOAL ${m.n} · ${esc(m.cat)} ${TTS_OK?`<button id="cRead" aria-label="Bacakan soal" style="margin-left:6px;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.12)">🔊</button>`:""}</div>${esc(m.q)}</div><div class="tbar"><i id="cBar"></i></div>
+  ctl(`<div class="cq pop"><div style="font-size:13px;font-weight:900;color:#a9c4d3">SOAL ${m.n} · ${esc(m.cat)} ${TTS_OK?`<button id="cRead" aria-label="Bacakan soal" style="margin-left:6px;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.12)">🔊</button>`:""}</div>${esc(m.q)}</div><b class="ccnt" id="cCnt"></b><div class="tbar"><i id="cBar"></i></div>
    <div class="cgrid">${m.opts.map((o,j)=>`<button class="ans o${j}${(m.gone||[]).includes(j)?" gone":""}" data-j="${j}">${shape(j)}<span>${esc(o)}</span></button>`).join("")}</div>`);
   clearInterval(C.timer);C.timer=setInterval(()=>{const left=(C.deadline-performance.now())/1000,b=$("cBar");if(b)b.style.width=Math.max(0,left/C.dur*100)+"%";if(left<=0)clearInterval(C.timer)},100);
 }
@@ -1756,6 +1826,7 @@ $("bHow").onclick=()=>GAME==="kacau"?modal(`<h2>Cara main Misi Kacau</h2><ol cla
 <li>Soal muncul di layar arena. <b>Siapa paling cepat menjawab dan benar</b> mendapat 1 poin.</li>
 <li>Jawaban salah membuatmu <b>terkunci</b> di soal itu — lawan masih bisa merebut poinnya.</li>
 <li>Tim harus mencapai <b>target soal benar</b> per level untuk membuka pulau berikutnya. Kalau tidak ada yang benar, nyawa tim berkurang.</li>
+<li>Soal dibacakan dulu, lalu dihitung <b>1… 2… 3…</b> — lewat hitungan ketiga, waktu habis!</li>
 <li>Setiap soal <b>dibacakan otomatis</b> — atur bahasanya (Indonesia/Inggris) di lobi, atau tekan 🔊 untuk mendengar ulang.</li>
 <li>Soal yang sudah pernah keluar <b>tidak akan ditanyakan lagi</b> di perangkat host. Riwayatnya bisa direset di lobi.</li>
 <li>Tanpa HP? Pilih <b>Main di satu perangkat</b> (khusus 2 pemain): Pemain 1 tombol A S D F, Pemain 2 tombol J K L ;.</li></ol>
