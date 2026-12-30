@@ -326,6 +326,10 @@ body.fs #s-ludo.on{display:grid;place-items:center;min-height:100vh;min-height:1
 #lrCv{display:block;width:100%;flex:1;min-height:0;border-radius:20px;background:#5fb4ff;box-shadow:0 14px 40px rgba(0,0,0,.35);touch-action:none}
 @media(max-width:700px){#s-lari .hud h2{display:none}#lrCv{border-radius:14px}}
 @media(max-height:520px){#s-lari .hud h2,#lrKeys{display:none}#s-lari .hud{margin-bottom:6px}}
+.hereadd{width:100%;text-align:left;border:2px dashed #ffd23f!important;background:rgba(255,210,63,.1)!important;color:inherit;cursor:pointer;font:inherit}.hereadd b{color:#ffd23f}.hereic{font-size:30px;width:48px;text-align:center}
+.herebox{display:flex;align-items:center;gap:12px;margin:10px 0 0}.herebox input#hereN{flex:1;min-height:52px;font-size:18px}.herefoto{width:64px;height:64px}
+.grid .ans.hereable{cursor:pointer}.grid .ans.hereable:hover{filter:brightness(1.08)}.grid .ans.herepick{outline:5px solid var(--c);outline-offset:3px}
+.herehint{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font-weight:800;color:#fff}.herehint:empty{display:none}.herehint .av,.herehint svg{width:38px;height:38px}
 .lrpads{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}.lrpads:empty{display:none}
 .lrpad{display:flex;gap:6px;padding:6px;border-radius:16px;background:rgba(0,0,0,.25);border:3px solid var(--c)}
 .lrpad button{min-width:64px;min-height:56px;border-radius:12px;border:0;background:#fff;font-size:24px;touch-action:none;user-select:none;-webkit-user-select:none}.lrpad button:active{background:var(--c);color:#fff;transform:scale(.95)}.lrpad .b{background:#ffe08a}.lrpad .j{background:#c9f2ff}
@@ -470,6 +474,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
   </div>
   <div class="card qcard" id="qcard"><div class="toast" id="toast"></div><span class="cat" id="catTxt"></span><p class="q" id="qTxt"></p></div>
   <div class="grid" id="grid"></div>
+      <div class="herehint" id="hereHint"></div>
   <div class="duo hide" id="duo">
     <div class="pl" style="--c:var(--p1)"><div class="opts" id="o1"></div></div>
     <div class="pl" style="--c:var(--p2)"><div class="opts" id="o2"></div></div>
@@ -1066,7 +1071,8 @@ const P={};for(let i=1;i<=MAXP;i++)P[i]={id:null,name:"",on:false,last:0};
 const DEFN=new Set(["Biru","Oranye","Hijau","Merah","Ungu","Kuning"]);
 const nm=p=>{if(ROLE==="local"&&GAME!=="kuis"){const n=ulNames[p-1]||"Pemain "+p;return GAME==="ludo"&&typeof L!=="undefined"&&L&&L.ci&&p in L.ci&&DEFN.has(n)?LDN[L.ci[p]]:n}return P[p].name||"Pemain "+p};
 let GAME=["kuis","ular","ludo","adu","kacau","lari"].includes(ls.get("misiGame","kuis"))?ls.get("misiGame","kuis"):"kuis";
-const active=()=>ROLE==="local"?(GAME!=="kuis"?Array.from({length:GAME==="ludo"||GAME==="adu"||GAME==="lari"?Math.min(4,ulN):ulN},(_,i)=>i+1):[1,2]):Object.keys(P).map(Number).filter(p=>P[p].id);
+const active=()=>ROLE==="local"?(GAME!=="kuis"?Array.from({length:GAME==="ludo"||GAME==="adu"||GAME==="lari"?Math.min(4,ulN):ulN},(_,i)=>i+1):[1,2]):Object.keys(P).map(Number).filter(p=>P[p].id&&(!P[p].here||HERE_G.includes(GAME)));
+const HERE_G=["kuis","ular","ludo"];const hereSeat=()=>ROLE==="host"?active().find(p=>P[p].here)||0:0;
 function resetPlayers(){for(const p in P)Object.assign(P[p],{id:null,name:"",photo:"",on:false,last:0,lc:null})}
 function leaveAll(){clearInterval(tick);hush();clearInterval(hb);if(ROLE==="host")NET.send({t:"bye",room:ROOM});if(ROLE==="player")NET.send({t:"leave",room:ROOM,id:PID});NET.close();ROLE=null;G=null;U=null;L=null;stopAdu();stopKacau();stopLari();lrPadStop();padStop();closeModal();$("intro").classList.remove("on");show("title")}
 
@@ -1080,7 +1086,7 @@ async function startHost(){
   setNet("Menyambung…",true);show("lobby");lobbyFor();drawSeats();drawMap();drawChips();drawTts();
   try{const m=await NET.open(ROOM,hostMsg);if(ROLE!=="host")return;setNet(m==="online"?"Online · siap dimainkan":"Mode uji · tab browser yang sama",m!=="online")}
   catch(e){setNet("Tidak bisa terhubung",true)}
-  clearInterval(hb);hb=setInterval(()=>{const now=Date.now();let ch=false;active().forEach(p=>{const on=now-P[p].last<13000;if(on!==P[p].on){P[p].on=on;ch=true}});if(ch){drawSeats();if(G)hud();if(U)ulPanel();if(L)ldPanel();if(AD)aduHud()}},2000);
+  clearInterval(hb);hb=setInterval(()=>{const now=Date.now();let ch=false;active().forEach(p=>{const on=P[p].here||now-P[p].last<13000;if(on!==P[p].on){P[p].on=on;ch=true}});if(ch){drawSeats();if(G)hud();if(U)ulPanel();if(L)ldPanel();if(AD)aduHud()}},2000);
 }
 function lobbyFor(){quietFor("lobby");$("bReset").classList.toggle("hide",GAME!=="kuis");$("kuisOpts").classList.toggle("hide",GAME!=="kuis");$("ularOpts").classList.toggle("hide",GAME!=="ular");$("ludoOpts").classList.toggle("hide",GAME!=="ludo");$("aduOpts").classList.toggle("hide",GAME!=="adu");$("kacauOpts").classList.toggle("hide",GAME!=="kacau");$("lariOpts").classList.toggle("hide",GAME!=="lari");if(GAME==="lari")drawLariOpts();$("ulCount").classList.toggle("hide",ROLE!=="local"||GAME==="kuis");
   $("lobbyTitle").textContent=({kuis:"Kuis Rebutan",ular:"Ular Tangga",ludo:"Ludo",adu:"Adu Dorong",kacau:"Misi Kacau",lari:"Lomba Lari"})[GAME]+(ROLE==="local"?" · satu perangkat":" · lobi room");if(GAME==="ular")drawUlOpts();$("bStart").textContent=({kuis:"Mulai kuis",ular:"Mulai ular tangga",ludo:"Mulai ludo",adu:"Mulai adu dorong",kacau:"Mulai misi",lari:"Mulai lomba lari"})[GAME]}
@@ -1094,7 +1100,9 @@ $("seats").addEventListener("change",async e=>{const inp=e.target.closest("[data
 let ldLoc=ls.get("ldColors",[]);
 const ldChosen=p=>{const v=ROLE==="local"?ldLoc[p-1]:P[p]&&P[p].lc;return v>=0&&v<4?v:null};
 function colorPick(p){const mine=ldChosen(p);return`<div class="lcrow" role="group" aria-label="Warna ludo">${LDC.map((c,i)=>{const by=active().find(q=>q!==p&&ldChosen(q)===i);return`<button class="lcp${mine===i?" sel":""}" data-p="${p}" data-c="${i}" style="--c:${c}" ${by?"disabled":""} title="${LDN[i]}${by?" (dipakai "+esc(nm(by))+")":""}" aria-label="${LDN[i]}"></button>`}).join("")}</div>`}
-$("seats").addEventListener("click",e=>{const rc=e.target.closest(".lrc");if(rc&&ROLE==="local"){saveLocalNames();lariLoc[+rc.dataset.p-1]=rc.dataset.ch;ls.set("lariChars",lariLoc);SFX.tap();drawSeats();return}const b=e.target.closest(".lcp");if(!b||b.disabled||ROLE!=="local")return;saveLocalNames();const p=+b.dataset.p,c=+b.dataset.c;ldLoc[p-1]=ldLoc[p-1]===c?null:c;ls.set("ldColors",ldLoc);SFX.tap();drawSeats()});
+$("seats").addEventListener("click",e=>{if(ROLE==="host"){if(e.target.closest("#hereAdd")){hereModal();return}
+    const lb=e.target.closest(".lcp");if(lb&&!lb.disabled&&!L){const p=+lb.dataset.p,c=+lb.dataset.c;if(P[p]&&P[p].here&&!active().some(q=>q!==p&&P[q].lc===c)){P[p].lc=P[p].lc===c?null:c;SFX.tap();drawSeats();sendLcols()}return}}
+  const rc=e.target.closest(".lrc");if(rc&&ROLE==="local"){saveLocalNames();lariLoc[+rc.dataset.p-1]=rc.dataset.ch;ls.set("lariChars",lariLoc);SFX.tap();drawSeats();return}const b=e.target.closest(".lcp");if(!b||b.disabled||ROLE!=="local")return;saveLocalNames();const p=+b.dataset.p,c=+b.dataset.c;ldLoc[p-1]=ldLoc[p-1]===c?null:c;ls.set("ldColors",ldLoc);SFX.tap();drawSeats()});
 function sendLcols(to){if(ROLE!=="host"||GAME!=="ludo")return;const taken={},names={};active().forEach(p=>{names[p]=P[p].name;if(P[p].lc!=null)taken[p]=P[p].lc});NET.send({t:"lcols",room:ROOM,taken,names,...(to?{to}:{})})}
 function drawSeats(){
   if(ROLE==="local"&&GAME!=="kuis"){$("seatTitle").textContent="Nama pemain";$("seats").innerHTML=active().map(p=>`<div class="seat in${fotoOf(p)?"":" need"}" style="--c:${col(p)}"><label class="seatfoto" title="Ambil foto wajah">${av(p)}<em>📷</em><input type="file" accept="image/*" capture="user" hidden data-fp="${p}"></label><input id="ln${p}" maxlength="14" value="${esc(ulNames[p-1]||"Pemain "+p)}" aria-label="Nama pemain ${p}">${GAME==="ludo"?colorPick(p):GAME==="lari"?charPick(p):""}</div>`).join("");
@@ -1103,13 +1111,24 @@ function drawSeats(){
   if(ROLE==="local"){$("seatTitle").textContent="Nama pemain & tombol";$("seats").innerHTML=[1,2].map(p=>`<div class="seat in${fotoOf(p)?"":" need"}" style="--c:${col(p)}"><label class="seatfoto" title="Ambil foto wajah">${av(p)}<em>📷</em><input type="file" accept="image/*" capture="user" hidden data-fp="${p}"></label><input id="ln${p}" maxlength="14" value="${esc(P[p].name||(p===1?"Biru":"Oranye"))}" aria-label="Nama pemain ${p}"><small>${KEYS[p].map(k=>k.toUpperCase()).join(" ")}</small></div>`).join("");
     fotoGate();return}
   const a=active();$("seatTitle").textContent=`Pemain bergabung · ${a.length}/${MAXP}`;
-  $("seats").innerHTML=a.map(p=>`<div class="seat in pop" style="--c:${col(p)}">${av(p)}<div style="flex:1"><b>${esc(P[p].name)}</b><small>${P[p].on?"Siap":"Terputus — menunggu kembali"}${GAME==="lari"&&!LR?` · ${LRN[lrChar(p)]}`:""}${GAME==="ludo"&&!L?(P[p].lc!=null?` · <span style="color:${LDC[P[p].lc]};font-weight:900">● ${LDN[P[p].lc]}</span>`:" · belum pilih warna"):""}</small></div>${G||U||L||AD||MK||LR?"":`<button class="ghost kick" data-k="${p}" aria-label="Keluarkan ${esc(P[p].name)}" style="color:var(--mut);border-color:var(--line);min-height:36px;padding:4px 10px">✕</button>`}</div>`).join("")+
+  $("seats").innerHTML=a.map(p=>`<div class="seat in pop" style="--c:${col(p)}">${av(p)}<div style="flex:1"><b>${esc(P[p].name)}</b><small>${P[p].here?"🖐 Main di layar ini":P[p].on?"Siap":"Terputus — menunggu kembali"}${GAME==="lari"&&!LR?` · ${LRN[lrChar(p)]}`:""}${GAME==="ludo"&&!L?(P[p].lc!=null?` · <span style="color:${LDC[P[p].lc]};font-weight:900">● ${LDN[P[p].lc]}</span>`:" · belum pilih warna"):""}</small>${P[p].here&&GAME==="ludo"&&!L?colorPick(p):""}</div>${G||U||L||AD||MK||LR?"":`<button class="ghost kick" data-k="${p}" aria-label="Keluarkan ${esc(P[p].name)}" style="color:var(--mut);border-color:var(--line);min-height:36px;padding:4px 10px">✕</button>`}</div>`).join("")+
+    (HERE_G.includes(GAME)&&!hereSeat()&&!G&&!U&&!L&&a.length<MAXP?`<button class="seat hereadd" id="hereAdd" type="button"><span class="hereic">📵</span><div><b>＋ Pemain tanpa HP</b><small>Lupa bawa HP? Satu pemain bisa main langsung dari layar ini</small></div></button>`:"")+
     (a.length<MAXP?`<div class="seat"><span style="opacity:.3">${av(a.length+1>MAXP?1:freeSeat()||1)}</span><div><b class="pulse" style="color:var(--mut)">Menunggu pemain…</b><small>Masukkan kode ${ROOM} · maks. ${MAXP} pemain</small></div></div>`:"");
   const ready=GAME==="kacau"?a.length===3:a.length>=2&&(GAME!=="ludo"||a.length<=4);$("bStart").disabled=!ready;$("startHint").textContent=GAME==="kacau"&&a.length!==3?(a.length>3?"Misi Kacau tepat 3 pemain — keluarkan sisanya lewat ✕":"Misi Kacau butuh tepat 3 pemain"):GAME==="ludo"&&a.length>4?"Ludo maksimal 4 pemain — keluarkan sebagian lewat ✕":ready?`${a.length} pemain siap`:"Butuh minimal 2 pemain untuk mulai";
 }
 $("ulCount").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;saveUlNames();ulN=Math.min(GAME==="ludo"||GAME==="adu"||GAME==="lari"?4:6,Math.max(2,active().length+ +b.dataset.c));ls.set("ulN",ulN);SFX.tap();drawSeats()});
 function saveUlNames(){active().forEach(p=>{const i=$("ln"+p);if(i)ulNames[p-1]=(i.value.trim()||"Pemain "+p).slice(0,14)});ls.set("ulNames",ulNames)}
-$("seats").addEventListener("click",e=>{const b=e.target.closest(".kick");if(!b||G||U||L||AD||MK)return;const p=+b.dataset.k;NET.send({t:"bye",room:ROOM,to:P[p].id});P[p].id=null;P[p].on=false;P[p].lc=null;drawSeats();sendLcols()});
+$("seats").addEventListener("click",e=>{const b=e.target.closest(".kick");if(!b||G||U||L||AD||MK)return;const p=+b.dataset.k;if(!P[p].here)NET.send({t:"bye",room:ROOM,to:P[p].id});P[p].id=null;P[p].on=false;P[p].lc=null;P[p].here=false;drawSeats();sendLcols()});
+let hereFoto="";
+function hereModal(){hereFoto="";modal(`<h2>📵 Pemain tanpa HP</h2><p>Pemain ini main langsung dari layar ini: <b>Kuis</b> — klik jawaban di layar (atau tombol 1–4), <b>Ular Tangga</b> — tombol Lempar, <b>Ludo</b> — ketuk dadu & bidak di papan.</p>
+  <div class="herebox"><label class="seatfoto herefoto" title="Ambil foto wajah"><span id="hereAv">${mouseSVG("#ffd23f","")}</span><em>📷</em><input type="file" id="hereF" accept="image/*" capture="user" hidden></label>
+  <input id="hereN" maxlength="14" placeholder="Nama pemain" aria-label="Nama pemain tanpa HP"></div><p class="muted" id="hereErr" style="min-height:20px;margin:6px 0 0">Foto wajah wajib — ketuk gambar tikus untuk memotret.</p>
+  <div class="row"><button class="btn" id="hereOk" type="button">Tambah pemain</button><button class="btn alt" data-a="close">Batal</button></div>`);setTimeout(()=>{const n=$("hereN");if(n)n.focus()},50)}
+$("box").addEventListener("change",async e=>{if(e.target.id!=="hereF")return;const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;try{hereFoto=await snapFoto(f);$("hereAv").innerHTML=mouseSVG("#ffd23f",hereFoto);$("hereErr").textContent="Foto siap ✓"}catch(err){$("hereErr").textContent="Foto tidak bisa dibaca, coba lagi."}});
+$("box").addEventListener("click",e=>{if(!e.target.closest("#hereOk"))return;const name=($("hereN").value||"").trim().slice(0,14);
+  if(!name){$("hereErr").textContent="Isi nama pemain dulu.";$("hereN").focus();return}if(!okFoto(hereFoto)){$("hereErr").textContent="Foto wajah wajib — ketuk gambar tikus untuk memotret.";return}
+  const seat=freeSeat();if(!seat||hereSeat()){closeModal();return}
+  Object.assign(P[seat],{id:"here-"+Date.now().toString(36),name,photo:hereFoto,on:true,here:true,last:Date.now(),lc:null});closeModal();SFX.join();drawSeats();sendLcols();toast(`${name} main dari layar ini 🖐`)});
 function freeSeat(){for(let i=1;i<=MAXP;i++)if(!P[i].id)return i;return 0}
 function seatOf(id){for(const p in P)if(P[p].id===id)return +p;return 0}
 function hostMsg(m){if(ROLE!=="host"||!m||m.room!==ROOM)return;
@@ -1180,7 +1199,8 @@ function nextQ(){
   G.cur=nq;G.qid++;G.picks={};G.st={};G.phase="ask";G.t=G.tMax=dur(G.l);G.gone=[];G.t0=performance.now();
   $("catTxt").textContent=CATS[G.cur.cat]+(G.cur.d>=4?" · 🔥 Sangat Sulit":G.cur.d===3?" · ⭐ Sulit":"");$("qTxt").textContent=G.cur.q;$("qcard").classList.remove("pop");void $("qcard").offsetWidth;$("qcard").classList.add("pop");
   if(ROLE==="local")[1,2].forEach(p=>$("o"+p).innerHTML=G.cur.opts.map((o,j)=>`<button class="ans o${j}" data-p="${p}" data-j="${j}">${shape(j)}<span>${esc(o)}</span><span class="k">${KEYS[p][j].toUpperCase()}</span></button>`).join(""));
-  else $("grid").innerHTML=G.cur.opts.map((o,j)=>`<div class="ans o${j}">${shape(j)}<span>${esc(o)}</span></div>`).join("");
+  else{const hs=hereSeat();$("grid").innerHTML=G.cur.opts.map((o,j)=>`<div class="ans o${j}${hs?" hereable":""}" data-j="${j}"${hs?` role="button" tabindex="0"`:""}>${shape(j)}<span>${esc(o)}</span>${hs?`<span class="k">${j+1}</span>`:""}</div>`).join("");
+    $("hereHint").innerHTML=hs?`${av(hs)} <span><b>${esc(nm(hs))}</b> menjawab dengan klik jawaban di layar ini atau tombol 1–4</span>`:"";$("hereHint").style.setProperty("--c",col(hs||1))}
   if(ROLE==="host")active().forEach(syncPlayer);G.open=false;optBoxes().forEach(b=>b.classList.add("hidq"));hud();readQ(G.i+1,G.i===Q_PER-1);
 }
 function outOfQ(){clearInterval(tick);G.phase="end";hush();bcast({t:"wait",txt:"Semua soal di kategori ini sudah pernah keluar. Menunggu host…"});
@@ -1268,7 +1288,10 @@ $("modal").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(
   else if(a==="resume"){if(G&&b.dataset.was==="ask"){if(ROLE==="host")active().forEach(syncPlayer);runTimer()}else if(G)bcast({t:"wait",txt:"Bersiap untuk soal berikutnya…"})}
   else if(a==="seenReset"){SEEN.clear();ls.set("misiSeen",[]);drawChips()}
   else if(a==="doReset"){save={un:1,best:{}};ls.set("misiNusantara",save);selLv=1;drawMap()}});
-document.addEventListener("click",e=>{const b=e.target.closest(".pl .ans");if(b&&ROLE==="local")choose(+b.dataset.p,+b.dataset.j)});
+document.addEventListener("click",e=>{const b=e.target.closest(".pl .ans");if(b&&ROLE==="local")choose(+b.dataset.p,+b.dataset.j);const h=e.target.closest("#grid .ans.hereable");if(h)hereAnswer(+h.dataset.j)});
+function hereAnswer(j){const p=hereSeat();if(!p||!G||G.phase!=="ask"||!G.open||p in G.picks||G.gone.includes(j)||!G.cur||j>=G.cur.opts.length)return;
+  const el=$("grid").children[j];if(el){el.classList.add("herepick");el.style.setProperty("--c",col(p))}choose(p,j);$("hereHint").innerHTML=`${av(p)} <span><b>${esc(nm(p))}</b> sudah menjawab ✓</span>`}
+document.addEventListener("keydown",e=>{if(ROLE!=="host"||!G||!hereSeat()||!$("s-play").classList.contains("on")||$("modal").classList.contains("on"))return;const k=/^Digit([1-4])$|^Numpad([1-4])$/.exec(e.code);if(k){e.preventDefault();hereAnswer(+(k[1]||k[2])-1)}});
 document.addEventListener("keydown",e=>{if(ROLE!=="local"||!G||G.phase!=="ask"||$("modal").classList.contains("on")||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();
   [1,2].forEach(p=>{const j=KEYS[p].indexOf(k);if(j>=0)choose(p,j)})});
 
@@ -1489,16 +1512,16 @@ function ulState(){return{turn:U.turn,tn:nm(U.turn),pos:U.pos,dice:U.dice,last:U
 function ulSync(){bcast({t:"ut",...ulState()})}
 function ulPanel(){if(!U)return;const t=U.turn;if(ROLE==="local")SHK.cb=!U.busy&&!U.win?()=>$("uRoll").click():null;
   $("uTurn").innerHTML=U.win?`${av(U.win)}<div><small>Pemenang</small><b>${esc(nm(U.win))}</b></div>`:`${av(t)}<div><small>Giliran</small><b>${esc(nm(t))}</b></div>`;$("uTurn").style.setProperty("--c",col(U.win||t));
-  const btn=$("uRoll"),off=ROLE==="host"&&!P[t].on;
+  const btn=$("uRoll"),off=ROLE==="host"&&!P[t].on,here=ROLE==="host"&&P[t]&&P[t].here;
   btn.disabled=U.busy||!!U.win;btn.textContent=ROLE==="host"?(off?`Lempar untuk ${nm(t)} (terputus)`:`Lempar untuk ${nm(t)}`):`Lempar dadu`;
-  btn.classList.toggle("alt",ROLE==="host"&&!off);
-  $("uHint").textContent=U.win?"Permainan selesai":ROLE==="host"?(U.busy?"Dadu bergulir…":`${nm(t)} melempar dari HP-nya (kocok HP)`):(U.busy?"Dadu bergulir…":SHK.ok?"Kocok perangkat, ketuk tombol, atau tekan Spasi":"Ketuk tombol atau tekan Spasi");
+  btn.classList.toggle("alt",ROLE==="host"&&!off&&!here);if(here&&!U.win)btn.textContent=`🎲 Lempar — giliran ${nm(t)}`;
+  $("uHint").textContent=U.win?"Permainan selesai":ROLE==="host"?(U.busy?"Dadu bergulir…":here?`${nm(t)} main di layar ini — ketuk tombol Lempar atau tekan Spasi`:`${nm(t)} melempar dari HP-nya (kocok HP)`):(U.busy?"Dadu bergulir…":SHK.ok?"Kocok perangkat, ketuk tombol, atau tekan Spasi":"Ketuk tombol atau tekan Spasi");
   $("uList").innerHTML=ulPlayers().map(p=>`<li style="--c:${col(p)}" class="${p===t&&!U.win?"cur":""}${ROLE==="host"&&!P[p].on?" off":""}">${av(p)}<b>${esc(nm(p))}</b><span class="ubar"><i style="width:${U.pos[p]}%"></i></span><em>${U.pos[p]||"–"}</em></li>`).join("");
   $("uLog").innerHTML=U.log.map(l=>`<li>${esc(l)}</li>`).join("")}
 function startUlar(){const pos={};active().forEach(p=>pos[p]=0);const mk=ulMap==="acak"?pick(Object.keys(ULMAPS)):ulMap;ulUseMap(mk);U={pos,turn:active()[0],busy:false,win:0,dice:1,log:[],anim:{},lastTxt:"",map:mk};
   show("ular");ulBoard();$("uDie").innerHTML=die3d(1);ulPlace();ulPanel();ulSync();ulLog(`Peta ${UL.em} ${UL.nm}. Siapa yang sampai kotak 100 duluan menang!`);ulPanel();SFX.go()}
 $("uRoll").onclick=()=>{if(U&&!U.busy&&!U.win)ulRoll(U.turn)};
-document.addEventListener("keydown",e=>{if(e.code==="Space"&&U&&ROLE==="local"&&$("s-ular").classList.contains("on")&&!$("modal").classList.contains("on")){e.preventDefault();$("uRoll").click()}});
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&U&&(ROLE==="local"||(ROLE==="host"&&P[U.turn]&&P[U.turn].here))&&$("s-ular").classList.contains("on")&&!$("modal").classList.contains("on")){e.preventDefault();$("uRoll").click()}});
 $("uExit").onclick=()=>modal(`<h2>Keluar ke lobi?</h2><p>Permainan ular tangga ini akan diakhiri.</p><div class="row"><button class="btn" data-a="lobby">Ya, ke lobi</button><button class="btn alt" data-a="close">Batal</button></div>`);
 // pengaturan lobi ular
 function drawUlMaps(){$("ulMaps").innerHTML=Object.entries(ULMAPS).map(([k,m])=>`<button class="ulmap${ulMap===k?" sel":""}" data-m="${k}" style="--f:${m.frame};--a:${m.row[0]};--b:${m.row[3]}"><span class="ume">${m.em}</span><b>${m.nm}</b><small>${m.lv} · ${Object.keys(m.lad).length} tangga · ${Object.keys(m.snk).length} ular</small></button>`).join("")+`<button class="ulmap${ulMap==="acak"?" sel":""}" data-m="acak" style="--f:#333;--a:#bbb;--b:#777"><span class="ume">🎲</span><b>Acak</b><small>Peta dipilih acak</small></button>`}
@@ -1601,8 +1624,8 @@ async function zap(x,y){const sv=$("lbSvg");if(!sv)return;wxZap();wxTop([[.55,60
   for(const[fo,bo,ms]of seq){fl.setAttribute("opacity",fo);[...g.querySelectorAll("path,circle")].forEach(e=>e.setAttribute("opacity",bo));await sleep(ms)}
   g.remove();confetti(20)}
 function ldPanel(){if(!L)return;const t=L.turn;
-  const canRoll=ROLE==="local"&&!L.busy&&!L.over&&L.phase==="roll";$("lCenter").classList.toggle("go",canRoll);
-  const ft=$("lFsTurn");ft.style.setProperty("--c",ldCol(t));ft.innerHTML=L.over?`🏁 Selesai`:`${ldAv(t)}<div><small>${L.phase==="move"?"Pilih bidak":L.busy?"Berjalan…":ROLE==="host"?"Kocok HP / lempar":"Ketuk dadu"}</small>${esc(nm(t))}</div>`;if(ROLE==="local")SHK.cb=!L.busy&&!L.over&&L.phase==="roll"?()=>$("lRoll").click():null;
+  const ldHere=ROLE==="host"&&P[t]&&P[t].here,canRoll=(ROLE==="local"||ldHere)&&!L.busy&&!L.over&&L.phase==="roll";$("lCenter").classList.toggle("go",canRoll);
+  const ft=$("lFsTurn");ft.style.setProperty("--c",ldCol(t));ft.innerHTML=L.over?`🏁 Selesai`:`${ldAv(t)}<div><small>${L.phase==="move"?"Pilih bidak":L.busy?"Berjalan…":ROLE==="host"&&!ldHere?"Kocok HP / lempar":"Ketuk dadu"}</small>${esc(nm(t))}</div>`;if(ROLE==="local")SHK.cb=!L.busy&&!L.over&&L.phase==="roll"?()=>$("lRoll").click():null;
   $("lTurn").innerHTML=`${ldAv(t)}<div><small>Giliran · ${LDN[L.ci[t]]}</small><b>${esc(nm(t))}</b></div>`;$("lTurn").style.setProperty("--c",ldCol(t));
   const b=$("lRoll"),off=ROLE==="host"&&!P[t].on;b.disabled=L.busy||L.over||L.phase!=="roll";
   b.textContent=ROLE==="host"?`Lempar untuk ${nm(t)}`:"Lempar dadu";b.classList.toggle("alt",ROLE==="host"&&!off);
